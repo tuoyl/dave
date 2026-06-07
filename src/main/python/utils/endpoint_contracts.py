@@ -216,6 +216,9 @@ JSON_FIELD_TYPES = {
 
 
 JSON_FIELD_SCHEMAS = {
+    "set_config": {
+        "server_config": ("CONFIG",),
+    },
     "get_plot_data": {
         "axis_list": ("axis",),
         "filter_list": ("filters",),

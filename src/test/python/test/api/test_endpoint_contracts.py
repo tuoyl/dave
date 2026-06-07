@@ -159,6 +159,12 @@ def sampling_params_field_schema_cases():
             yield endpoint, field, expected_schema
 
 
+def server_config_field_schema_cases():
+    for endpoint, field, expected_schema in json_field_schema_cases():
+        if expected_schema == "server_config":
+            yield endpoint, field, expected_schema
+
+
 def plot_config_field_schema_cases():
     for endpoint, field, expected_schema in json_field_schema_cases():
         if expected_schema == "plot_config_list":
@@ -188,6 +194,8 @@ def invalid_schema_value(field, expected_schema):
         return [None], "%s[0]" % field, "object"
     if expected_schema == "sampling_params":
         return {"nwalkers": 1}, "%s.niter" % field, "sampling_param"
+    if expected_schema == "server_config":
+        return {"IS_LOCAL_SERVER": True}, "%s.LOG_TO_SERVER_ENABLED" % field, "config_item"
     if expected_schema == "string_list":
         return [None], "%s[0]" % field, "string"
     raise AssertionError("Unsupported schema: %s" % expected_schema)
@@ -687,6 +695,66 @@ def test_json_contracts_reject_invalid_sampling_param_values(endpoint, field, ex
         "location": "json",
         "fields": [field_path],
         "expected_type": "integer",
+    }
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(server_config_field_schema_cases()))
+def test_json_contracts_reject_invalid_server_config_boolean_values(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field]["IS_LOCAL_SERVER"] = "false"
+    field_path = "%s.IS_LOCAL_SERVER" % field
+
+    response = client.post("/" + endpoint, json=payload)
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {
+        "error": "Invalid JSON field '%s': expected boolean" % field_path,
+        "code": "invalid_json_field_schema",
+        "location": "json",
+        "fields": [field_path],
+        "expected_type": "boolean",
+    }
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(server_config_field_schema_cases()))
+def test_json_contracts_reject_invalid_server_config_numeric_values(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field]["MAX_PLOT_POINTS"] = "not-an-integer"
+    field_path = "%s.MAX_PLOT_POINTS" % field
+
+    response = client.post("/" + endpoint, json=payload)
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {
+        "error": "Invalid JSON field '%s': expected integer" % field_path,
+        "code": "invalid_json_field_schema",
+        "location": "json",
+        "fields": [field_path],
+        "expected_type": "integer",
+    }
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(server_config_field_schema_cases()))
+def test_json_contracts_reject_invalid_server_config_string_values(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field]["TIME_COLUMN"] = ""
+    field_path = "%s.TIME_COLUMN" % field
+
+    response = client.post("/" + endpoint, json=payload)
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {
+        "error": "Invalid JSON field '%s': expected string" % field_path,
+        "code": "invalid_json_field_schema",
+        "location": "json",
+        "fields": [field_path],
+        "expected_type": "string",
     }
 
 

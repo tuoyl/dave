@@ -115,6 +115,7 @@ def require_json_field_schemas(payload, field_schemas):
         "plot_config_list": _validate_plot_config_list,
         "prior_list": _validate_prior_list,
         "sampling_params": _validate_sampling_params,
+        "server_config": _validate_server_config,
         "string_list": _validate_string_list,
     }
     for schema_name, field_names in field_schemas.items():
@@ -330,6 +331,45 @@ def _validate_sampling_params(value, field_name):
             int(value[param_name])
         except (TypeError, ValueError):
             _raise_invalid_json_field_schema(param_path, "integer")
+
+
+def _validate_server_config(value, field_name):
+    boolean_fields = ("IS_LOCAL_SERVER", "LOG_TO_SERVER_ENABLED")
+    integer_fields = ("LOG_LEVEL", "MAX_PLOT_POINTS", "SERVER_DATA_PRECISION")
+    float_fields = ("FRACEXP_LIMIT",)
+    string_fields = ("TIME_COLUMN", "EVENTS_STRING", "GTI_STRING")
+
+    for param_name in boolean_fields:
+        param_path = "%s.%s" % (field_name, param_name)
+        if param_name not in value:
+            _raise_invalid_json_field_schema(param_path, "config_item")
+        if not isinstance(value[param_name], bool):
+            _raise_invalid_json_field_schema(param_path, "boolean")
+
+    for param_name in integer_fields:
+        param_path = "%s.%s" % (field_name, param_name)
+        if param_name not in value:
+            _raise_invalid_json_field_schema(param_path, "config_item")
+        try:
+            int(value[param_name])
+        except (TypeError, ValueError):
+            _raise_invalid_json_field_schema(param_path, "integer")
+
+    for param_name in float_fields:
+        param_path = "%s.%s" % (field_name, param_name)
+        if param_name not in value:
+            _raise_invalid_json_field_schema(param_path, "config_item")
+        try:
+            float(value[param_name])
+        except (TypeError, ValueError):
+            _raise_invalid_json_field_schema(param_path, "float")
+
+    for param_name in string_fields:
+        param_path = "%s.%s" % (field_name, param_name)
+        if param_name not in value:
+            _raise_invalid_json_field_schema(param_path, "config_item")
+        if not isinstance(value[param_name], str) or not value[param_name]:
+            _raise_invalid_json_field_schema(param_path, "string")
 
 
 def _raise_invalid_json_field_schema(field_path, expected_type):
