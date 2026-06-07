@@ -29,3 +29,18 @@ def plot_data_payload(filename=None, plot_type="scatter"):
         "styles": {"type": plot_type},
         "axis": event_axis(),
     }
+
+
+def lightcurve_payload(filename=None, dt="16"):
+    baseline_opts = {"niter": 10, "lam": 1000, "p": 0.01}
+    meanflux_opts = {"niter": 10, "lam": 1000, "p": 0.01}
+    return {
+        "filename": filename if filename is not None else local_event_file(),
+        "bck_filename": "",
+        "gti_filename": "",
+        "filters": [],
+        "axis": event_axis(),
+        "dt": dt,
+        "baseline_opts": baseline_opts,
+        "meanflux_opts": meanflux_opts,
+    }

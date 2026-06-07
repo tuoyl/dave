@@ -1,7 +1,7 @@
 import json
 
 import server
-from test.api.api_fixture import get_test_client, local_event_file, plot_data_payload
+from test.api.api_fixture import get_test_client, lightcurve_payload, local_event_file, plot_data_payload
 from server import create_app
 
 
@@ -104,6 +104,33 @@ def test_get_plot_data_reports_invalid_source_file():
     client = get_test_client()
 
     response = client.post("/get_plot_data", json=plot_data_payload(filename="/no/such/file.evt"))
+    body = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert body == {"error": "Invalid file or cache key for source data"}
+
+
+def test_get_lightcurve_for_local_events_file():
+    client = get_test_client()
+
+    response = client.post("/get_lightcurve", json=lightcurve_payload())
+    body = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert len(body) == 23
+    assert [sorted(item.keys()) for item in body] == [["values"]] * 23
+    assert [len(item["values"]) for item in body[:7]] == [64, 64, 64, 1, 1, 64, 64]
+    assert [len(item["values"]) for item in body[7:]] == [0] * 16
+    assert body[0]["values"][:3] == [7.763644, 23.763644, 39.763644]
+    assert body[1]["values"][:3] == [1.125, 0.9375, 0.625]
+    assert body[2]["values"][:3] == [0.297622, 0.274629, 0.230489]
+    assert body[3]["values"][0] < body[4]["values"][0]
+
+
+def test_get_lightcurve_reports_invalid_source_file():
+    client = get_test_client()
+
+    response = client.post("/get_lightcurve", json=lightcurve_payload(filename="/no/such/file.evt"))
     body = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
