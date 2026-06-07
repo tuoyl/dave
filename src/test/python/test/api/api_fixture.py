@@ -126,3 +126,9 @@ def plot_data_from_models_payload(models=None, x_values=None):
         "models": models,
         "x_values": x_values,
     }
+
+
+def intermediate_files_payload(filepaths=None):
+    if filepaths is None:
+        filepaths = []
+    return {"filepaths": filepaths}

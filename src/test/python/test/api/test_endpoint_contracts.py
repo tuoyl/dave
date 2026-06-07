@@ -69,6 +69,7 @@ def test_success_response_contracts_match_current_api_success_tests():
         "get_dynamical_spectrum",
         "get_cross_spectrum",
         "get_plot_data_from_models",
+        "get_intermediate_files",
     }
 
     assert set(SUCCESS_RESPONSE_CONTRACTS) == endpoints_with_success_tests

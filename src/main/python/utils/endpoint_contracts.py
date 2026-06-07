@@ -160,6 +160,9 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "kind": "series-list",
         "series": ("model_values", "summed_values"),
     },
+    "get_intermediate_files": {
+        "kind": "filename-list",
+    },
 }
 
 

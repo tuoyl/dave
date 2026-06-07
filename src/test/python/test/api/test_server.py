@@ -7,6 +7,7 @@ from test.api.api_fixture import (
     cross_spectrum_payload,
     dynamical_spectrum_payload,
     get_test_client,
+    intermediate_files_payload,
     lightcurve_payload,
     local_event_file,
     plot_data_payload,
@@ -330,6 +331,16 @@ def test_get_plot_data_from_models_for_const_model():
     assert [sorted(item.keys()) for item in body] == [["values"], ["values"]]
     assert body[0]["values"] == [2.5, 2.5, 2.5]
     assert body[1]["values"] == [2.5, 2.5, 2.5]
+
+
+def test_get_intermediate_files_with_empty_file_list():
+    client = get_test_client()
+
+    response = client.post("/get_intermediate_files", json=intermediate_files_payload())
+    body = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert body == []
 
 
 def test_get_dataset_schema_requires_filename_query_parameter():
