@@ -1,7 +1,13 @@
 import pytest
 
 from test.api.api_fixture import get_test_client
-from utils.endpoint_contracts import JSON_REQUIRED_FIELDS, OPTIONAL_JSON_FIELDS, QUERY_REQUIRED_FIELDS
+from utils.endpoint_contracts import (
+    declared_contract_endpoints,
+    JSON_REQUIRED_FIELDS,
+    OPTIONAL_JSON_FIELDS,
+    QUERY_REQUIRED_FIELDS,
+    SUCCESS_RESPONSE_CONTRACTS,
+)
 
 
 @pytest.mark.parametrize("endpoint, required_fields", sorted(QUERY_REQUIRED_FIELDS.items()))
@@ -34,3 +40,30 @@ def test_optional_json_fields_belong_to_json_contracts():
     for endpoint, optional_fields in OPTIONAL_JSON_FIELDS.items():
         assert endpoint in JSON_REQUIRED_FIELDS
         assert not set(optional_fields).intersection(JSON_REQUIRED_FIELDS[endpoint])
+
+
+def test_success_response_contracts_belong_to_declared_endpoints():
+    declared_endpoints = declared_contract_endpoints()
+
+    for endpoint, contract in SUCCESS_RESPONSE_CONTRACTS.items():
+        assert endpoint in declared_endpoints
+        assert isinstance(contract["kind"], str)
+        assert contract["kind"]
+        if "series" in contract:
+            assert contract["series"]
+        if "required_top_level" in contract:
+            assert contract["required_top_level"]
+
+
+def test_success_response_contracts_match_current_api_success_tests():
+    endpoints_with_success_tests = {
+        "get_dataset_schema",
+        "get_dataset_header",
+        "get_plot_data",
+        "get_lightcurve",
+        "get_power_density_spectrum",
+        "get_dynamical_spectrum",
+        "get_cross_spectrum",
+    }
+
+    assert set(SUCCESS_RESPONSE_CONTRACTS) == endpoints_with_success_tests

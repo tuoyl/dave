@@ -88,6 +88,62 @@ NO_REQUEST_FIELD_ENDPOINTS = {
 }
 
 
+SUCCESS_RESPONSE_CONTRACTS = {
+    "get_dataset_schema": {
+        "kind": "hdu-column-schema",
+        "required_top_level": ("EVENTS",),
+    },
+    "get_dataset_header": {
+        "kind": "hdu-header-map",
+        "required_top_level": ("EVENTS", "GTI"),
+    },
+    "get_plot_data": {
+        "kind": "series-list",
+        "series": ("x", "y", "gti_start", "gti_stop", "amplitude"),
+    },
+    "get_lightcurve": {
+        "kind": "series-list",
+        "series": (
+            "time",
+            "count_rate",
+            "count_rate_error",
+            "gti_start",
+            "gti_stop",
+            "baseline",
+            "meanflux",
+            "chunk_times",
+            "chunk_lengths",
+            "mean",
+            "mean_error",
+            "excess_variance",
+            "excess_variance_error",
+            "excess_variance_mean",
+            "excess_variance_mean_error",
+            "fractional_rms",
+            "fractional_rms_error",
+            "fractional_rms_mean",
+            "fractional_rms_mean_error",
+            "chunk_mean_times",
+            "chunk_mean_lengths",
+            "confidences",
+            "warnings",
+        ),
+    },
+    "get_power_density_spectrum": {
+        "kind": "series-list",
+        "series": ("frequency", "power", "duration", "warnings"),
+    },
+    "get_dynamical_spectrum": {
+        "kind": "series-list",
+        "series": ("frequency", "power_by_time", "time", "duration", "warnings"),
+    },
+    "get_cross_spectrum": {
+        "kind": "series-list",
+        "series": ("frequency", "power", "time_lag", "coherence", "duration", "warnings"),
+    },
+}
+
+
 def declared_contract_endpoints():
     endpoints = set(FORM_REQUIRED_FIELDS)
     endpoints.update(QUERY_REQUIRED_FIELDS)
