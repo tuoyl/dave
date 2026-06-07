@@ -73,6 +73,7 @@ def test_success_response_contracts_match_current_api_success_tests():
         "get_fit_powerspectrum_result",
         "get_dynamical_spectrum",
         "get_lomb_scargle_results",
+        "get_fit_lomb_scargle_result",
         "get_pulse_search",
         "get_phaseogram",
         "get_divided_lightcurves_from_colors",

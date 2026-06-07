@@ -119,6 +119,13 @@ def lomb_scargle_payload(filename=None, dt="16"):
     }
 
 
+def fit_lomb_scargle_payload(filename=None, dt="16", models=None):
+    payload = lomb_scargle_payload(filename=filename, dt=dt)
+    payload["freq_range"] = [0.001, 0.005]
+    payload["models"] = models if models is not None else [{"type": "Const", "amplitude": 0.01}]
+    return payload
+
+
 def pulse_search_payload(filename=None, dt="16"):
     return {
         "filename": filename if filename is not None else local_event_file(),

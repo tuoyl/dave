@@ -166,6 +166,10 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "kind": "series-list",
         "series": ("frequency", "power", "duration", "warnings"),
     },
+    "get_fit_lomb_scargle_result": {
+        "kind": "fit-result",
+        "series": ("parameters", "statistics"),
+    },
     "get_pulse_search": {
         "kind": "series-list",
         "series": ("frequency", "statistic", "candidate_frequency", "candidate_statistic"),

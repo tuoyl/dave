@@ -1,4 +1,5 @@
 import json
+import math
 from io import BytesIO
 
 import pytest
@@ -11,6 +12,7 @@ from test.api.api_fixture import (
     divided_lightcurves_from_colors_payload,
     divided_lightcurve_dataset_payload,
     dynamical_spectrum_payload,
+    fit_lomb_scargle_payload,
     fit_powerspectrum_payload,
     get_test_client,
     intermediate_files_payload,
@@ -409,6 +411,43 @@ def test_get_lomb_scargle_results_for_local_events_file():
     assert body[1]["values"][:5] == [0.002348, 0.078206, 0.029882, 0.003212, 0.01129]
     assert body[2]["values"] == [1024.0]
     assert body[3]["values"] == [""]
+
+
+def test_get_fit_lomb_scargle_result_for_local_events_file():
+    client = get_test_client()
+
+    response = client.post(
+        "/get_fit_lomb_scargle_result",
+        json=fit_lomb_scargle_payload(),
+    )
+    body = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert len(body) == 2
+    assert [sorted(item.keys()) for item in body] == [["values"], ["values"]]
+    fit_parameter = body[0]["values"][0]
+    assert fit_parameter["index"] == 0
+    assert fit_parameter["name"] == "amplitude"
+    assert math.isfinite(fit_parameter["opt"])
+    assert math.isfinite(fit_parameter["err"])
+
+    statistics = body[1]["values"]
+    assert set(statistics) == {
+        "deviance",
+        "aic",
+        "bic",
+        "merit",
+        "dof",
+        "dof_ratio",
+        "sobs",
+        "sexp",
+        "ssd",
+    }
+    assert statistics["dof"] == 4.0
+    assert statistics["sexp"] == 10.0
+    assert statistics["ssd"] == pytest.approx(4.472136, rel=1e-6)
+    for value in statistics.values():
+        assert math.isfinite(value)
 
 
 def test_get_pulse_search_for_local_events_file():
