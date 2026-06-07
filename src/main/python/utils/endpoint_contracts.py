@@ -154,6 +154,10 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "kind": "series-list",
         "series": ("frequency", "power", "duration", "warnings"),
     },
+    "get_fit_powerspectrum_result": {
+        "kind": "fit-result",
+        "series": ("parameters", "statistics"),
+    },
     "get_dynamical_spectrum": {
         "kind": "series-list",
         "series": ("frequency", "power_by_time", "time", "duration", "warnings"),

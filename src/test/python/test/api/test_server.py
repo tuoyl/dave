@@ -11,6 +11,7 @@ from test.api.api_fixture import (
     divided_lightcurves_from_colors_payload,
     divided_lightcurve_dataset_payload,
     dynamical_spectrum_payload,
+    fit_powerspectrum_payload,
     get_test_client,
     intermediate_files_payload,
     joined_lightcurves_payload,
@@ -275,6 +276,31 @@ def test_get_power_density_spectrum_reports_invalid_source_file():
 
     assert response.status_code == 200
     assert body == {"error": "Invalid file or cache key for source data"}
+
+
+def test_get_fit_powerspectrum_result_for_local_events_file():
+    client = get_test_client()
+
+    response = client.post(
+        "/get_fit_powerspectrum_result",
+        json=fit_powerspectrum_payload(),
+    )
+    body = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert len(body) == 2
+    assert [sorted(item.keys()) for item in body] == [["values"], ["values"]]
+    fit_parameter = body[0]["values"][0]
+    assert fit_parameter["index"] == 0
+    assert fit_parameter["name"] == "amplitude"
+    assert fit_parameter["opt"] == pytest.approx(1.4444766, rel=1e-6)
+    assert fit_parameter["err"] == pytest.approx(0.2594, rel=1e-3)
+    assert body[1]["values"]["dof"] == 30.0
+    assert body[1]["values"]["deviance"] == pytest.approx(84.800322, rel=1e-6)
+    assert body[1]["values"]["aic"] == pytest.approx(44.400161, rel=1e-6)
+    assert body[1]["values"]["bic"] == pytest.approx(45.834148, rel=1e-6)
+    assert body[1]["values"]["merit"] == pytest.approx(36.669592, rel=1e-6)
+    assert body[1]["values"]["dof_ratio"] == pytest.approx(1.22232, rel=1e-6)
 
 
 def test_get_dynamical_spectrum_for_local_events_file():

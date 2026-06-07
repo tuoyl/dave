@@ -82,6 +82,12 @@ def power_density_spectrum_payload(filename=None, dt="16"):
     }
 
 
+def fit_powerspectrum_payload(filename=None, dt="16", models=None):
+    payload = power_density_spectrum_payload(filename=filename, dt=dt)
+    payload["models"] = models if models is not None else [{"type": "Const", "amplitude": 1.0}]
+    return payload
+
+
 def dynamical_spectrum_payload(filename=None, dt="16"):
     return {
         "filename": filename if filename is not None else local_event_file(),
