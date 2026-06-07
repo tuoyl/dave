@@ -161,6 +161,15 @@ The frontend contract test also verifies that first-party renderer code no
 longer imports Electron APIs directly, and that the BrowserWindow is configured
 with a preload bridge and `nodeIntegration: false`.
 
+Current Phase 4 Electron dependency baseline:
+
+- `package.json` pins `electron` to `1.8.8`;
+- `package.json` pins `electron-packager` to `10.1.2`;
+- `npm-shrinkwrap.json` locks the npm 4 dependency tree because the current
+  local npm baseline does not generate `package-lock.json`;
+- dependency changes must happen in dedicated slices and rerun the runtime and
+  preload smoke commands.
+
 Acceptance:
 
 - app starts the Python server or connects to a configured server;
