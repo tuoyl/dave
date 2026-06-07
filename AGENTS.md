@@ -1,0 +1,62 @@
+# DAVE Agent Maintenance Guide
+
+This file is the entry point for any agent working on DAVE.
+
+DAVE is a legacy GUI and local Flask API for astronomical timing and spectral
+analysis on top of Stingray. Treat this repository as a scientific application:
+behavioral regressions in analysis outputs are higher risk than ordinary UI
+regressions.
+
+## Required Reading
+
+Before changing code, read these documents:
+
+- [docs/README.md](docs/README.md)
+- [docs/development_refactor_harness.md](docs/development_refactor_harness.md)
+- [docs/testing_acceptance_harness.md](docs/testing_acceptance_harness.md)
+- [docs/agent_work_log_template.md](docs/agent_work_log_template.md)
+
+## Current Architecture
+
+- Python server entry point: `src/main/python/server.py`
+- HTTP endpoint wrapper layer: `src/main/python/utils/dave_endpoint.py`
+- Core scientific calculations: `src/main/python/utils/dave_engine.py`
+- FITS and intermediate file reading: `src/main/python/utils/dave_reader.py`
+- DAVE data model: `src/main/python/model/`
+- Browser API client: `src/main/resources/static/scripts/service.js`
+- Electron shell: `src/main/js/electron/`
+- Python tests: `src/test/python/`
+- Test data: `src/test/resources/`
+
+## Agent Rules
+
+1. Preserve the current user-facing API until an acceptance document says it can
+   change. Frontend calls are centralized in `service.js`; endpoint names are a
+   compatibility contract.
+2. Do not vendor a built copy of Stingray into `src/main/python`. Prefer an
+   installed or editable Stingray dependency and isolate API compatibility in an
+   adapter layer.
+3. Do not refactor UI, Flask, Electron, and Stingray compatibility in the same
+   change. Keep changes small enough to test and revert.
+4. For scientific functions, add or update regression tests before changing the
+   algorithmic path. Tests should compare shape, units where available, key
+   values, and warning/error behavior.
+5. Use existing fixture data under `src/test/resources/` before adding new data.
+   If new data is needed, document source, provenance, and why the existing data
+   is insufficient.
+6. Keep generated artifacts, caches, build products, and vendored dependency
+   bundles out of commits unless the project explicitly decides otherwise.
+7. Record every nontrivial maintenance session using
+   `docs/agent_work_log_template.md`.
+
+## Minimum Check Before Finalizing A Change
+
+Run the strongest available check for the change scope:
+
+```bash
+git status --short
+python -m pytest src/test/python -q
+```
+
+If the current environment cannot run tests, report the exact failure and follow
+the bootstrap plan in `docs/testing_acceptance_harness.md`.

@@ -1,0 +1,275 @@
+# Testing And Acceptance Harness
+
+This document defines how DAVE changes should be tested and accepted.
+
+## Current Baseline Observations
+
+As of the initial maintenance audit:
+
+- The default local Python was 3.7.10.
+- `python -m pytest src/test/python -q` failed during collection because
+  `hypothesis` was missing.
+- The existing `dave` conda environment used Python 3.6.13 and could import
+  Stingray 0.3, but lacked `pytest` and `hypothesis`.
+- The sibling Stingray repository requires Python `>=3.8`.
+- Node was `v25.6.0`, while DAVE pins Electron 1.7.10 and has no
+  `node_modules` installed.
+
+These observations are not acceptance targets. They are the starting point to
+replace with a reproducible modern baseline.
+
+## Test Ladder
+
+Use the highest level that applies to the change.
+
+### L0: Static And Documentation Checks
+
+Required for documentation-only changes.
+
+Commands:
+
+```bash
+git status --short
+```
+
+Acceptance:
+
+- new docs link to real files;
+- commands are copy-pasteable from the repo root unless stated otherwise;
+- current limitations are explicit.
+
+### L1: Python Test Collection
+
+Required for environment, packaging, import, and test harness changes.
+
+Commands:
+
+```bash
+python --version
+python -m pytest src/test/python --collect-only -q
+```
+
+Acceptance:
+
+- tests collect without import errors;
+- missing optional scientific dependencies are skipped explicitly, not by
+  collection failure;
+- test paths no longer rely on accidental global environment state.
+
+### L2: Backend Unit Tests
+
+Required for changes under `src/main/python/model/` and most helpers.
+
+Commands:
+
+```bash
+python -m pytest src/test/python/test/model src/test/python/test/utils -q
+```
+
+Acceptance:
+
+- data model tests pass;
+- helper tests pass;
+- no unexpected warnings are introduced.
+
+### L3: Backend API Contract Tests
+
+Required for changes in `server.py`, `dave_endpoint.py`, request parsing,
+response serialization, and errors.
+
+Target commands after Phase 1:
+
+```bash
+python -m pytest src/test/python/test/api -q
+```
+
+Acceptance:
+
+- every `Service` method has a matching server route test;
+- missing or malformed input returns structured JSON errors;
+- successful responses retain documented field names and compatible types.
+
+### L4: Scientific Regression Tests
+
+Required for changes in `dave_engine.py`, `dataset_helper.py`, `dave_reader.py`,
+Stingray adapter code, fitting, spectra, GTI handling, filters, and RMF mapping.
+
+Target command:
+
+```bash
+python -m pytest src/test/python/test/science -q
+```
+
+Acceptance:
+
+- fixture outputs match expected shapes and representative numeric values;
+- tolerances are documented per workflow;
+- GTI, time offset, background, and filtering behavior are covered;
+- warnings are asserted when scientifically relevant.
+
+### L5: GUI Smoke Tests
+
+Required for changes in frontend scripts, templates, styles, and Electron
+startup.
+
+Target checks after Electron modernization:
+
+```bash
+npm --prefix src/main/js/electron test
+npm --prefix src/main/js/electron start
+```
+
+Acceptance:
+
+- app starts the Python server or connects to a configured server;
+- splash page transitions to the main GUI;
+- schema loading, one plot request, and one timing request can be exercised;
+- shutdown stops the child server process.
+
+### L6: Release Checks
+
+Required before publishing a build.
+
+Target checks:
+
+```bash
+python -m pytest src/test/python -q
+npm --prefix src/main/js/electron test
+npm --prefix src/main/js/electron run build-linux
+npm --prefix src/main/js/electron run build-darwin
+```
+
+Acceptance:
+
+- supported platform builds are produced;
+- packaged app launches on the target platform;
+- logs are written to the configured location;
+- release notes list dependency, API, and scientific behavior changes.
+
+## Scientific Workflow Matrix
+
+Each workflow needs fixture coverage before refactoring its implementation.
+
+| Workflow | Primary Code | Minimum Fixtures | Acceptance Signals |
+| --- | --- | --- | --- |
+| FITS events reading | `dave_reader.py` | `test.evt`, `test_Gtis.evt` | event table, GTI table, headers, time start |
+| FITS light curve reading | `dave_reader.py` | `Test_Input_2.lc`, `PN_source_lightcurve_raw.lc` | time, counts/rate, errors, GTIs |
+| Text table reading | `dave_reader.py` | `Test_Input_1.txt` | schema, numeric columns, row count |
+| Filtering | `filters_helper.py`, `dataset.py` | event and text fixtures | inclusive bounds, colors, GTI intersections |
+| Light curve generation | `dave_engine.py` | event fixtures | bins, count rate, errors, GTIs |
+| Joined/divided light curves | `dave_engine.py` | light curve fixtures | aligned time axis, ratio behavior |
+| Power spectrum | `dave_engine.py` | event or light curve fixtures | freq/power shape, norm, segment handling |
+| Dynamical spectrum | `dave_engine.py` | event or light curve fixtures | time/frequency grid, power matrix |
+| Cross spectrum | `dave_engine.py` | two compatible inputs | freq, power, lag or phase components |
+| Covariance spectrum | `dave_engine.py` | events with energy/PI | band definitions, covariance values |
+| Lag-energy spectrum | `dave_engine.py` | events with energy/PI | frequency range, energy bins, lag values |
+| RMS spectrum | `dave_engine.py` | events with energy/PI | RMS values and white-noise handling |
+| Lomb-Scargle | `dave_engine.py` | uneven or light curve fixture | frequency range, power peaks |
+| Model fitting | `model_helper.py`, `dave_engine.py` | synthetic or fixture PDS | parameter names, fixed params, priors |
+| Bootstrap | `dave_engine.py` | deterministic seed | reproducible confidence output |
+| Pulse search | `dave_engine.py` | event fixture | statistic array, candidate peaks |
+| Phaseogram | `dave_engine.py` | event fixture | phase bins, time bins, binary params |
+| RMF mapping | `dave_engine.py` | event plus RMF fixture | E column values and cache invalidation |
+| Intermediate files | `dave_reader.py` | generated temp files | round trip for Lightcurve/EventList |
+
+## Numeric Acceptance Rules
+
+Use strict comparisons for:
+
+- array lengths;
+- response keys;
+- table and column names;
+- frequency/time bin count;
+- deterministic seed output;
+- error payload fields.
+
+Use tolerances for:
+
+- floating point spectra;
+- fitted parameters;
+- bootstrap confidence values;
+- calculations affected by modern dependency behavior.
+
+Every tolerance must include a short reason in the test.
+
+## API Acceptance Rules
+
+For each endpoint:
+
+- required request fields are documented in a test;
+- numeric strings from the frontend are converted once;
+- missing files and invalid cache keys return JSON errors;
+- server exceptions are logged and converted to structured errors;
+- success responses are JSON serializable without frontend-side fixes.
+
+## Environment Acceptance Rules
+
+The target development environment must define:
+
+- Python version compatible with the selected Stingray version;
+- required Python runtime dependencies;
+- test dependencies;
+- optional scientific acceleration dependencies;
+- Node version compatible with the selected Electron version;
+- exact commands for setup, test, and GUI launch.
+
+Legacy environment files may remain for historical comparison, but they must be
+clearly labeled as legacy.
+
+## Continuous Maintenance Harness
+
+Agents should maintain these checks as the project evolves:
+
+```bash
+git status --short
+python --version
+python -m pytest src/test/python --collect-only -q
+python -m pytest src/test/python -q
+node --version
+npm --prefix src/main/js/electron --version
+```
+
+If a command is not expected to pass yet, document:
+
+- exact failing command;
+- first relevant error;
+- whether the failure is environmental, test debt, or product behavior;
+- next task needed to make the command meaningful.
+
+## Acceptance Record
+
+For nontrivial changes, add a short record using this format:
+
+```markdown
+# Acceptance Record: YYYY-MM-DD short-title
+
+## Scope
+
+What changed.
+
+## Commands
+
+Commands run and pass/fail result.
+
+## Scientific Coverage
+
+Workflows affected and tests covering them.
+
+## Known Gaps
+
+Remaining risks or skipped checks.
+```
+
+Store records under `docs/acceptance_records/` once that directory is created by
+the first change that needs it.
+
+## Release Gate
+
+A release candidate is acceptable only when:
+
+- all supported environment setup commands are documented and tested;
+- backend tests pass;
+- GUI smoke tests pass;
+- packaged application starts and shuts down cleanly;
+- scientific workflow matrix has coverage for every released feature;
+- release notes disclose dependency upgrades and scientific behavior changes.

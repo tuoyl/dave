@@ -1,0 +1,52 @@
+# DAVE Maintenance Documentation
+
+This directory contains the maintenance harness for DAVE. It is written for
+human maintainers and coding agents that need to modernize the project without
+losing scientific behavior.
+
+## Documents
+
+- [development_refactor_harness.md](development_refactor_harness.md)
+  defines the development workflow, refactor phases, ownership boundaries, and
+  definition of done.
+- [testing_acceptance_harness.md](testing_acceptance_harness.md)
+  defines the test ladder, acceptance matrix, scientific regression strategy,
+  and release gates.
+- [agent_work_log_template.md](agent_work_log_template.md)
+  is the per-session record template. Copy the template content into a dated log
+  when a maintenance session changes code, dependencies, or test expectations.
+
+## Project Facts To Preserve
+
+DAVE currently has three major surfaces:
+
+- A local Python Flask server with endpoints in `src/main/python/server.py`.
+- A browser GUI using jQuery, Bootstrap, Plotly, and custom scripts under
+  `src/main/resources/static/scripts/`.
+- An Electron wrapper under `src/main/js/electron/` that starts the Python
+  server and opens the GUI.
+
+The historical environment is very old:
+
+- `setup/environment.yml` pins Python 3.5.1, Flask 0.10.1, NumPy 1.11.0, and
+  Astropy 1.2.1.
+- `setup/setup.bash` checks out a 2017 Stingray commit and copies built
+  packages into `src/main/python`.
+- `src/main/js/electron/package.json` pins Electron 1.7.10.
+
+The local sibling Stingray repository currently requires Python `>=3.8`.
+Modernization must account for this before DAVE can track current Stingray.
+
+## Maintenance Strategy
+
+The safe path is:
+
+1. Make the development and test environment reproducible.
+2. Establish regression tests around current behavior.
+3. Isolate Stingray API calls behind a DAVE adapter.
+4. Modernize Flask and Python packaging.
+5. Modernize Electron and browser dependencies.
+6. Improve the UI only after API behavior is covered.
+
+Do not start by rewriting the frontend. The browser API client in
+`service.js` already gives the project a useful compatibility boundary.
