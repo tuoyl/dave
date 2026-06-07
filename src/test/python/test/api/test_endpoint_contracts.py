@@ -153,6 +153,19 @@ def numeric_list_field_schema_cases():
             yield endpoint, field, expected_schema
 
 
+def enum_field_schema_cases():
+    enum_schemas = {
+        "lomb_scargle_norm",
+        "pds_norm",
+        "pds_type",
+        "pulse_search_mode",
+        "rms_norm",
+    }
+    for endpoint, field, expected_schema in json_field_schema_cases():
+        if expected_schema in enum_schemas:
+            yield endpoint, field, expected_schema
+
+
 def filter_field_schema_cases():
     for endpoint, field, expected_schema in json_field_schema_cases():
         if expected_schema == "filter_list":
@@ -206,6 +219,8 @@ def invalid_schema_value(field, expected_schema):
         return {}, "%s.niter" % field, "option_item"
     if expected_schema == "lightcurve_variance_options":
         return {"min_counts": 10}, "%s.min_bins" % field, "option_item"
+    if expected_schema == "lomb_scargle_norm":
+        return "unsupported", field, expected_schema
     if expected_schema == "model_list":
         return [None], "%s[0]" % field, "object"
     if expected_schema == "non_empty_string":
@@ -216,12 +231,20 @@ def invalid_schema_value(field, expected_schema):
         return [], field, expected_schema
     if expected_schema == "numeric_triple":
         return [0, 1], field, expected_schema
+    if expected_schema == "pds_norm":
+        return "unsupported", field, expected_schema
+    if expected_schema == "pds_type":
+        return "unsupported", field, expected_schema
     if expected_schema == "plot_config_list":
         return [None], "%s[0]" % field, "object"
     if expected_schema == "plot_style":
         return {}, "%s.type" % field, "style_item"
+    if expected_schema == "pulse_search_mode":
+        return "unsupported", field, expected_schema
     if expected_schema == "prior_list":
         return [None], "%s[0]" % field, "object"
+    if expected_schema == "rms_norm":
+        return "abs", field, expected_schema
     if expected_schema == "sampling_params":
         return {"nwalkers": 1}, "%s.niter" % field, "sampling_param"
     if expected_schema == "server_config":
@@ -449,6 +472,26 @@ def test_json_contracts_reject_invalid_numeric_list_items(endpoint, field, expec
         "location": "json",
         "fields": [field_path],
         "expected_type": "float",
+    }
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(enum_field_schema_cases()))
+def test_json_contracts_reject_invalid_enum_values(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    invalid_value, expected_field, expected_type = invalid_schema_value(field, expected_schema)
+    payload[field] = invalid_value
+
+    response = client.post("/" + endpoint, json=payload)
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {
+        "error": "Invalid JSON field '%s': expected %s" % (expected_field, expected_type),
+        "code": "invalid_json_field_schema",
+        "location": "json",
+        "fields": [expected_field],
+        "expected_type": expected_type,
     }
 
 

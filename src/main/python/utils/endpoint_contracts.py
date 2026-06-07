@@ -270,15 +270,20 @@ JSON_FIELD_SCHEMAS = {
     "get_power_density_spectrum": {
         "axis_pair": ("axis",),
         "filter_list": ("filters",),
+        "pds_norm": ("norm",),
+        "pds_type": ("type",),
     },
     "get_dynamical_spectrum": {
         "axis_pair": ("axis",),
         "filter_list": ("filters",),
         "numeric_pair": ("freq_range",),
+        "pds_norm": ("norm",),
     },
     "get_cross_spectrum": {
         "axis_pair": ("axis1", "axis2"),
         "filter_list": ("filters1", "filters2"),
+        "pds_norm": ("norm",),
+        "pds_type": ("type",),
     },
     "get_covariance_spectrum": {
         "filter_list": ("filters",),
@@ -288,11 +293,15 @@ JSON_FIELD_SCHEMAS = {
         "axis_pair": ("axis",),
         "filter_list": ("filters",),
         "numeric_pair": ("freq_range", "energy_range"),
+        "pds_norm": ("norm",),
+        "pds_type": ("type",),
     },
     "get_rms_spectrum": {
         "axis_pair": ("axis",),
         "filter_list": ("filters",),
         "numeric_pair": ("freq_range", "energy_range"),
+        "pds_type": ("type",),
+        "rms_norm": ("norm",),
     },
     "get_rms_vs_countrate": {
         "axis_pair": ("axis",),
@@ -307,6 +316,8 @@ JSON_FIELD_SCHEMAS = {
         "axis_pair": ("axis",),
         "filter_list": ("filters",),
         "model_list": ("models",),
+        "pds_norm": ("norm",),
+        "pds_type": ("type",),
         "prior_list": ("priors",),
         "sampling_params": ("sampling_params",),
     },
@@ -314,6 +325,8 @@ JSON_FIELD_SCHEMAS = {
         "axis_pair": ("axis",),
         "filter_list": ("filters",),
         "model_list": ("models",),
+        "pds_norm": ("norm",),
+        "pds_type": ("type",),
     },
     "get_intermediate_files": {
         "string_list": ("filepaths",),
@@ -326,11 +339,13 @@ JSON_FIELD_SCHEMAS = {
     "get_lomb_scargle_results": {
         "axis_pair": ("axis",),
         "filter_list": ("filters",),
+        "lomb_scargle_norm": ("ls_norm",),
         "numeric_pair": ("freq_range",),
     },
     "get_fit_lomb_scargle_result": {
         "axis_pair": ("axis",),
         "filter_list": ("filters",),
+        "lomb_scargle_norm": ("ls_norm",),
         "model_list": ("models",),
         "numeric_pair": ("freq_range",),
         "prior_list": ("priors",),
@@ -340,6 +355,7 @@ JSON_FIELD_SCHEMAS = {
         "axis_pair": ("axis",),
         "filter_list": ("filters",),
         "numeric_pair": ("freq_range",),
+        "pulse_search_mode": ("mode",),
     },
     "get_phaseogram": {
         "axis_pair": ("axis",),

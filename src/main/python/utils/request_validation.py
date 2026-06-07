@@ -114,9 +114,14 @@ def require_json_field_schemas(payload, field_schemas):
         "numeric_list": _validate_numeric_list,
         "numeric_pair": _validate_numeric_pair,
         "numeric_triple": _validate_numeric_triple,
+        "pds_norm": _validate_pds_norm,
+        "pds_type": _validate_pds_type,
+        "lomb_scargle_norm": _validate_lomb_scargle_norm,
         "plot_style": _validate_plot_style,
         "plot_config_list": _validate_plot_config_list,
+        "pulse_search_mode": _validate_pulse_search_mode,
         "prior_list": _validate_prior_list,
+        "rms_norm": _validate_rms_norm,
         "sampling_params": _validate_sampling_params,
         "server_config": _validate_server_config,
         "string_list": _validate_string_list,
@@ -192,6 +197,36 @@ def _validate_string_list(value, field_name):
 def _validate_non_empty_string(value, field_name):
     if not value:
         _raise_invalid_json_field_schema(field_name, "non_empty_string")
+
+
+def _validate_choice(value, field_name, valid_values, expected_type):
+    if value not in valid_values:
+        _raise_invalid_json_field_schema(field_name, expected_type)
+
+
+def _validate_pds_norm(value, field_name):
+    _validate_choice(value, field_name, ("frac", "abs", "leahy", "none"), "pds_norm")
+
+
+def _validate_rms_norm(value, field_name):
+    _validate_choice(value, field_name, ("frac", "leahy"), "rms_norm")
+
+
+def _validate_pds_type(value, field_name):
+    _validate_choice(value, field_name, ("Sng", "Avg"), "pds_type")
+
+
+def _validate_lomb_scargle_norm(value, field_name):
+    _validate_choice(
+        value,
+        field_name,
+        ("standard", "model", "log", "psd"),
+        "lomb_scargle_norm",
+    )
+
+
+def _validate_pulse_search_mode(value, field_name):
+    _validate_choice(value, field_name, ("z_n_search", "epoch_folding"), "pulse_search_mode")
 
 
 def _validate_filter_list(value, field_name):
