@@ -19,6 +19,8 @@ from utils.stingray_compat import (
     make_event_list,
     make_lag_energy_spectrum,
     make_lightcurve,
+    make_averaged_power_spectrum,
+    make_power_spectrum,
 )
 
 
@@ -207,6 +209,30 @@ def test_make_dynamical_power_spectrum_returns_grids():
     assert spectrum.dyn_ps.shape == (len(spectrum.freq), len(spectrum.time))
     assert np.all(np.isfinite(spectrum.freq))
     assert np.all(np.isfinite(spectrum.time))
+
+
+def test_power_spectrum_adapters_create_spectrum_objects():
+    rng = np.random.default_rng(4)
+    time = np.arange(0.5, 128.5)
+    lightcurve = make_lightcurve(time, rng.poisson(12, len(time)))
+
+    spectrum = make_power_spectrum(lightcurve, norm="leahy", gti=lightcurve.gti)
+    averaged_spectrum = make_averaged_power_spectrum(
+        lightcurve,
+        segment_size=16,
+        norm="leahy",
+        gti=lightcurve.gti,
+    )
+    empty_spectrum = make_power_spectrum()
+    empty_spectrum.freq = np.array([1.0])
+    empty_spectrum.power = np.array([2.0])
+
+    assert len(spectrum.freq) == len(spectrum.power)
+    assert len(averaged_spectrum.freq) == len(averaged_spectrum.power)
+    assert np.all(np.isfinite(spectrum.freq))
+    assert np.all(np.isfinite(averaged_spectrum.freq))
+    assert empty_spectrum.freq.tolist() == [1.0]
+    assert empty_spectrum.power.tolist() == [2.0]
 
 
 def test_make_covariance_spectrum_returns_covariance_arrays():

@@ -5,10 +5,12 @@ from types import SimpleNamespace
 import numpy as np
 from astropy.io import fits
 from astropy.stats import poisson_conf_interval as _poisson_conf_interval
+from stingray import AveragedPowerspectrum as _AveragedPowerspectrum
 from stingray import AveragedCrossspectrum as _AveragedCrossspectrum
 from stingray import Covariancespectrum as _Covariancespectrum
 from stingray import Crossspectrum as _Crossspectrum
 from stingray import DynamicalPowerspectrum as _DynamicalPowerspectrum
+from stingray import Powerspectrum as _Powerspectrum
 from stingray.events import EventList as _EventList
 from stingray.gti import cross_two_gtis as _cross_two_gtis
 from stingray.gti import join_gtis as _join_gtis
@@ -162,7 +164,29 @@ def make_averaged_cross_spectrum(lightcurve_0, lightcurve_1, segment_size, norm,
 
 def make_dynamical_power_spectrum(lightcurve, segment_size, norm, gti):
     """Create a dynamical power spectrum behind DAVE's adapter boundary."""
-    return _DynamicalPowerspectrum(lc=lightcurve, segment_size=segment_size, norm=norm, gti=gti)
+    return _DynamicalPowerspectrum(
+        lightcurve,
+        segment_size=segment_size,
+        norm=norm,
+        gti=gti,
+    )
+
+
+def make_power_spectrum(lightcurve=None, norm="frac", gti=None):
+    """Create a single power spectrum behind DAVE's adapter boundary."""
+    if lightcurve is None:
+        return _Powerspectrum()
+    return _Powerspectrum(data=lightcurve, norm=norm, gti=gti)
+
+
+def make_averaged_power_spectrum(lightcurve, segment_size, norm, gti):
+    """Create an averaged power spectrum behind DAVE's adapter boundary."""
+    return _AveragedPowerspectrum(
+        data=lightcurve,
+        segment_size=segment_size,
+        norm=norm,
+        gti=gti,
+    )
 
 
 def make_covariance_spectrum(events, dt, band_interest, ref_band_interest, std):

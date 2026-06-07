@@ -10,9 +10,7 @@ import scipy as sp
 import utils.dave_logger as logging
 import utils.dataset_cache as DsCache
 import model.dataset as DataSet
-from stingray.events import EventList
 from stingray.lightcurve import Lightcurve
-from stingray import Powerspectrum, AveragedPowerspectrum
 from stingray.utils import excess_variance
 from stingray.modeling import PSDLogLikelihood, PSDPosterior, PSDParEst
 from stingray.simulator import simulator
@@ -31,6 +29,8 @@ from utils.stingray_compat import (
     make_dynamical_power_spectrum,
     make_event_list,
     make_lag_energy_spectrum,
+    make_averaged_power_spectrum,
+    make_power_spectrum,
 )
 from config import CONFIG
 import sys
@@ -1206,7 +1206,7 @@ def get_rms_spectrum(src_destination, bck_destination, gti_destination,
                             filtered_event_list = event_list[ (energy_high>event_list[:,1]) & (event_list[:,1]>energy_low) ]
                             if (len(filtered_event_list) > 0):
 
-                                evt_list = EventList(filtered_event_list[:,0], pi=filtered_event_list[:,1])
+                                evt_list = make_event_list(filtered_event_list[:,0], pi=filtered_event_list[:,1])
                                 if evt_list and evt_list.ncounts > 1:
 
                                     if (evt_list.time[evt_list.ncounts - 1] - evt_list.time[0]) >= dt:
@@ -1224,9 +1224,9 @@ def get_rms_spectrum(src_destination, bck_destination, gti_destination,
 
                                             pds = None
                                             if pds_type == 'Sng':
-                                                pds = Powerspectrum(lc, norm=norm, gti=gti)
+                                                pds = make_power_spectrum(lc, norm=norm, gti=gti)
                                             else:
-                                                pds = AveragedPowerspectrum(lc=lc, segment_size=segm_size, norm=norm, gti=gti)
+                                                pds = make_averaged_power_spectrum(lc, segment_size=segm_size, norm=norm, gti=gti)
 
                                             if pds:
 
@@ -1378,7 +1378,7 @@ def get_rms_vs_countrate(src_destination, bck_destination, gti_destination,
                             filtered_event_list = event_list[ (time_high>event_list[:,0]) & (event_list[:,0]>time_low) ]
                             if (len(filtered_event_list) > 0):
 
-                                evt_list = EventList(filtered_event_list[:,0], pi=filtered_event_list[:,1])
+                                evt_list = make_event_list(filtered_event_list[:,0], pi=filtered_event_list[:,1])
                                 if evt_list and evt_list.ncounts > 1:
 
                                     if (evt_list.time[evt_list.ncounts - 1] - evt_list.time[0]) >= dt:
@@ -1392,7 +1392,7 @@ def get_rms_vs_countrate(src_destination, bck_destination, gti_destination,
                                             if not gti:
                                                 gti = lc.gti
 
-                                            pds = Powerspectrum(lc, norm='frac', gti=gti)
+                                            pds = make_power_spectrum(lc, norm='frac', gti=gti)
                                             if pds:
 
                                                 if df > 0:
@@ -1620,9 +1620,9 @@ def get_bootstrap_results(src_destination, bck_destination, gti_destination,
                         sim_lc = the_simulator.simulate(fit_model)
 
                         if pds_type == 'Sng':
-                            sim_pds = Powerspectrum(sim_lc, norm=norm, gti=gti)
+                            sim_pds = make_power_spectrum(sim_lc, norm=norm, gti=gti)
                         else:
-                            sim_pds = AveragedPowerspectrum(lc=sim_lc, segment_size=segm_size, norm=norm, gti=gti)
+                            sim_pds = make_averaged_power_spectrum(sim_lc, segment_size=segm_size, norm=norm, gti=gti)
 
                         if sim_pds:
 
@@ -1793,7 +1793,7 @@ def get_fit_lomb_scargle_result(src_destination, bck_destination, gti_destinatio
         if not lc:
             return common_error("Can't create lightcurve or is empty")
 
-        pds = Powerspectrum()
+        pds = make_power_spectrum()
         pds.freq = frequency
         pds.power = power
 
@@ -2308,9 +2308,9 @@ def create_power_density_spectrum(src_destination, bck_destination, gti_destinat
     logging.debug("Create power density spectrum")
 
     if pds_type == 'Sng':
-        pds = Powerspectrum(lc, norm=norm, gti=gti)
+        pds = make_power_spectrum(lc, norm=norm, gti=gti)
     else:
-        pds = AveragedPowerspectrum(lc=lc, segment_size=segm_size, norm=norm, gti=gti)
+        pds = make_averaged_power_spectrum(lc, segment_size=segm_size, norm=norm, gti=gti)
 
     if pds:
         if df > 0:
@@ -2538,7 +2538,7 @@ def get_divided_values_and_error (values_0, values_1, error_0, error_1):
 #Return the white_noise_offset automatically
 def get_white_noise_offset (event_arr, gti, dt, pds_type, segm_size, df):
     white_noise_offset = 0.0
-    evt_list = EventList(event_arr[:,0], pi=event_arr[:,1])
+    evt_list = make_event_list(event_arr[:,0], pi=event_arr[:,1])
     if evt_list and evt_list.ncounts > 1:
         if (evt_list.time[evt_list.ncounts - 1] - evt_list.time[0]) >= dt:
 
@@ -2554,9 +2554,9 @@ def get_white_noise_offset (event_arr, gti, dt, pds_type, segm_size, df):
 
                 pds = None
                 if pds_type == 'Sng':
-                    pds = Powerspectrum(lc, norm='leahy', gti=gti)
+                    pds = make_power_spectrum(lc, norm='leahy', gti=gti)
                 else:
-                    pds = AveragedPowerspectrum(lc=lc, segment_size=segm_size, norm='leahy', gti=gti)
+                    pds = make_averaged_power_spectrum(lc, segment_size=segm_size, norm='leahy', gti=gti)
 
                 if pds:
 
