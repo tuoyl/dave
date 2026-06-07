@@ -60,3 +60,26 @@ def power_density_spectrum_payload(filename=None, dt="16"):
         "type": "Sng",
         "df": "0",
     }
+
+
+def cross_spectrum_payload(filename1=None, filename2=None, dt="16"):
+    source1 = filename1 if filename1 is not None else local_event_file()
+    source2 = filename2 if filename2 is not None else local_event_file()
+    return {
+        "filename1": source1,
+        "bck_filename1": "",
+        "gti_filename1": "",
+        "filters1": [],
+        "axis1": event_axis(),
+        "dt1": dt,
+        "filename2": source2,
+        "bck_filename2": "",
+        "gti_filename2": "",
+        "filters2": [],
+        "axis2": event_axis(),
+        "dt2": dt,
+        "nsegm": "1",
+        "segment_size": "0",
+        "norm": "leahy",
+        "type": "Sng",
+    }

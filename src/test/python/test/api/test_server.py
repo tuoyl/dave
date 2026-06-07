@@ -1,7 +1,10 @@
 import json
 
+import pytest
+
 import server
 from test.api.api_fixture import (
+    cross_spectrum_payload,
     get_test_client,
     lightcurve_payload,
     local_event_file,
@@ -177,6 +180,59 @@ def test_get_power_density_spectrum_reports_invalid_source_file():
 
     assert response.status_code == 200
     assert body == {"error": "Invalid file or cache key for source data"}
+
+
+def test_get_cross_spectrum_for_local_events_file():
+    client = get_test_client()
+
+    with pytest.warns(UserWarning, match="n_ave is below 30"):
+        with pytest.warns(RuntimeWarning, match="invalid value encountered in sqrt"):
+            response = client.post("/get_cross_spectrum", json=cross_spectrum_payload())
+    body = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert len(body) == 6
+    assert [sorted(item.keys()) for item in body] == [
+        ["values"],
+        ["error_values", "values"],
+        ["values"],
+        ["values"],
+        ["values"],
+        ["values"],
+    ]
+    assert len(body[0]["values"]) == 31
+    assert len(body[1]["values"]) == 31
+    assert len(body[1]["error_values"]) == 31
+    assert body[0]["values"][:5] == [0.000977, 0.001953, 0.00293, 0.003906, 0.004883]
+    assert body[1]["values"][:5] == [0.085039, 3.642005, 1.243192, 0.046123, 0.601292]
+    assert body[2]["values"] == [[0.0] * 31, []]
+    assert body[3]["values"] == [[1.0] * 31, []]
+    assert body[4]["values"] == [1024.0, 1024.0]
+    assert body[5]["values"] == []
+
+
+def test_get_cross_spectrum_reports_invalid_source_file_1():
+    client = get_test_client()
+
+    response = client.post(
+        "/get_cross_spectrum",
+        json=cross_spectrum_payload(filename1="/no/such/file.evt"))
+    body = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert body == {"error": "Invalid file or cache key for source data 1"}
+
+
+def test_get_cross_spectrum_reports_invalid_source_file_2():
+    client = get_test_client()
+
+    response = client.post(
+        "/get_cross_spectrum",
+        json=cross_spectrum_payload(filename2="/no/such/file.evt"))
+    body = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert body == {"error": "Invalid file or cache key for source data 2"}
 
 
 def test_get_dataset_schema_requires_filename_query_parameter():

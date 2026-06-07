@@ -827,7 +827,7 @@ def get_cross_spectrum(src_destination1, bck_destination1, gti_destination1, fil
             power_err = xs.power_err
             if xds_type == 'Sng':
                 time_lag, time_lag_err = xs.time_lag(), np.array([])
-                coherence, coherence_err = xs.coherence(), np.array([])
+                coherence, coherence_err = np.ones_like(freq), np.array([])
             else:
                 time_lag, time_lag_err = xs.time_lag()
                 coherence, coherence_err = xs.coherence()
