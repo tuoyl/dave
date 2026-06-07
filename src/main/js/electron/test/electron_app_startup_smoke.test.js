@@ -101,10 +101,11 @@ var server = http.createServer(function(req, res) {
 
 server.listen(0, '127.0.0.1', function() {
   var port = server.address().port;
-  writeSmokeConfig(port);
+  writeSmokeConfig(1);
 
   var env = ElectronTestEnv.buildElectronEnv();
   env.DAVE_ELECTRON_CONFIG_PATH = configPath;
+  env.DAVE_ELECTRON_PYTHON_URL = 'http://127.0.0.1:' + port;
   env.DAVE_ELECTRON_HIDE_WINDOW = '1';
 
   child = childProcess.spawn(electronBin, ['.'], {

@@ -232,7 +232,7 @@ function runWorkflowAndShutdown() {
   if (workflowStarted || selectedPort == null) {
     return;
   }
-  if (output.indexOf('Server started!') === -1 || output.indexOf('Electron Version:') === -1) {
+  if (output.indexOf('Server started!') === -1) {
     return;
   }
 
