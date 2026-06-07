@@ -16,6 +16,7 @@ from test.api.api_fixture import (
     lightcurve_payload,
     local_event_file,
     lomb_scargle_payload,
+    phaseogram_payload,
     plot_data_payload,
     plot_data_from_models_payload,
     power_density_spectrum_payload,
@@ -398,6 +399,25 @@ def test_get_pulse_search_for_local_events_file():
     assert body[1]["values"][:5] == [2.751628, 2.080633, 2.802835, 1.970652, 1.71717]
     assert body[2]["values"] == []
     assert body[3]["values"] == []
+
+
+def test_get_phaseogram_for_local_events_file():
+    client = get_test_client()
+
+    response = client.post("/get_phaseogram", json=phaseogram_payload())
+    body = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert len(body) == 6
+    assert [sorted(item.keys()) for item in body] == [["values"]] * 6
+    assert len(body[0]["values"]) == 8
+    assert [len(row) for row in body[0]["values"]] == [32] * 8
+    assert body[0]["values"][0][:5] == [12.0, 13.0, 13.0, 17.0, 10.0]
+    assert body[1]["values"][:5] == [0.0, 0.0625, 0.125, 0.1875, 0.25]
+    assert body[2]["values"][:3] == [0.0, 127.918941, 255.837883]
+    assert body[3]["values"][:5] == [0.03125, 0.09375, 0.15625, 0.21875, 0.28125]
+    assert body[4]["values"][:5] == [246.0, 250.0, 270.0, 244.0, 224.0]
+    assert body[5]["values"] == [233.957096, 266.574591]
 
 
 def test_get_plot_data_from_models_for_const_model():

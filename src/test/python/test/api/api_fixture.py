@@ -130,6 +130,22 @@ def pulse_search_payload(filename=None, dt="16"):
     }
 
 
+def phaseogram_payload(filename=None, dt="16"):
+    return {
+        "filename": filename if filename is not None else local_event_file(),
+        "bck_filename": "",
+        "gti_filename": "",
+        "filters": [],
+        "axis": event_axis(),
+        "dt": dt,
+        "f": "0.01",
+        "nph": "16",
+        "nt": "8",
+        "fdot": "0",
+        "fddot": "0",
+    }
+
+
 def cross_spectrum_payload(filename1=None, filename2=None, dt="16"):
     source1 = filename1 if filename1 is not None else local_event_file()
     source2 = filename2 if filename2 is not None else local_event_file()

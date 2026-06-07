@@ -166,6 +166,10 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "kind": "series-list",
         "series": ("frequency", "statistic", "candidate_frequency", "candidate_statistic"),
     },
+    "get_phaseogram": {
+        "kind": "series-list",
+        "series": ("phaseogram", "phases", "times", "mean_phases", "profile", "error_dist"),
+    },
     "get_cross_spectrum": {
         "kind": "series-list",
         "series": ("frequency", "power", "time_lag", "coherence", "duration", "warnings"),
