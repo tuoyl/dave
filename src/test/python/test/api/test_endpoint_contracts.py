@@ -53,10 +53,14 @@ def test_success_response_contracts_belong_to_declared_endpoints():
             assert contract["series"]
         if "required_top_level" in contract:
             assert contract["required_top_level"]
+        if "contains" in contract:
+            assert contract["contains"]
 
 
 def test_success_response_contracts_match_current_api_success_tests():
     endpoints_with_success_tests = {
+        "set_config",
+        "clear_cache",
         "get_dataset_schema",
         "get_dataset_header",
         "get_plot_data",

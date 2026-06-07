@@ -99,3 +99,19 @@ def cross_spectrum_payload(filename1=None, filename2=None, dt="16"):
         "norm": "leahy",
         "type": "Sng",
     }
+
+
+def server_config_payload(**overrides):
+    config = {
+        "IS_LOCAL_SERVER": True,
+        "LOG_TO_SERVER_ENABLED": True,
+        "LOG_LEVEL": "1",
+        "MAX_PLOT_POINTS": "1000",
+        "TIME_COLUMN": "TIME",
+        "EVENTS_STRING": "EVENTS,XTE_SE,XTE_SA",
+        "GTI_STRING": "GTI,STDGTI,STDGTI04,STDGTI04-1,SRC_GTIS,BKG_GTIS",
+        "FRACEXP_LIMIT": "0.5",
+        "SERVER_DATA_PRECISION": "6",
+    }
+    config.update(overrides)
+    return {"CONFIG": config}

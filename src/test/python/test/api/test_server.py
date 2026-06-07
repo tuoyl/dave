@@ -11,7 +11,9 @@ from test.api.api_fixture import (
     local_event_file,
     plot_data_payload,
     power_density_spectrum_payload,
+    server_config_payload,
 )
+from config import CONFIG
 from server import create_app
 
 
@@ -27,6 +29,54 @@ def test_clear_cache_route():
 
     assert response.status_code == 200
     assert response.get_data(as_text=True) == ""
+
+
+def test_set_config_route_updates_server_config_and_returns_summary(monkeypatch):
+    client = get_test_client()
+    config_attrs = (
+        "IS_LOCAL_SERVER",
+        "LOG_TO_SERVER_ENABLED",
+        "LOG_LEVEL",
+        "MAX_PLOT_POINTS",
+        "TIME_COLUMN",
+        "EVENTS_STRING",
+        "GTI_STRING",
+        "FRACEXP_LIMIT",
+        "PRECISION",
+    )
+    for attr in config_attrs:
+        monkeypatch.setattr(CONFIG, attr, getattr(CONFIG, attr))
+
+    response = client.post(
+        "/set_config",
+        json=server_config_payload(
+            IS_LOCAL_SERVER=False,
+            LOG_TO_SERVER_ENABLED=False,
+            LOG_LEVEL="2",
+            MAX_PLOT_POINTS="321",
+            TIME_COLUMN="MET",
+            EVENTS_STRING="EVENTS,CUSTOM_EVENTS",
+            GTI_STRING="GTI,CUSTOM_GTI",
+            FRACEXP_LIMIT="0.25",
+            SERVER_DATA_PRECISION="5",
+        ),
+    )
+    body = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "IS_LOCAL_SERVER: False" in body
+    assert "MAX_PLOT_POINTS: 321" in body
+    assert "PRECISION: 5" in body
+    assert "TIME_COLUMN: MET" in body
+    assert CONFIG.IS_LOCAL_SERVER is False
+    assert CONFIG.LOG_TO_SERVER_ENABLED is False
+    assert CONFIG.LOG_LEVEL == 2
+    assert CONFIG.MAX_PLOT_POINTS == 321
+    assert CONFIG.TIME_COLUMN == "MET"
+    assert CONFIG.EVENTS_STRING == "EVENTS,CUSTOM_EVENTS"
+    assert CONFIG.GTI_STRING == "GTI,CUSTOM_GTI"
+    assert CONFIG.FRACEXP_LIMIT == 0.25
+    assert CONFIG.PRECISION == 5
 
 
 def test_root_route_renders_application_shell():

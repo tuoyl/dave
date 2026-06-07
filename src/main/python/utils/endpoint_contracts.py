@@ -89,6 +89,21 @@ NO_REQUEST_FIELD_ENDPOINTS = {
 
 
 SUCCESS_RESPONSE_CONTRACTS = {
+    "set_config": {
+        "kind": "plain-text",
+        "contains": (
+            "IS_LOCAL_SERVER",
+            "MAX_PLOT_POINTS",
+            "PRECISION",
+            "TIME_COLUMN",
+            "EVENTS_STRING",
+            "GTI_STRING",
+            "FRACEXP_LIMIT",
+        ),
+    },
+    "clear_cache": {
+        "kind": "empty-text",
+    },
     "get_dataset_schema": {
         "kind": "hdu-column-schema",
         "required_top_level": ("EVENTS",),
