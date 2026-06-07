@@ -3,12 +3,12 @@ from test.fixture import *
 import json
 import os
 
+import server
 from server import create_app
 
 
 def get_test_client():
-    app = create_app()
-    app.config["TESTING"] = True
+    app = create_app(testing=True)
     return app.test_client()
 
 
@@ -24,6 +24,15 @@ def test_clear_cache_route():
 
     assert response.status_code == 200
     assert response.get_data(as_text=True) == ""
+
+
+def test_root_route_renders_application_shell():
+    client = get_test_client()
+
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert "text/html" in response.content_type
 
 
 def test_get_dataset_schema_for_local_events_file():
@@ -47,3 +56,86 @@ def test_get_dataset_schema_reports_invalid_file():
 
     assert response.status_code == 200
     assert payload["error"].startswith("Invalid file or cache key")
+
+
+def test_get_dataset_schema_requires_filename_query_parameter():
+    client = get_test_client()
+
+    response = client.get("/get_dataset_schema")
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {"error": "Missing query parameter(s): filename"}
+
+
+def test_get_plot_data_requires_json_body():
+    client = get_test_client()
+
+    response = client.post("/get_plot_data")
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {"error": "Expected JSON request body"}
+
+
+def test_get_plot_data_reports_missing_json_fields():
+    client = get_test_client()
+
+    response = client.post("/get_plot_data", json={"filename": "test.evt"})
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload["error"].startswith("Missing JSON field(s):")
+    assert "bck_filename" in payload["error"]
+    assert "axis" in payload["error"]
+
+
+def test_get_lightcurve_reports_invalid_numeric_field():
+    client = get_test_client()
+    payload = {
+        "filename": "test.evt",
+        "bck_filename": "",
+        "gti_filename": "",
+        "filters": [],
+        "axis": {},
+        "dt": "not-a-number",
+        "baseline_opts": {},
+        "meanflux_opts": {},
+    }
+
+    response = client.post("/get_lightcurve", json=payload)
+    body = response.get_json()
+
+    assert response.status_code == 400
+    assert body == {"error": "Invalid numeric field 'dt': expected float"}
+
+
+def test_get_lightcurve_casts_payload_before_endpoint_call(monkeypatch):
+    client = get_test_client()
+    captured = {}
+
+    def fake_get_lightcurve(*args):
+        captured["args"] = args
+        return json.dumps({"ok": True})
+
+    monkeypatch.setattr(server.DaveEndpoint, "get_lightcurve", fake_get_lightcurve)
+    payload = {
+        "filename": "test.evt",
+        "bck_filename": "",
+        "gti_filename": "",
+        "filters": [],
+        "axis": {"x": "TIME", "y": "RATE"},
+        "dt": "0.5",
+        "baseline_opts": {"enabled": False},
+        "meanflux_opts": {"enabled": False},
+    }
+
+    response = client.post("/get_lightcurve", json=payload)
+    body = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert body == {"ok": True}
+    assert captured["args"][0] == "test.evt"
+    assert captured["args"][3] == server.UPLOADS_TARGET
+    assert captured["args"][6] == 0.5
+    assert captured["args"][9] is None
