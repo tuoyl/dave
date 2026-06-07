@@ -113,6 +113,23 @@ def lomb_scargle_payload(filename=None, dt="16"):
     }
 
 
+def pulse_search_payload(filename=None, dt="16"):
+    return {
+        "filename": filename if filename is not None else local_event_file(),
+        "bck_filename": "",
+        "gti_filename": "",
+        "filters": [],
+        "axis": event_axis(),
+        "dt": dt,
+        "freq_range": [0.001, 0.02],
+        "mode": "z_n_search",
+        "oversampling": "1",
+        "nharm": "2",
+        "nbin": "16",
+        "segment_size": "5000",
+    }
+
+
 def cross_spectrum_payload(filename1=None, filename2=None, dt="16"):
     source1 = filename1 if filename1 is not None else local_event_file()
     source2 = filename2 if filename2 is not None else local_event_file()

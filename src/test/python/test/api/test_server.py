@@ -19,6 +19,7 @@ from test.api.api_fixture import (
     plot_data_payload,
     plot_data_from_models_payload,
     power_density_spectrum_payload,
+    pulse_search_payload,
     server_config_payload,
 )
 from config import CONFIG
@@ -380,6 +381,23 @@ def test_get_lomb_scargle_results_for_local_events_file():
     assert body[1]["values"][:5] == [0.002348, 0.078206, 0.029882, 0.003212, 0.01129]
     assert body[2]["values"] == [1024.0]
     assert body[3]["values"] == [""]
+
+
+def test_get_pulse_search_for_local_events_file():
+    client = get_test_client()
+
+    response = client.post("/get_pulse_search", json=pulse_search_payload())
+    body = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert len(body) == 4
+    assert [sorted(item.keys()) for item in body] == [["values"]] * 4
+    assert len(body[0]["values"]) == 20
+    assert len(body[1]["values"]) == 20
+    assert body[0]["values"][:5] == [0.001, 0.001977, 0.002954, 0.003932, 0.004909]
+    assert body[1]["values"][:5] == [2.751628, 2.080633, 2.802835, 1.970652, 1.71717]
+    assert body[2]["values"] == []
+    assert body[3]["values"] == []
 
 
 def test_get_plot_data_from_models_for_const_model():
