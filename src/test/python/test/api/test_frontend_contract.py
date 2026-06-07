@@ -1,5 +1,6 @@
 from test.fixture import APP_ROOT
 
+from collections import Counter
 import os
 import re
 
@@ -36,9 +37,22 @@ def get_frontend_service_endpoints():
     return frontend_endpoints
 
 
+def get_frontend_service_methods():
+    with open(SERVICE_JS) as service_file:
+        service_source = service_file.read()
+    return re.findall(r'this\.([A-Za-z0-9_]+)\s*=\s*function', service_source)
+
+
 def get_flask_routes():
     app = create_app(testing=True)
     return {rule.rule.lstrip("/") for rule in app.url_map.iter_rules()}
+
+
+def test_frontend_service_method_names_are_unique():
+    method_counts = Counter(get_frontend_service_methods())
+    duplicates = sorted(method for method, count in method_counts.items() if count > 1)
+
+    assert not duplicates
 
 
 def test_frontend_service_endpoints_are_registered_flask_routes():

@@ -169,10 +169,6 @@ function Service (base_url) {
     return thisService.make_ajax_call("get_fit_lomb_scargle_result", data, fn);
   };
 
-  this.request_fit_powerspectrum_result = function (data, fn) {
-    return thisService.make_ajax_call("get_fit_powerspectrum_result", data, fn);
-  };
-
   this.request_pulse_search  = function ( data, fn ) {
     return thisService.make_ajax_call("get_pulse_search", data, fn);
   };
