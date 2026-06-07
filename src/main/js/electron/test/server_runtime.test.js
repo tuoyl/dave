@@ -1,0 +1,95 @@
+var assert = require('assert');
+var Runtime = require('../server_runtime');
+
+
+function testGetPythonServerPort() {
+  assert.strictEqual(Runtime.getPythonServerPort('http://localhost:5000'), '5000');
+  assert.strictEqual(Runtime.getPythonServerPort('http://127.0.0.1'), '80');
+  assert.strictEqual(Runtime.getPythonServerPort('https://example.org'), '443');
+  assert.throws(function () {
+    Runtime.getPythonServerPort('localhost:5000');
+  }, /Invalid Python server URL/);
+}
+
+
+function testExpandHomePath() {
+  assert.strictEqual(Runtime.expandHomePath('$HOME/dave.log', '/home/tester'), '/home/tester/dave.log');
+  assert.strictEqual(Runtime.expandHomePath('/tmp/dave.log', '/home/tester'), '/tmp/dave.log');
+  assert.strictEqual(Runtime.expandHomePath(null, '/home/tester'), null);
+}
+
+
+function testGetLogDirectory() {
+  assert.strictEqual(Runtime.getLogDirectory('/tmp/flaskserver.log'), '/tmp');
+  assert.strictEqual(Runtime.getLogDirectory('flaskserver.log'), '.');
+  assert.strictEqual(Runtime.getLogDirectory(''), '.');
+}
+
+
+function testBuildPythonLaunchPlan() {
+  var plan = Runtime.buildServerLaunchPlan({
+    pythonUrl: 'http://localhost:5000',
+    pythonEnabled: true,
+    envEnabled: true,
+    pythonPath: '/opt/dave/server.py',
+    envScriptPath: '/opt/dave/env.bash',
+  }, {
+    logPath: '/tmp/flaskserver.log',
+    scriptDir: '..',
+    buildVersion: 'PY_ENV',
+  });
+
+  assert.deepStrictEqual(plan, {
+    mode: 'python',
+    port: '5000',
+    command: 'python',
+    args: ['/opt/dave/server.py', '/tmp', '..', '5000', 'PY_ENV'],
+    processName: 'Python',
+  });
+}
+
+
+function testBuildEnvironmentLaunchPlan() {
+  var plan = Runtime.buildServerLaunchPlan({
+    pythonUrl: 'http://localhost:5050',
+    pythonEnabled: false,
+    envEnabled: true,
+    pythonPath: '/opt/dave/server.py',
+    envScriptPath: '/opt/dave/env.bash',
+  });
+
+  assert.deepStrictEqual(plan, {
+    mode: 'environment',
+    port: '5050',
+    command: '/bin/bash',
+    args: ['/opt/dave/env.bash'],
+    processName: 'E&P',
+  });
+}
+
+
+function testBuildDisabledLaunchPlan() {
+  var plan = Runtime.buildServerLaunchPlan({
+    pythonUrl: 'http://localhost:5000',
+    pythonEnabled: false,
+    envEnabled: false,
+  });
+
+  assert.deepStrictEqual(plan, {
+    mode: 'disabled',
+    port: '5000',
+    command: null,
+    args: [],
+    processName: null,
+  });
+}
+
+
+testGetPythonServerPort();
+testExpandHomePath();
+testGetLogDirectory();
+testBuildPythonLaunchPlan();
+testBuildEnvironmentLaunchPlan();
+testBuildDisabledLaunchPlan();
+
+console.log('server_runtime tests passed');

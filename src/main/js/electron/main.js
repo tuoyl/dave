@@ -9,6 +9,7 @@ var Config = require('config-js');
 var Menu = require("menu");
 var request = require('request');
 var fs = require('fs');
+var ServerRuntime = require('./server_runtime');
 
 let mainWindow,
     windowParams = {
@@ -41,7 +42,7 @@ app.on('ready', function() {
 
     logDebugMode = mainConfig.logDebugMode;
     PYTHON_URL = mainConfig.pythonUrl;
-    LOGS_PATH = mainConfig.logsPath.replace("$HOME", require('os').homedir());
+    LOGS_PATH = ServerRuntime.expandHomePath(mainConfig.logsPath, require('os').homedir());
 
   } else {
 
@@ -85,15 +86,18 @@ function loadConfig(){
 
 function launchPythonServer(config, callback) {
 
-  var port = config.pythonUrl.split(":")[2];
+  var launchPlan = ServerRuntime.buildServerLaunchPlan(config, {
+    logPath: LOGS_PATH,
+    scriptDir: '..',
+    buildVersion: 'PY_ENV'
+  });
+  var port = launchPlan.port;
   checkPortInUse(port, function (inUse) {
     if (!inUse) {
-      if (!config.pythonEnabled && !config.envEnabled) {
+      if (launchPlan.mode == "disabled") {
         log('All server modes are disabled on configuration. Connecting anyways...');
-      } else if (config.pythonEnabled) {
-        launchProcess ("python", [config.pythonPath, '/tmp', '..', port, 'PY_ENV'], "Python");
-      } else if (config.envEnabled) {
-        launchProcess ("/bin/bash", [config.envScriptPath], "E&P");
+      } else {
+        launchProcess(launchPlan.command, launchPlan.args, launchPlan.processName);
       }
 
       if (callback != null) {
