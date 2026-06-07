@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+from astropy.modeling import models
 
 from utils.stingray_compat import (
     calculate_epoch_folding_search,
@@ -22,6 +23,7 @@ from utils.stingray_compat import (
     make_lightcurve,
     make_averaged_power_spectrum,
     make_power_spectrum,
+    simulate_lightcurve_from_model,
 )
 
 
@@ -253,6 +255,23 @@ def test_power_spectrum_adapters_create_spectrum_objects():
     assert np.all(np.isfinite(averaged_spectrum.freq))
     assert empty_spectrum.freq.tolist() == [1.0]
     assert empty_spectrum.power.tolist() == [2.0]
+
+
+@pytest.mark.filterwarnings("ignore:.*Stingray only uses poisson err_dist.*:UserWarning")
+def test_simulate_lightcurve_from_model_returns_lightcurve():
+    lightcurve = simulate_lightcurve_from_model(
+        models.Const1D(amplitude=1.0),
+        n_bins=128,
+        dt=1.0,
+        mean=10.0,
+        rms=0.1,
+        red_noise=1,
+        random_state=1,
+    )
+
+    assert len(lightcurve.time) == 128
+    assert len(lightcurve.counts) == 128
+    assert np.all(np.isfinite(lightcurve.counts))
 
 
 def test_make_covariance_spectrum_returns_covariance_arrays():

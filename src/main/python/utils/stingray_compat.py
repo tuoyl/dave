@@ -16,6 +16,7 @@ from stingray.gti import cross_two_gtis as _cross_two_gtis
 from stingray.gti import join_gtis as _join_gtis
 from stingray.varenergyspectrum import LagEnergySpectrum as _LagEnergySpectrum
 from stingray.utils import excess_variance as _excess_variance
+from stingray.simulator import simulator as _simulator
 from stingray.pulse.search import (
     epoch_folding_search as _epoch_folding_search,
     phaseogram as _phaseogram,
@@ -200,6 +201,20 @@ def make_averaged_power_spectrum(lightcurve, segment_size, norm, gti):
         norm=norm,
         gti=gti,
     )
+
+
+def simulate_lightcurve_from_model(model, n_bins, dt, mean, rms, red_noise,
+                                   random_state):
+    """Simulate a lightcurve from a model behind DAVE's adapter boundary."""
+    the_simulator = _simulator.Simulator(
+        N=n_bins,
+        dt=dt,
+        mean=mean,
+        rms=rms,
+        red_noise=red_noise,
+        random_state=random_state,
+    )
+    return the_simulator.simulate(model)
 
 
 def make_covariance_spectrum(events, dt, band_interest, ref_band_interest, std):

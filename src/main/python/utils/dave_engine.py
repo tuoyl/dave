@@ -11,7 +11,6 @@ import utils.dave_logger as logging
 import utils.dataset_cache as DsCache
 import model.dataset as DataSet
 from stingray.modeling import PSDLogLikelihood, PSDPosterior, PSDParEst
-from stingray.simulator import simulator
 from utils.stingray_compat import (
     calculate_epoch_folding_search,
     calculate_excess_variance,
@@ -30,6 +29,7 @@ from utils.stingray_compat import (
     make_lag_energy_spectrum,
     make_averaged_power_spectrum,
     make_power_spectrum,
+    simulate_lightcurve_from_model,
 )
 from config import CONFIG
 import sys
@@ -1613,10 +1613,15 @@ def get_bootstrap_results(src_destination, bck_destination, gti_destination,
 
                 for i in range(n_iter):
                     try:
-                        the_simulator = simulator.Simulator(N=N, dt=dt, mean=mean,
-                                                             rms=rms, red_noise=red_noise, random_state=seed)
-
-                        sim_lc = the_simulator.simulate(fit_model)
+                        sim_lc = simulate_lightcurve_from_model(
+                            fit_model,
+                            n_bins=N,
+                            dt=dt,
+                            mean=mean,
+                            rms=rms,
+                            red_noise=red_noise,
+                            random_state=seed,
+                        )
 
                         if pds_type == 'Sng':
                             sim_pds = make_power_spectrum(sim_lc, norm=norm, gti=gti)
