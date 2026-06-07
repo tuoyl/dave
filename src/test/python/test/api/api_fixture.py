@@ -20,6 +20,10 @@ def local_lightcurve_file(filename="Test_Input_2.lc"):
     return os.path.abspath(os.path.join(TEST_RESOURCES, filename))
 
 
+def local_intermediate_file(filename="PN_source_lightcurve_raw_lc.p"):
+    return os.path.abspath(os.path.join(TEST_RESOURCES, filename))
+
+
 def write_minimal_rmf_file(path, channels=1024):
     channel = np.arange(channels, dtype=np.int16)
     e_min = channel.astype(np.float32)
@@ -320,6 +324,23 @@ def intermediate_files_payload(filepaths=None):
     if filepaths is None:
         filepaths = []
     return {"filepaths": filepaths}
+
+
+def bulk_analysis_payload(filenames=None, outdir="bulk_out"):
+    if filenames is None:
+        filenames = [local_intermediate_file()]
+    return {
+        "filenames": filenames,
+        "plotConfigs": [
+            {
+                "id": "bulk_lc",
+                "class": "LcPlot",
+                "dt": 16,
+                "filters": [],
+            }
+        ],
+        "outdir": outdir,
+    }
 
 
 def divided_lightcurve_dataset_payload(lc0_filename=None, lc1_filename=None):

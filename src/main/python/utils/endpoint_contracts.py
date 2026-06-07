@@ -216,6 +216,9 @@ SUCCESS_RESPONSE_CONTRACTS = {
     "get_intermediate_files": {
         "kind": "filename-list",
     },
+    "bulk_analisys": {
+        "kind": "bulk-analysis-result",
+    },
     "get_divided_lightcurve_ds": {
         "kind": "cache-key-string",
     },

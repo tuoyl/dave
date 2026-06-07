@@ -8,6 +8,7 @@ import server
 import utils.dataset_cache as DsCache
 from test.api.api_fixture import (
     append_file_payload,
+    bulk_analysis_payload,
     covariance_spectrum_payload,
     cross_spectrum_payload,
     divided_lightcurves_from_colors_payload,
@@ -688,6 +689,24 @@ def test_get_intermediate_files_with_empty_file_list():
 
     assert response.status_code == 200
     assert body == []
+
+
+def test_bulk_analisys_for_intermediate_lightcurve_file(tmp_path, monkeypatch):
+    client = get_test_client()
+    monkeypatch.setattr(server, "UPLOADS_TARGET", str(tmp_path))
+
+    response = client.post("/bulk_analisys", json=bulk_analysis_payload())
+    body = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert body["outdir"] == str(tmp_path / "bulk_out")
+    assert body["plot_configs"] == [
+        {
+            "plotId": "bulk_lc",
+            "filenames": ["PN_source_lightcurve_raw_lc.p"],
+        }
+    ]
+    assert (tmp_path / "bulk_out" / "bulk_lc" / "PN_source_lightcurve_raw_lc.p").is_file()
 
 
 def test_get_divided_lightcurve_ds_returns_cached_dataset_key():

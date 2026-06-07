@@ -86,6 +86,7 @@ def test_success_response_contracts_match_current_api_success_tests():
         "get_joined_lightcurves",
         "get_plot_data_from_models",
         "get_intermediate_files",
+        "bulk_analisys",
         "get_divided_lightcurve_ds",
         "publish",
         "subscribe",
