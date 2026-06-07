@@ -1,0 +1,23 @@
+# Pip-only fallback for an existing Python environment.
+# Prefer setup/environment-dev.yml for a reproducible conda environment.
+numpy
+scipy
+astropy
+matplotlib
+flask
+flask-session
+jinja2
+werkzeug
+gevent
+h5py
+statsmodels
+numba
+emcee
+corner
+requests
+python-magic
+pylru
+pytest>=7
+hypothesis
+stingray
+hendrics

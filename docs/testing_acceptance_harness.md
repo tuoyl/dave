@@ -216,6 +216,14 @@ The target development environment must define:
 Legacy environment files may remain for historical comparison, but they must be
 clearly labeled as legacy.
 
+Current Phase 0 environment files:
+
+- `setup/environment.yml` is the legacy Python 3.5 environment.
+- `setup/environment-dev.yml` is the modern conda development environment.
+- `setup/requirements-dev.txt` is a pip-only fallback for existing Python
+  environments.
+- `pyproject.toml` contains pytest configuration and test import paths.
+
 ## Continuous Maintenance Harness
 
 Agents should maintain these checks as the project evolves:

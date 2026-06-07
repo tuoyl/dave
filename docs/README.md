@@ -15,6 +15,28 @@ losing scientific behavior.
 - [agent_work_log_template.md](agent_work_log_template.md)
   is the per-session record template. Copy the template content into a dated log
   when a maintenance session changes code, dependencies, or test expectations.
+- `acceptance_records/` stores dated records of baseline checks, known failures,
+  and acceptance evidence for nontrivial maintenance steps.
+
+## Modern Development Bootstrap
+
+The legacy environment remains in `setup/environment.yml` for historical
+reference. New maintenance work should use the modern development environment:
+
+```bash
+conda env create -f setup/environment-dev.yml
+conda activate dave-dev
+python -m pytest src/test/python --collect-only -q
+python -m pytest src/test/python -q
+```
+
+For an existing Python environment, `setup/requirements-dev.txt` provides a
+pip-only fallback:
+
+```bash
+python -m pip install -r setup/requirements-dev.txt
+python -m pytest src/test/python --collect-only -q
+```
 
 ## Project Facts To Preserve
 

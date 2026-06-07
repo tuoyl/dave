@@ -1,0 +1,15 @@
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = [
+    "src/test/python",
+]
+pythonpath = [
+    "src/main/python",
+    "src/test/python",
+]
+addopts = [
+    "-ra",
+]
+filterwarnings = [
+    "default",
+]

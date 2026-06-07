@@ -1,0 +1,29 @@
+name: dave-dev
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - numpy
+  - scipy
+  - astropy
+  - matplotlib
+  - flask
+  - flask-session
+  - jinja2
+  - werkzeug
+  - gevent
+  - h5py
+  - statsmodels
+  - numba
+  - emcee
+  - corner
+  - requests
+  - python-magic
+  - libmagic
+  - pylru
+  - pytest>=7
+  - hypothesis
+  - pip:
+      - stingray
+      - hendrics

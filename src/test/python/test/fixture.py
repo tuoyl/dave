@@ -1,13 +1,16 @@
 import sys
 import os
 
+os.environ.setdefault('MPLBACKEND', 'Agg')
+
 import matplotlib
-matplotlib.use('TkAgg')  # Changes the matplotlib framework
+matplotlib.use(os.environ.get('DAVE_TEST_MPL_BACKEND', 'Agg'), force=True)
 
 myPath = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, myPath + '/../../../main/python')
+MAIN_PYTHON = os.path.abspath(os.path.join(myPath, '../../../main/python'))
+if MAIN_PYTHON not in sys.path:
+    sys.path.insert(0, MAIN_PYTHON)
 
-print("Syspath: %s" % sys.path)
 
 APP_ROOT = os.path.dirname(os.path.abspath(__file__))
 TEST_RESOURCES = os.path.join(APP_ROOT, '../../resources/pytest')
