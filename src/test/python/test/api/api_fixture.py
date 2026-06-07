@@ -13,6 +13,10 @@ def local_event_file(filename="test.evt"):
     return os.path.abspath(os.path.join(TEST_RESOURCES, filename))
 
 
+def local_lightcurve_file(filename="Test_Input_2.lc"):
+    return os.path.abspath(os.path.join(TEST_RESOURCES, filename))
+
+
 def event_axis():
     return [
         {"table": "EVENTS", "column": "TIME"},
@@ -132,3 +136,14 @@ def intermediate_files_payload(filepaths=None):
     if filepaths is None:
         filepaths = []
     return {"filepaths": filepaths}
+
+
+def divided_lightcurve_dataset_payload(lc0_filename=None, lc1_filename=None):
+    lightcurve0 = lc0_filename if lc0_filename is not None else local_lightcurve_file()
+    lightcurve1 = lc1_filename if lc1_filename is not None else local_lightcurve_file()
+    return {
+        "lc0_filename": lightcurve0,
+        "lc1_filename": lightcurve1,
+        "lc0_bck_filename": "",
+        "lc1_bck_filename": "",
+    }

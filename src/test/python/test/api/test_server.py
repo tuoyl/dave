@@ -3,8 +3,10 @@ import json
 import pytest
 
 import server
+import utils.dataset_cache as DsCache
 from test.api.api_fixture import (
     cross_spectrum_payload,
+    divided_lightcurve_dataset_payload,
     dynamical_spectrum_payload,
     get_test_client,
     intermediate_files_payload,
@@ -341,6 +343,24 @@ def test_get_intermediate_files_with_empty_file_list():
 
     assert response.status_code == 200
     assert body == []
+
+
+def test_get_divided_lightcurve_ds_returns_cached_dataset_key():
+    client = get_test_client()
+    DsCache.clear()
+
+    response = client.post(
+        "/get_divided_lightcurve_ds",
+        json=divided_lightcurve_dataset_payload(),
+    )
+    cache_key = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert isinstance(cache_key, str)
+    assert cache_key
+    assert DsCache.contains(cache_key)
+
+    DsCache.remove(cache_key)
 
 
 def test_publish_route_sends_message_and_returns_empty_response(monkeypatch):
