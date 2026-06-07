@@ -30,6 +30,11 @@ python -m pytest src/test/python --collect-only -q
 python -m pytest src/test/python -q
 ```
 
+`setup/environment-dev.yml` keeps conda responsible only for Python and
+`libmagic`; Python package dependencies are installed through pip inside the
+environment. This keeps the initial solver surface small while DAVE is being
+revived.
+
 For an existing Python environment, `setup/requirements-dev.txt` provides a
 pip-only fallback:
 

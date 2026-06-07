@@ -29,9 +29,11 @@ Observed baseline:
 - `py3.12` exists but is missing pytest and most DAVE runtime dependencies.
 - base pytest is 6.2.5, while the new project configuration requires pytest
   7.0 or newer so that `pythonpath` test configuration is available;
-- `conda env create --dry-run -f setup/environment-dev.yml` collected package
-  metadata but did not finish solving in the time budget for this maintenance
-  step; it was stopped without creating an environment.
+- the initial full-conda `setup/environment-dev.yml` collected package metadata
+  but did not finish solving in the time budget for this maintenance step;
+- after reducing the conda solve surface to Python, pip, and `libmagic`,
+  `conda env create --dry-run -f setup/environment-dev.yml` completed
+  successfully without creating an environment.
 
 Expected Phase 0 setup command:
 
@@ -47,7 +49,8 @@ No scientific workflow changed in this step.
 
 ## Known Gaps
 
-- The new `dave-dev` environment has not yet been created in this workspace.
+- The new `dave-dev` environment has not yet been created in this workspace;
+  only dry-run solving has been verified.
 - Existing tests are still legacy Hypothesis tests and may expose real product
   or dependency-compatibility failures once the environment is complete.
 - HENDRICS/Stingray compatibility is still unresolved and belongs in Phase 2's
