@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 import numpy as np
 from astropy.io import fits
+from astropy.stats import poisson_conf_interval as _poisson_conf_interval
 from stingray.events import EventList as _EventList
 from stingray.gti import join_gtis as _join_gtis
 
@@ -21,6 +22,11 @@ try:
     from stingray.gti import get_total_gti_length as _get_gti_length
 except ImportError:  # pragma: no cover - legacy Stingray fallback
     from stingray.gti import gti_len as _get_gti_length
+
+try:
+    from stingray.stats import z2_n_detection_level as _z2_n_detection_level
+except ImportError:  # pragma: no cover - legacy Stingray fallback
+    from stingray.pulse.pulsar import z2_n_detection_level as _z2_n_detection_level
 
 try:
     from hendrics.io import load_events_and_gtis as _hendrics_load_events_and_gtis
@@ -63,6 +69,16 @@ def calculate_lomb_scargle_periodogram(time, values, minimum_frequency,
         normalization=normalization,
         samples_per_peak=samples_per_peak,
     )
+
+
+def calculate_z2_detection_level(n, epsilon, ntrial):
+    """Return the Z^2_n detection level using the selected Stingray API."""
+    return _z2_n_detection_level(n=n, epsilon=epsilon, ntrial=ntrial)
+
+
+def calculate_poisson_confidence_interval(values, interval, sigma):
+    """Return Poisson confidence bounds using Astropy's statistics API."""
+    return _poisson_conf_interval(values, interval=interval, sigma=sigma)
 
 
 def get_gti_from_extension(hdulist, gtistring):

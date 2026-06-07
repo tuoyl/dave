@@ -2,6 +2,8 @@ import numpy as np
 
 from utils.stingray_compat import (
     calculate_lomb_scargle_periodogram,
+    calculate_poisson_confidence_interval,
+    calculate_z2_detection_level,
     get_gti_length,
     join_gti_intervals,
     make_event_list,
@@ -63,3 +65,22 @@ def test_calculate_lomb_scargle_periodogram():
     assert np.all(np.isfinite(power))
     assert frequency[0] >= 0.1
     assert frequency[-1] <= 0.5
+
+
+def test_calculate_z2_detection_level():
+    detection_level = calculate_z2_detection_level(n=1, epsilon=0.001, ntrial=10)
+
+    assert np.isfinite(detection_level)
+    assert detection_level > 0
+
+
+def test_calculate_poisson_confidence_interval():
+    err_low, err_high = calculate_poisson_confidence_interval(
+        4.0,
+        interval="frequentist-confidence",
+        sigma=1,
+    )
+
+    assert np.isfinite(err_low)
+    assert np.isfinite(err_high)
+    assert err_low < 4.0 < err_high

@@ -21,12 +21,11 @@ from stingray.utils import excess_variance
 from stingray.modeling import PSDLogLikelihood, PSDPosterior, PSDParEst
 from stingray.simulator import simulator
 from stingray.pulse.search import z_n_search, epoch_folding_search, phaseogram, search_best_peaks
-try:
-    from stingray.stats import z2_n_detection_level
-except ImportError:  # pragma: no cover - legacy Stingray compatibility
-    from stingray.pulse.pulsar import z2_n_detection_level
-from astropy.stats import poisson_conf_interval
-from utils.stingray_compat import calculate_lomb_scargle_periodogram
+from utils.stingray_compat import (
+    calculate_lomb_scargle_periodogram,
+    calculate_poisson_confidence_interval,
+    calculate_z2_detection_level,
+)
 from config import CONFIG
 import sys
 
@@ -1862,7 +1861,7 @@ def get_pulse_search(src_destination, bck_destination, gti_destination, filters,
             freq, zstat = epoch_folding_search(time_data, frequencies, nbin=nbin, \
                                     segment_size=segment_size, weights=weights)
 
-        z_detlev = z2_n_detection_level(n=1, epsilon=0.001, ntrial=len(freq))
+        z_detlev = calculate_z2_detection_level(n=1, epsilon=0.001, ntrial=len(freq))
         cand_freqs_z, cand_stat_z = search_best_peaks(freq, zstat, z_detlev)
 
     except:
@@ -1953,7 +1952,11 @@ def get_phaseogram(src_destination, bck_destination, gti_destination, filters, a
         if np.all(mean_phases < 1.5):
             mean_phases = np.concatenate((mean_phases, mean_phases + 1))
             profile = np.concatenate((profile, profile))
-        err_low, err_high = poisson_conf_interval(mean_profile, interval='frequentist-confidence', sigma=1)
+        err_low, err_high = calculate_poisson_confidence_interval(
+            mean_profile,
+            interval='frequentist-confidence',
+            sigma=1,
+        )
         error_dist = [err_low, err_high]
 
 
