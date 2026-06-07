@@ -4,7 +4,6 @@ const app = electron.app;
 const BrowserWindow = electron.BrowserWindow;
 
 var cp = require('child_process');
-var Menu = require("menu");
 var fs = require('fs');
 var ElectronConfig = require('./electron_config');
 var HttpClient = require('./http_client');
