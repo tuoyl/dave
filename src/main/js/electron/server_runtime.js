@@ -135,12 +135,52 @@ function classifyProcessClose(code, hadConnection, processName) {
 }
 
 
+function normalizeRendererMessage(text) {
+  if (text == null || text.replace == null) {
+    return text;
+  }
+  return text.replace(/\r?\n/g, "#")
+             .replace(/\\n/g, "#")
+             .replace(/\\'/g, "")
+             .replace(/\\"/g, "")
+             .replace(/\\&/g, "")
+             .replace(/\\r/g, "")
+             .replace(/\\t/g, "")
+             .replace(/\\b/g, "")
+             .replace(/\\f/g, "");
+}
+
+
+function toRendererLiteral(value) {
+  if (typeof value === "string") {
+    return JSON.stringify(normalizeRendererMessage(value));
+  }
+  if (typeof value === "number") {
+    return String(value);
+  }
+  if (typeof value === "undefined") {
+    return "undefined";
+  }
+  return JSON.stringify(value);
+}
+
+
+function buildRendererFunctionCall(functionName, args) {
+  if (!/^[A-Za-z_$][0-9A-Za-z_$]*$/.test(functionName)) {
+    throw new Error("Invalid renderer function name: " + functionName);
+  }
+  return functionName + "(" + (args || []).map(toRendererLiteral).join(", ") + ");";
+}
+
+
 module.exports = {
+  buildRendererFunctionCall: buildRendererFunctionCall,
   buildServerLaunchPlan: buildServerLaunchPlan,
   classifyProcessClose: classifyProcessClose,
   expandHomePath: expandHomePath,
   getLogDirectory: getLogDirectory,
   getPythonServerPort: getPythonServerPort,
+  normalizeRendererMessage: normalizeRendererMessage,
   parseProcessOutput: parseProcessOutput,
   splitProcessOutputMessages: splitProcessOutputMessages,
 };

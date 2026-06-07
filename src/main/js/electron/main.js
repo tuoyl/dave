@@ -219,7 +219,7 @@ function logToWindow (msg, mode){
       //Supported modes: Debug, Info, Warn, Err
       logCmd = "log" + mode;
     }
-    mainWindow.webContents.executeJavaScript(logCmd + "('" + escapeSpecialChars(msg) + "');");
+    executeRendererFunction(logCmd, [msg]);
   }
 }
 
@@ -227,7 +227,7 @@ function sendErrorToWindow (msg){
   if (mainWindow != null) {
     if (!errorShown) {
       errorShown = true;
-      mainWindow.webContents.executeJavaScript("showError('" + escapeSpecialChars(msg) + "');");
+      executeRendererFunction("showError", [msg]);
     } else {
       log(msg);
     }
@@ -236,14 +236,18 @@ function sendErrorToWindow (msg){
 
 function sendProgress (msg, progress){
   if (mainWindow != null) {
-    mainWindow.webContents.executeJavaScript("setProgress('" + escapeSpecialChars(msg) + "', " + progress + ");");
+    executeRendererFunction("setProgress", [msg, progress]);
   }
 }
 
 function connectionLost (){
   if (mainWindow != null) {
-    mainWindow.webContents.executeJavaScript("connectionLost();");
+    executeRendererFunction("connectionLost", []);
   }
+}
+
+function executeRendererFunction(functionName, args) {
+  mainWindow.webContents.executeJavaScript(ServerRuntime.buildRendererFunctionCall(functionName, args));
 }
 
 function getTailFromLogFile (logFilePath) {
@@ -259,22 +263,6 @@ function getTailFromLogFile (logFilePath) {
     });
   }
 }
-
-function escapeSpecialChars (text) {
-  if (!isNull(text.replace)){
-    return text.replace(/\r?\n/g, "#")
-                 .replace(/\\n/g, "#")
-                 .replace(/\\'/g, "")
-                 .replace(/\\"/g, "")
-                 .replace(/\\&/g, "")
-                 .replace(/\\r/g, "")
-                 .replace(/\\t/g, "")
-                 .replace(/\\b/g, "")
-                 .replace(/\\f/g, "");
-   } else {
-     return text;
-   }
-};
 
 app.on('window-all-closed', function() {
     stop();
@@ -342,7 +330,7 @@ function delayedQuit(){
 
 function showAbout(){
   if (mainWindow != null) {
-    mainWindow.webContents.executeJavaScript("showAboutDialog();");
+    executeRendererFunction("showAboutDialog", []);
   }
 }
 

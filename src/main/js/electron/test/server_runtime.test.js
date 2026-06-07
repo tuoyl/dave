@@ -168,6 +168,41 @@ function testClassifyConnectionLossAfterStartup() {
 }
 
 
+function testNormalizeRendererMessage() {
+  assert.strictEqual(Runtime.normalizeRendererMessage('line 1\nline 2\\nline 3'), 'line 1#line 2#line 3');
+  assert.strictEqual(Runtime.normalizeRendererMessage(null), null);
+  assert.strictEqual(Runtime.normalizeRendererMessage(5), 5);
+}
+
+
+function testBuildRendererFunctionCall() {
+  assert.strictEqual(
+    Runtime.buildRendererFunctionCall('showError', ['can\'t load\nfile']),
+    'showError("can\'t load#file");'
+  );
+  assert.strictEqual(
+    Runtime.buildRendererFunctionCall('setProgress', ['Installing', 35]),
+    'setProgress("Installing", 35);'
+  );
+  assert.strictEqual(Runtime.buildRendererFunctionCall('connectionLost', []), 'connectionLost();');
+}
+
+
+function testBuildRendererFunctionCallEscapesInjectedText() {
+  assert.strictEqual(
+    Runtime.buildRendererFunctionCall('showError', ['");alert(1);//']),
+    'showError("\\");alert(1);//");'
+  );
+}
+
+
+function testBuildRendererFunctionCallRejectsInvalidFunctionName() {
+  assert.throws(function() {
+    Runtime.buildRendererFunctionCall('showError;alert', ['message']);
+  }, /Invalid renderer function name/);
+}
+
+
 testGetPythonServerPort();
 testExpandHomePath();
 testGetLogDirectory();
@@ -181,5 +216,9 @@ testClassifyCleanProcessCloseAfterConnection();
 testClassifyEnvironmentCreationFailure();
 testClassifyLaunchFailureBeforeConnection();
 testClassifyConnectionLossAfterStartup();
+testNormalizeRendererMessage();
+testBuildRendererFunctionCall();
+testBuildRendererFunctionCallEscapesInjectedText();
+testBuildRendererFunctionCallRejectsInvalidFunctionName();
 
 console.log('server_runtime tests passed');
