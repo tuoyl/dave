@@ -321,6 +321,10 @@ def server_config_payload(**overrides):
     return {"CONFIG": config}
 
 
+def publish_payload(message="hello"):
+    return {"message": message}
+
+
 def plot_data_from_models_payload(models=None, x_values=None):
     if models is None:
         models = [{"type": "Const", "amplitude": 2.5}]

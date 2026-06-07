@@ -147,40 +147,60 @@ JSON_FIELD_TYPES = {
     "set_config": {
         "object": ("CONFIG",),
     },
+    "append_file_to_dataset": {
+        "string": ("filename", "nextfile"),
+    },
     "get_plot_data": {
         "list": ("filters", "axis"),
         "object": ("styles",),
+        "string": ("filename", "bck_filename", "gti_filename"),
     },
     "get_lightcurve": {
         "list": ("filters", "axis"),
         "object": ("baseline_opts", "meanflux_opts", "variance_opts"),
+        "string": ("filename", "bck_filename", "gti_filename"),
     },
     "get_joined_lightcurves": {
         "list": ("filters", "axis"),
+        "string": ("lc0_filename", "lc1_filename", "lc0_bck_filename", "lc1_bck_filename"),
     },
     "get_divided_lightcurves_from_colors": {
         "list": ("filters", "axis"),
+        "string": ("filename", "bck_filename", "gti_filename"),
+    },
+    "get_divided_lightcurve_ds": {
+        "string": ("lc0_filename", "lc1_filename", "lc0_bck_filename", "lc1_bck_filename"),
     },
     "get_power_density_spectrum": {
         "list": ("filters", "axis"),
+        "string": ("filename", "bck_filename", "gti_filename", "norm", "type"),
     },
     "get_dynamical_spectrum": {
         "list": ("filters", "axis", "freq_range"),
+        "string": ("filename", "bck_filename", "gti_filename", "norm"),
     },
     "get_cross_spectrum": {
         "list": ("filters1", "axis1", "filters2", "axis2"),
+        "string": (
+            "filename1", "bck_filename1", "gti_filename1",
+            "filename2", "bck_filename2", "gti_filename2",
+            "norm", "type"),
     },
     "get_covariance_spectrum": {
         "list": ("filters", "ref_band_interest", "energy_range"),
+        "string": ("filename", "bck_filename", "gti_filename"),
     },
     "get_phase_lag_spectrum": {
         "list": ("filters", "axis", "freq_range", "energy_range"),
+        "string": ("filename", "bck_filename", "gti_filename", "norm", "type"),
     },
     "get_rms_spectrum": {
         "list": ("filters", "axis", "freq_range", "energy_range"),
+        "string": ("filename", "bck_filename", "gti_filename", "norm", "type"),
     },
     "get_rms_vs_countrate": {
         "list": ("filters", "axis", "freq_range", "energy_range"),
+        "string": ("filename", "bck_filename", "gti_filename"),
     },
     "get_plot_data_from_models": {
         "list": ("models", "x_values"),
@@ -188,9 +208,11 @@ JSON_FIELD_TYPES = {
     "get_fit_powerspectrum_result": {
         "list": ("filters", "axis", "models", "priors"),
         "object": ("sampling_params",),
+        "string": ("filename", "bck_filename", "gti_filename", "norm", "type"),
     },
     "get_bootstrap_results": {
         "list": ("filters", "axis", "models"),
+        "string": ("filename", "bck_filename", "gti_filename", "norm", "type"),
     },
     "get_intermediate_files": {
         "list": ("filepaths",),
@@ -201,16 +223,23 @@ JSON_FIELD_TYPES = {
     },
     "get_lomb_scargle_results": {
         "list": ("filters", "axis", "freq_range"),
+        "string": ("filename", "bck_filename", "gti_filename", "ls_norm"),
     },
     "get_fit_lomb_scargle_result": {
         "list": ("filters", "axis", "freq_range", "models", "priors"),
         "object": ("sampling_params",),
+        "string": ("filename", "bck_filename", "gti_filename", "ls_norm"),
     },
     "get_pulse_search": {
         "list": ("filters", "axis", "freq_range"),
+        "string": ("filename", "bck_filename", "gti_filename", "mode"),
     },
     "get_phaseogram": {
         "list": ("filters", "axis", "binary_params"),
+        "string": ("filename", "bck_filename", "gti_filename"),
+    },
+    "publish": {
+        "string": ("message",),
     },
 }
 

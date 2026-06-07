@@ -1,10 +1,12 @@
 import pytest
 
 from test.api.api_fixture import (
+    append_file_payload,
     bootstrap_results_payload,
     bulk_analysis_payload,
     covariance_spectrum_payload,
     cross_spectrum_payload,
+    divided_lightcurve_dataset_payload,
     divided_lightcurves_from_colors_payload,
     dynamical_spectrum_payload,
     fit_lomb_scargle_payload,
@@ -19,6 +21,7 @@ from test.api.api_fixture import (
     plot_data_from_models_payload,
     plot_data_payload,
     power_density_spectrum_payload,
+    publish_payload,
     pulse_search_payload,
     rms_spectrum_payload,
     rms_vs_countrate_payload,
@@ -62,10 +65,12 @@ NUMERIC_PAYLOAD_FACTORIES = {
 
 
 JSON_FIELD_TYPE_PAYLOAD_FACTORIES = {
+    "append_file_to_dataset": append_file_payload,
     "bulk_analisys": bulk_analysis_payload,
     "get_bootstrap_results": bootstrap_results_payload,
     "get_covariance_spectrum": covariance_spectrum_payload,
     "get_cross_spectrum": cross_spectrum_payload,
+    "get_divided_lightcurve_ds": divided_lightcurve_dataset_payload,
     "get_divided_lightcurves_from_colors": divided_lightcurves_from_colors_payload,
     "get_dynamical_spectrum": dynamical_spectrum_payload,
     "get_fit_lomb_scargle_result": fit_lomb_scargle_payload,
@@ -82,6 +87,7 @@ JSON_FIELD_TYPE_PAYLOAD_FACTORIES = {
     "get_pulse_search": pulse_search_payload,
     "get_rms_spectrum": rms_spectrum_payload,
     "get_rms_vs_countrate": rms_vs_countrate_payload,
+    "publish": publish_payload,
     "set_config": server_config_payload,
 }
 
