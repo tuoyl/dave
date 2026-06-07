@@ -8,6 +8,7 @@ var Config = require('config-js');
 var Menu = require("menu");
 var fs = require('fs');
 var HttpClient = require('./http_client');
+var PortChecker = require('./port_checker');
 var ServerRuntime = require('./server_runtime');
 
 let mainWindow,
@@ -396,22 +397,19 @@ function prepareMenu (){
 }
 
 function checkPortInUse(port, callback) {
-  var net = require('net');
-  var server = net.createServer();
-  server.once('error', function(err) {
-     if (err.code === 'EADDRINUSE') {
-       // port is currently in use
-       console.log('Port ' + port + ' is in use!');
-       callback(true);
+  PortChecker.checkPortInUse(port, function(inUse, error) {
+     if (error != null) {
+       console.log('Port ' + port + ' check failed: ' + error);
+       callback(false);
+       return;
      }
+     if (inUse) {
+       console.log('Port ' + port + ' is in use!');
+     } else {
+       console.log('Port ' + port + ' available!');
+     }
+     callback(inUse);
   });
-  server.once('listening', function() {
-     // close the server if listening doesn't fail
-     server.close();
-     console.log('Port ' + port + ' available!');
-     callback(false);
-  });
-  server.listen(port);
 }
 
 function isNull (value) {
