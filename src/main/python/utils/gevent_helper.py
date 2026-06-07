@@ -4,7 +4,10 @@
 #
 # Make sure your gevent version is >= 1.0
 import gevent
-from gevent.wsgi import WSGIServer
+try:
+    from gevent.pywsgi import WSGIServer
+except ImportError:  # pragma: no cover - legacy gevent compatibility
+    from gevent.wsgi import WSGIServer
 from gevent.queue import Queue
 from flask import Response
 

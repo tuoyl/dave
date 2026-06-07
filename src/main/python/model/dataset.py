@@ -182,26 +182,46 @@ def get_lightcurve_dataset_from_stingray_lcurve(lcurve, header, header_comments,
 
     return dataset
 
+
+def get_header_info_from_stingray_object(stingray_object, missing_header_message):
+    from astropy.io.fits import Header
+
+    raw_header = getattr(stingray_object, 'header', None)
+    if raw_header is None:
+        logging.warn(missing_header_message)
+        astropy_header = Header()
+    elif isinstance(raw_header, Header):
+        astropy_header = raw_header
+    elif isinstance(raw_header, (bytes, str)):
+        astropy_header = Header.fromstring(raw_header)
+    elif isinstance(raw_header, dict):
+        return dict((key, str(value)) for key, value in raw_header.items()), \
+            dict((key, "") for key in raw_header)
+    else:
+        astropy_header = Header(raw_header)
+
+    header = dict()
+    header_comments = dict()
+    for header_column in astropy_header:
+        header[header_column] = str(astropy_header[header_column])
+        header_comments[header_column] = str(astropy_header.comments[header_column])
+
+    return header, header_comments
+
+
 def get_lightcurve_dataset_from_stingray_Lightcurve(lcurve, header=None,
                                                     header_comments=None,
                                                     hduname='RATE',
                                                     column=CONFIG.TIME_COLUMN):
-    from astropy.io.fits import Header
 
     dataset = get_hdu_type_dataset("LIGHTCURVE", [column, hduname], hduname)
 
     hdu_table = dataset.tables[hduname]
     if header is None:
-        if not hasattr(lcurve, 'header'):
-            logging.warn("Light curve has no header")
-            lcurve.header = Header()
-
-        header = Header.fromstring(lcurve.header)
-        header = dict()
-        for header_column in header:
-            header[header_column] = str(header[header_column])
-            header_comments[header_column] = \
-                str(header.comments[header_column])
+        header, header_comments = get_header_info_from_stingray_object(
+            lcurve, "Light curve has no header")
+    elif header_comments is None:
+        header_comments = dict()
     hdu_table.set_header_info(header, header_comments)
     hdu_table.columns[column].add_values(lcurve.time)
     hdu_table.columns[hduname].add_values(lcurve.counts,
@@ -217,7 +237,6 @@ def get_eventlist_dataset_from_stingray_Eventlist(evlist, header=None,
                                                   header_comments=None,
                                                   hduname='EVENTS',
                                                   column=CONFIG.TIME_COLUMN):
-    from astropy.io.fits import Header
 
     evt_columns = [column, "PI"]
     if hasattr(evlist, 'energy'):
@@ -227,16 +246,10 @@ def get_eventlist_dataset_from_stingray_Eventlist(evlist, header=None,
 
     hdu_table = dataset.tables[hduname]
     if header is None:
-        if not hasattr(evlist, 'header'):
-            logging.warn("Event list has no header")
-            evlist.header = Header()
-
-        header = Header.fromstring(evlist.header)
-        header = dict()
-        for header_column in header:
-            header[header_column] = str(header[header_column])
-            header_comments[header_column] = \
-                str(header.comments[header_column])
+        header, header_comments = get_header_info_from_stingray_object(
+            evlist, "Event list has no header")
+    elif header_comments is None:
+        header_comments = dict()
 
     hdu_table.set_header_info(header, header_comments)
     hdu_table.columns[column].add_values(evlist.time)

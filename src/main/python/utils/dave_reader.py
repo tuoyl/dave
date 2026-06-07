@@ -8,10 +8,9 @@ import model.dataset as DataSet
 import numpy as np
 from astropy.io import fits
 
-from hendrics.io import load_events_and_gtis
-from stingray.gti import _get_gti_from_extension
 from hendrics.lcurve import lcurve_from_fits
 from hendrics.io import load_data
+from utils.stingray_compat import get_gti_from_extension, load_events_and_gtis
 
 import utils.dataset_cache as DsCache
 from config import CONFIG
@@ -227,7 +226,7 @@ def get_events_fits_dataset_with_stingray(destination, hdulist, dsId='FITS',
 
 # Returns a dataset containing GTI table using Stingray library
 def get_gti_fits_dataset_with_stingray(hdulist, gtistring=CONFIG.GTI_STRING, time_offset=0):
-    st_gtis = _get_gti_from_extension(hdulist, gtistring)
+    st_gtis = get_gti_from_extension(hdulist, gtistring)
     if time_offset != 0:
         st_gtis[:, 0] = st_gtis[:, 0] - time_offset
         st_gtis[:, 1] = st_gtis[:, 1] - time_offset
@@ -403,14 +402,13 @@ def load_dataset_from_intermediate_file(fname):
     from stingray.events import EventList
     from stingray.crossspectrum import Crossspectrum
     from hendrics.io import get_file_type
-    from stingray.io import _retrieve_pickle_object
 
     # This will return an EventList, a light curve, a Powerspectrum, ...
     # depending on the contents of the file
     try:
         ftype, contents = get_file_type(fname)
     except:
-        contents = _retrieve_pickle_object(fname)
+        contents = load_data(fname)
 
     if isinstance(contents, Lightcurve):
         return DataSet.get_lightcurve_dataset_from_stingray_Lightcurve(contents)
@@ -423,6 +421,6 @@ def load_dataset_from_intermediate_file(fname):
         logging.error("Unsupported intermediate file type: Crossspectrum")
 
     else:
-        logging.error("Unsupported intermediate file type: %s" % type(stingray_object).__name__)
+        logging.error("Unsupported intermediate file type: %s" % type(contents).__name__)
 
     return None

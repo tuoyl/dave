@@ -4,7 +4,10 @@ import magic
 import utils.dave_logger as logging
 import utils.exception_helper as ExHelper
 from shutil import copyfile
-from werkzeug import secure_filename
+try:
+    from werkzeug.utils import secure_filename
+except ImportError:  # pragma: no cover - legacy Werkzeug compatibility
+    from werkzeug import secure_filename
 from config import CONFIG
 
 

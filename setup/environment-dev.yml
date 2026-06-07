@@ -6,7 +6,7 @@ dependencies:
   - pip
   - libmagic
   - pip:
-      - numpy
+      - numpy<2
       - scipy
       - astropy
       - matplotlib
@@ -17,7 +17,6 @@ dependencies:
       - gevent
       - h5py
       - statsmodels
-      - numba
       - emcee
       - corner
       - requests

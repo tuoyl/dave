@@ -1,6 +1,6 @@
 # Pip-only fallback for an existing Python environment.
 # Prefer setup/environment-dev.yml for a reproducible conda environment.
-numpy
+numpy<2
 scipy
 astropy
 matplotlib
@@ -11,7 +11,6 @@ werkzeug
 gevent
 h5py
 statsmodels
-numba
 emcee
 corner
 requests
