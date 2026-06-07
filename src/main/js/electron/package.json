@@ -7,7 +7,7 @@
   "repository": "https://github.com/StingraySoftware/dave",
   "main": "main.js",
   "scripts": {
-    "test": "node --check preload.js && node --check test/electron_runtime_probe.js && node --check test/electron_runtime_check.test.js && node --check test/electron_preload_smoke.test.js && node test/server_runtime.test.js && node test/http_client.test.js && node test/port_checker.test.js && node test/electron_config.test.js && node test/electron_test_env.test.js",
+    "test": "node --check preload.js && node --check preload_bridge.js && node --check test/electron_runtime_probe.js && node --check test/electron_runtime_check.test.js && node --check test/electron_preload_smoke.test.js && node test/server_runtime.test.js && node test/http_client.test.js && node test/port_checker.test.js && node test/electron_config.test.js && node test/electron_test_env.test.js && node test/preload_bridge.test.js",
     "check-electron-runtime": "node test/electron_runtime_check.test.js",
     "smoke-app-startup": "node test/electron_app_startup_smoke.test.js",
     "smoke-port-conflict": "node test/electron_port_conflict_smoke.test.js",

@@ -136,6 +136,7 @@ Current `npm test` coverage:
 
 - Electron configuration loading and normalization;
 - preload script syntax for the renderer bridge;
+- preload bridge contextBridge/fallback API installation;
 - Electron runtime diagnostics for smoke-test readiness;
 - Electron child-process environment cleanup for smoke runners;
 - Python server startup plan construction;
