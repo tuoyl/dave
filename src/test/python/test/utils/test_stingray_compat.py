@@ -1,6 +1,7 @@
 import numpy as np
 
 from utils.stingray_compat import (
+    calculate_lomb_scargle_periodogram,
     get_gti_length,
     join_gti_intervals,
     make_event_list,
@@ -43,3 +44,22 @@ def test_gti_adapter_operations():
 
     assert joined.tolist() == [[0.0, 3.0]]
     assert get_gti_length(joined) == 3.0
+
+
+def test_calculate_lomb_scargle_periodogram():
+    frequency, power = calculate_lomb_scargle_periodogram(
+        np.array([0.0, 1.0, 2.0, 3.0]),
+        np.array([1.0, 0.0, 1.0, 0.0]),
+        minimum_frequency=0.1,
+        maximum_frequency=0.5,
+        nyquist_factor=1,
+        normalization="standard",
+        samples_per_peak=1,
+    )
+
+    assert len(frequency) == len(power)
+    assert len(frequency) > 0
+    assert np.all(np.isfinite(frequency))
+    assert np.all(np.isfinite(power))
+    assert frequency[0] >= 0.1
+    assert frequency[-1] <= 0.5

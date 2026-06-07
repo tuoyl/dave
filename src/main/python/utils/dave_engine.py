@@ -25,11 +25,8 @@ try:
     from stingray.stats import z2_n_detection_level
 except ImportError:  # pragma: no cover - legacy Stingray compatibility
     from stingray.pulse.pulsar import z2_n_detection_level
-try:
-    from astropy.timeseries import LombScargle
-except ImportError:  # pragma: no cover - legacy Astropy compatibility
-    from astropy.stats import LombScargle
 from astropy.stats import poisson_conf_interval
+from utils.stingray_compat import calculate_lomb_scargle_periodogram
 from config import CONFIG
 import sys
 
@@ -2421,11 +2418,15 @@ def get_lomb_scargle(src_destination, bck_destination, gti_destination,
         freq_range[1] = 0.6 / lc.dt
 
     # Calculates the LombScargle values
-    frequency, power = LombScargle(lc.time, lc.counts).autopower(minimum_frequency=freq_range[0],
-                                                                 maximum_frequency=freq_range[1],
-                                                                 nyquist_factor=nyquist_factor,
-                                                                 normalization=ls_norm,
-                                                                 samples_per_peak=samples_per_peak)
+    frequency, power = calculate_lomb_scargle_periodogram(
+        lc.time,
+        lc.counts,
+        minimum_frequency=freq_range[0],
+        maximum_frequency=freq_range[1],
+        nyquist_factor=nyquist_factor,
+        normalization=ls_norm,
+        samples_per_peak=samples_per_peak,
+    )
     return frequency, nan_and_inf_to_num(power), lc
 
 

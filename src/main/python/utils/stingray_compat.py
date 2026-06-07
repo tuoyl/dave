@@ -8,6 +8,11 @@ from stingray.events import EventList as _EventList
 from stingray.gti import join_gtis as _join_gtis
 
 try:
+    from astropy.timeseries import LombScargle as _LombScargle
+except ImportError:  # pragma: no cover - legacy Astropy fallback
+    from astropy.stats import LombScargle as _LombScargle
+
+try:
     from stingray import Lightcurve as _Lightcurve
 except ImportError:  # pragma: no cover - legacy package layout fallback
     from stingray.lightcurve import Lightcurve as _Lightcurve
@@ -45,6 +50,19 @@ def join_gti_intervals(gti_0, gti_1):
 def get_gti_length(gti):
     """Return exposure length for a GTI array using the Stingray API."""
     return _get_gti_length(gti)
+
+
+def calculate_lomb_scargle_periodogram(time, values, minimum_frequency,
+                                       maximum_frequency, nyquist_factor,
+                                       normalization, samples_per_peak):
+    """Calculate a Lomb-Scargle periodogram behind the compatibility boundary."""
+    return _LombScargle(time, values).autopower(
+        minimum_frequency=minimum_frequency,
+        maximum_frequency=maximum_frequency,
+        nyquist_factor=nyquist_factor,
+        normalization=normalization,
+        samples_per_peak=samples_per_peak,
+    )
 
 
 def get_gti_from_extension(hdulist, gtistring):
