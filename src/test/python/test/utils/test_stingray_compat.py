@@ -45,12 +45,14 @@ def test_make_lightcurve_preserves_counts_errors_and_gti():
         err=[0.4, 0.5],
         input_counts=True,
         gti=gti,
+        mjdref=55000.0,
     )
 
     assert lightcurve.time.tolist() == [0.5, 1.5]
     assert lightcurve.counts.tolist() == [4.0, 5.0]
     assert lightcurve.counts_err.tolist() == [0.4, 0.5]
     assert lightcurve.gti.tolist() == [[0.0, 2.0]]
+    assert lightcurve.mjdref == 55000.0
 
 
 def test_gti_adapter_operations():

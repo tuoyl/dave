@@ -10,7 +10,6 @@ import scipy as sp
 import utils.dave_logger as logging
 import utils.dataset_cache as DsCache
 import model.dataset as DataSet
-from stingray.lightcurve import Lightcurve
 from stingray.modeling import PSDLogLikelihood, PSDPosterior, PSDParEst
 from stingray.simulator import simulator
 from utils.stingray_compat import (
@@ -2257,9 +2256,13 @@ def apply_background_to_lc(lc, bck_destination, filters, gti_destination, dt, sr
                 logging.debug("Applying backscale_ratio: " + str(backscale_ratio))
                 bck_lc.counts *= backscale_ratio
                 bck_lc.counts_err *= backscale_ratio
-                bck_lc = Lightcurve(bck_lc.time, bck_lc.counts,
-                                    err=bck_lc.counts_err, gti=bck_lc.gti,
-                                    mjdref=bck_lc.mjdref)
+                bck_lc = make_lightcurve(
+                    bck_lc.time,
+                    bck_lc.counts,
+                    err=bck_lc.counts_err,
+                    gti=bck_lc.gti,
+                    mjdref=bck_lc.mjdref,
+                )
 
             #Substracts background lightcurve from source lightcurve
             lc = lc - bck_lc

@@ -59,11 +59,18 @@ def make_event_list(time, gti=None, pi=None, energy=None):
     return _EventList(**kwargs)
 
 
-def make_lightcurve(time, counts, err=None, input_counts=True, gti=None):
+def make_lightcurve(time, counts, err=None, input_counts=True, gti=None, mjdref=0):
     """Create a Stingray Lightcurve behind DAVE's adapter boundary."""
-    if gti is None:
-        return _Lightcurve(time, counts, err=err, input_counts=input_counts)
-    return _Lightcurve(time, counts, err=err, input_counts=input_counts, gti=gti)
+    kwargs = {
+        "time": time,
+        "counts": counts,
+        "err": err,
+        "input_counts": input_counts,
+        "mjdref": mjdref,
+    }
+    if gti is not None:
+        kwargs["gti"] = gti
+    return _Lightcurve(**kwargs)
 
 
 def join_gti_intervals(gti_0, gti_1):
