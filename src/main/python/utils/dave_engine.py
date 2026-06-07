@@ -1619,11 +1619,10 @@ def get_bootstrap_results(src_destination, bck_destination, gti_destination,
 
                             #sim_pds = rebin_spectrum_if_necessary(sim_pds)
 
-                            parest, res = fit_powerspectrum(sim_pds, fit_model, starting_pars,
-                                            max_post=False, priors=None, fitmethod="L-BFGS-B")
-
-                            models_params.append(res.p_opt)
-                            powers.append(sim_pds.power)
+                            fit_results = fit_power_density_spectrum(sim_pds, models)
+                            if fit_results:
+                                models_params.append([param["opt"] for param in fit_results[0]["values"]])
+                                powers.append(sim_pds.power)
 
                         else:
                             logging.warn(ExHelper.getException('get_bootstrap_results: cant create powerspectrum for i: ' + str(i)))

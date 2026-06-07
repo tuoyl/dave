@@ -8,6 +8,7 @@ import server
 import utils.dataset_cache as DsCache
 from test.api.api_fixture import (
     append_file_payload,
+    bootstrap_results_payload,
     bulk_analysis_payload,
     covariance_spectrum_payload,
     cross_spectrum_payload,
@@ -338,6 +339,33 @@ def test_get_fit_powerspectrum_result_for_local_events_file():
     assert body[1]["values"]["bic"] == pytest.approx(45.834148, rel=1e-6)
     assert body[1]["values"]["merit"] == pytest.approx(36.669592, rel=1e-6)
     assert body[1]["values"]["dof_ratio"] == pytest.approx(1.22232, rel=1e-6)
+
+
+def test_get_bootstrap_results_for_local_events_file():
+    client = get_test_client()
+
+    with pytest.warns(UserWarning):
+        response = client.post(
+            "/get_bootstrap_results",
+            json=bootstrap_results_payload(),
+        )
+    body = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert len(body) == 3
+    assert [sorted(item.keys()) for item in body] == [["values"], ["values"], ["values"]]
+
+    param_errors = body[0]["values"]
+    assert param_errors[0]["index"] == 0
+    assert param_errors[0]["name"] == "amplitude"
+    assert len(param_errors[0]["err"]) == 1
+    assert math.isfinite(param_errors[0]["err"][0])
+    assert param_errors[0]["err"][0] >= 0
+
+    assert len(body[1]["values"]) == 511
+    assert len(body[2]["values"]) == 511
+    assert all(math.isfinite(value) for value in body[1]["values"])
+    assert all(math.isfinite(value) for value in body[2]["values"])
 
 
 def test_get_dynamical_spectrum_for_local_events_file():

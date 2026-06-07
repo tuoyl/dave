@@ -161,6 +161,10 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "kind": "fit-result",
         "series": ("parameters", "statistics"),
     },
+    "get_bootstrap_results": {
+        "kind": "series-list",
+        "series": ("parameter_errors", "power_means", "power_errors"),
+    },
     "get_dynamical_spectrum": {
         "kind": "series-list",
         "series": ("frequency", "power_by_time", "time", "duration", "warnings"),

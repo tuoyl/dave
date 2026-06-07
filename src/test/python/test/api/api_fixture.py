@@ -111,6 +111,18 @@ def fit_powerspectrum_payload(filename=None, dt="16", models=None):
     return payload
 
 
+def bootstrap_results_payload(filename=None, dt="16", models=None):
+    payload = power_density_spectrum_payload(filename=filename, dt=dt)
+    payload["segment_size"] = "128"
+    payload["norm"] = "frac"
+    payload["models"] = models if models is not None else [{"type": "Const", "amplitude": 1.0}]
+    payload["n_iter"] = "1"
+    payload["mean"] = "0"
+    payload["red_noise"] = "1"
+    payload["seed"] = "1"
+    return payload
+
+
 def covariance_spectrum_payload(filename=None, dt="16"):
     return {
         "filename": filename if filename is not None else local_event_file(),
