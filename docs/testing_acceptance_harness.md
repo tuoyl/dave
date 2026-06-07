@@ -171,9 +171,11 @@ by the splash UI.
 
 `smoke-python-server` starts the real Electron app entry point with a temporary
 configuration that launches the Python server process, waits for the main window
-to load the server root page, runs the existing shutdown path, and verifies that
-the server port no longer responds. Set `DAVE_PYTHON_COMMAND` to the Python
-executable for the DAVE development environment.
+to load the server root page, exercises schema loading, one plot request, and
+one timing/lightcurve request against the launched server, runs the existing
+Electron shutdown path, and verifies that the server port no longer responds.
+Set `DAVE_PYTHON_COMMAND` to the Python executable for the DAVE development
+environment.
 
 The frontend contract test also verifies that first-party renderer code no
 longer imports Electron APIs directly, and that the BrowserWindow is configured

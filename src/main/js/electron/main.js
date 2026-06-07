@@ -288,6 +288,13 @@ app.on('window-all-closed', function() {
     stop();
 });
 
+if (process.env.DAVE_ELECTRON_SMOKE_STOP_ON_SIGNAL === '1' && process.platform !== 'win32') {
+  process.on('SIGUSR2', function() {
+    console.log('DAVE smoke stop signal received');
+    stop();
+  });
+}
+
 ipcMain.on('relaunchServer', function(){
   if (logDebugMode) {
     log('Relaunching Python Server...', "Warn");

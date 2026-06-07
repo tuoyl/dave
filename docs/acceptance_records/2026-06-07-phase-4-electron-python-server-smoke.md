@@ -28,7 +28,8 @@ Behavior changed:
 
 - Normal Electron startup behavior is unchanged.
 - Test runs can now exercise Python child-process launch, server connection,
-  main-window load, `/shutdown`, and post-shutdown port closure.
+  main-window load, schema loading, one plot request, one timing/lightcurve
+  request, Electron-triggered shutdown, and post-shutdown port closure.
 
 ## Tests And Checks
 
@@ -60,3 +61,6 @@ Results:
 - The smoke uses a local development Python executable supplied by
   `DAVE_PYTHON_COMMAND`. CI still needs to provision and pass the selected
   Python environment path explicitly.
+- The smoke verifies backend workflow responses through the launched server. It
+  does not yet drive the full browser UI controls for file selection and plot
+  interaction.
