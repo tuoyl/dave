@@ -125,6 +125,7 @@ Current Phase 4 helper checks:
 node --check src/main/js/electron/main.js
 npm --prefix src/main/js/electron test
 python -m pytest src/test/python/test/api/test_frontend_contract.py -q
+npm --prefix src/main/js/electron run smoke-preload
 ```
 
 Current `npm test` coverage:
@@ -136,6 +137,11 @@ Current `npm test` coverage:
 - port availability and port-conflict detection.
 
 These helper checks do not replace a full GUI smoke test.
+
+`smoke-preload` starts a hidden Electron window and requires a working Electron
+binary. If the installed `electron` package exposes only a Node-like runtime,
+the command must fail with an explicit environment diagnostic instead of
+silently passing.
 
 The frontend contract test also verifies that first-party renderer code no
 longer imports Electron APIs directly, and that the BrowserWindow is configured
