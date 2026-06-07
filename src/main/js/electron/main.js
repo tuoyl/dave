@@ -6,6 +6,7 @@ const BrowserWindow = electron.BrowserWindow;
 var cp = require('child_process');
 var fs = require('fs');
 var ElectronConfig = require('./electron_config');
+var ElectronMenu = require('./electron_menu');
 var HttpClient = require('./http_client');
 var PortChecker = require('./port_checker');
 var ServerRuntime = require('./server_runtime');
@@ -363,22 +364,12 @@ function showAbout(){
 
 function prepareMenu (){
 
-    // Create the Application's main menu
-    var template = [{
-        label: "DAVE",
-        submenu: [
-            { label: "About DAVE", click: function() { showAbout(); } },
-            { type: "separator" },
-            { label: "Quit", accelerator: "Command+Q", click: function() { stop(); }}
-        ]}, {
-        label: "Edit",
-        submenu: [
-            { label: "Copy", accelerator: "CmdOrCtrl+C", selector: "copy:" },
-            { label: "Paste", accelerator: "CmdOrCtrl+V", selector: "paste:" }
-        ]}
-    ];
-
-    electron.Menu.setApplicationMenu(electron.Menu.buildFromTemplate(template));
+    electron.Menu.setApplicationMenu(electron.Menu.buildFromTemplate(
+      ElectronMenu.buildMenuTemplate({
+        showAbout: function() { showAbout(); },
+        quit: function() { stop(); },
+      })
+    ));
 }
 
 function checkPortInUse(port, callback) {

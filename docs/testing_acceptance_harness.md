@@ -135,6 +135,7 @@ DAVE_PYTHON_COMMAND=/path/to/dave-python npm --prefix src/main/js/electron run s
 Current `npm test` coverage:
 
 - Electron configuration loading and normalization;
+- Electron application menu template roles and callbacks;
 - preload script syntax for the renderer bridge;
 - preload bridge contextBridge/fallback API installation;
 - Electron runtime diagnostics for smoke-test readiness;
