@@ -84,6 +84,64 @@ def test_get_dataset_header_reports_invalid_file():
     assert payload["error"].startswith("Invalid file or cache key")
 
 
+def test_get_plot_data_for_local_events_file():
+    client = get_test_client()
+    filename = os.path.abspath(os.path.join(TEST_RESOURCES, "test.evt"))
+    payload = {
+        "filename": filename,
+        "bck_filename": "",
+        "gti_filename": "",
+        "filters": [],
+        "styles": {"type": "scatter"},
+        "axis": [
+            {"table": "EVENTS", "column": "TIME"},
+            {"table": "EVENTS", "column": "PHA"},
+        ],
+    }
+
+    response = client.post("/get_plot_data", json=payload)
+    body = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert len(body) == 5
+    assert [sorted(item.keys()) for item in body] == [
+        ["error_values", "values"],
+        ["error_values", "values"],
+        ["error_values", "values"],
+        ["error_values", "values"],
+        ["values"],
+    ]
+    assert len(body[0]["values"]) == 999
+    assert len(body[1]["values"]) == 999
+    assert len(body[2]["values"]) == 1
+    assert len(body[3]["values"]) == 1
+    assert len(body[4]["values"]) == 999
+    assert body[0]["values"][0] == 0.0
+    assert isinstance(body[1]["values"][0], int)
+    assert body[2]["values"][0] < body[3]["values"][0]
+
+
+def test_get_plot_data_reports_invalid_source_file():
+    client = get_test_client()
+    payload = {
+        "filename": "/no/such/file.evt",
+        "bck_filename": "",
+        "gti_filename": "",
+        "filters": [],
+        "styles": {"type": "scatter"},
+        "axis": [
+            {"table": "EVENTS", "column": "TIME"},
+            {"table": "EVENTS", "column": "PHA"},
+        ],
+    }
+
+    response = client.post("/get_plot_data", json=payload)
+    body = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert body == {"error": "Invalid file or cache key for source data"}
+
+
 def test_get_dataset_schema_requires_filename_query_parameter():
     client = get_test_client()
 
