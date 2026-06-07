@@ -2536,7 +2536,7 @@ def get_white_noise_offset (event_arr, gti, dt, pds_type, segm_size, df):
 
 def common_error(error):
     logging.error(error)
-    return dict(error=error)
+    return dict(error=error, code="engine_error", location="engine", fields=[])
 
 def common_warn(warn):
     logging.warn(warn)

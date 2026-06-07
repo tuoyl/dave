@@ -120,6 +120,14 @@ ENDPOINT_ERROR_CONTRACTS = {
 }
 
 
+ENGINE_ERROR_CONTRACTS = {
+    "engine_error": {
+        "status": 200,
+        "location": "engine",
+    },
+}
+
+
 SUCCESS_RESPONSE_CONTRACTS = {
     "upload": {
         "kind": "filename-list",

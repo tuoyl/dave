@@ -50,6 +50,18 @@ def assert_endpoint_error(response, message):
     }
 
 
+def assert_engine_error(response, message):
+    body = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert body == {
+        "error": message,
+        "code": "engine_error",
+        "location": "engine",
+        "fields": [],
+    }
+
+
 def apply_minimal_rmf_to_events(client, tmp_path, monkeypatch):
     DsCache.clear()
     monkeypatch.setattr(server, "UPLOADS_TARGET", str(tmp_path))
@@ -257,6 +269,16 @@ def test_get_plot_data_reports_invalid_source_file():
     response = client.post("/get_plot_data", json=plot_data_payload(filename="/no/such/file.evt"))
 
     assert_endpoint_error(response, "Invalid file or cache key for source data")
+
+
+def test_get_plot_data_reports_engine_configuration_error():
+    client = get_test_client()
+    payload = plot_data_payload()
+    payload["axis"] = payload["axis"][:1]
+
+    response = client.post("/get_plot_data", json=payload)
+
+    assert_engine_error(response, "Wrong number of axis")
 
 
 def test_get_lightcurve_for_local_events_file():

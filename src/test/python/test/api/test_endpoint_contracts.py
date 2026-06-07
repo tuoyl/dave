@@ -4,6 +4,7 @@ from test.api.api_fixture import get_test_client
 from utils.endpoint_contracts import (
     declared_contract_endpoints,
     ENDPOINT_ERROR_CONTRACTS,
+    ENGINE_ERROR_CONTRACTS,
     JSON_REQUIRED_FIELDS,
     OPTIONAL_JSON_FIELDS,
     QUERY_REQUIRED_FIELDS,
@@ -64,6 +65,13 @@ def test_endpoint_error_contracts_are_structured():
     for contract in ENDPOINT_ERROR_CONTRACTS.values():
         assert contract["status"] == 400
         assert contract["location"] == "endpoint"
+
+
+def test_engine_error_contracts_are_structured():
+    assert set(ENGINE_ERROR_CONTRACTS) == {"engine_error"}
+    for contract in ENGINE_ERROR_CONTRACTS.values():
+        assert contract["status"] == 200
+        assert contract["location"] == "engine"
 
 
 def test_optional_json_fields_belong_to_json_contracts():
