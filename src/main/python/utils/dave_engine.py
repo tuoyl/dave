@@ -1024,11 +1024,11 @@ def get_phase_lag_spectrum(src_destination, bck_destination, gti_destination,
                             warnmsg = ["@WARN@Overriden Bin Size: " + str(lc.dt)]
 
                         #Preapares the eventlist with energies and gtis
-                        event_list = EventList()
-                        event_list.time = np.array(events_table.columns[CONFIG.TIME_COLUMN].values)
-                        event_list.ncounts = len(event_list.time)
-                        event_list.gti = gti
-                        event_list.energy = np.array(events_table.columns["E"].values)
+                        event_list = EventList(
+                            time=np.array(events_table.columns[CONFIG.TIME_COLUMN].values),
+                            energy=np.array(events_table.columns["E"].values),
+                            gti=gti,
+                        )
 
                         # Calculates the energy range
                         if energy_range[0] < 0:

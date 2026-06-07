@@ -21,6 +21,7 @@ from test.api.api_fixture import (
     lightcurve_payload,
     local_event_file,
     lomb_scargle_payload,
+    phase_lag_spectrum_payload,
     phaseogram_payload,
     plot_data_payload,
     plot_data_from_models_payload,
@@ -440,6 +441,36 @@ def test_get_covariance_spectrum_for_rmf_enriched_events_file(tmp_path, monkeypa
     assert body[0]["values"] == [128.0, 384.0, 640.0, 896.0]
     assert body[1]["values"] == [-8.161568, -6.386417, -6.321365, -6.514097]
     assert body[1]["error_values"] == [0.376363, 0.334059, 0.323344, 0.356999]
+
+    DsCache.clear()
+
+
+def test_get_phase_lag_spectrum_for_rmf_enriched_events_file(tmp_path, monkeypatch):
+    client = get_test_client()
+    apply_minimal_rmf_to_events(client, tmp_path, monkeypatch)
+
+    with pytest.warns(UserWarning, match="n_ave is below 30"):
+        response = client.post(
+            "/get_phase_lag_spectrum",
+            json=phase_lag_spectrum_payload(),
+        )
+    body = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert len(body) == 5
+    assert [sorted(item.keys()) for item in body] == [
+        ["values"],
+        ["error_values", "values"],
+        ["values"],
+        ["values"],
+        ["values"],
+    ]
+    assert body[0]["values"] == [128.0, 384.0, 640.0, 896.0]
+    assert body[1]["values"] == [-2.34479, 5.243186, 10.434092, -11.959425]
+    assert body[1]["error_values"] == [5.499072, 8.552146, 7.531247, 8.706442]
+    assert body[2]["values"] == [1023.351532]
+    assert body[3]["values"] == []
+    assert body[4]["values"] == [0.001, 0.02]
 
     DsCache.clear()
 

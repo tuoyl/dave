@@ -121,6 +121,25 @@ def covariance_spectrum_payload(filename=None, dt="16"):
     }
 
 
+def phase_lag_spectrum_payload(filename=None, dt="16"):
+    return {
+        "filename": filename if filename is not None else local_event_file(),
+        "bck_filename": "",
+        "gti_filename": "",
+        "filters": [],
+        "axis": event_axis(),
+        "dt": dt,
+        "nsegm": "1",
+        "segment_size": "128",
+        "norm": "leahy",
+        "type": "Sng",
+        "df": "0",
+        "freq_range": [0.001, 0.02],
+        "energy_range": [0, 1024],
+        "n_bands": "4",
+    }
+
+
 def dynamical_spectrum_payload(filename=None, dt="16"):
     return {
         "filename": filename if filename is not None else local_event_file(),

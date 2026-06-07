@@ -193,6 +193,10 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "kind": "series-list",
         "series": ("energy", "covariance"),
     },
+    "get_phase_lag_spectrum": {
+        "kind": "series-list",
+        "series": ("energy", "phase_lag", "duration", "warnings", "frequency_range"),
+    },
     "get_joined_lightcurves": {
         "kind": "series-list",
         "series": ("lightcurve_0", "lightcurve_1"),
