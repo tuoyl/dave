@@ -38,6 +38,18 @@ from config import CONFIG
 from server import create_app
 
 
+def assert_endpoint_error(response, message):
+    body = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 400
+    assert body == {
+        "error": message,
+        "code": "endpoint_error",
+        "location": "endpoint",
+        "fields": [],
+    }
+
+
 def apply_minimal_rmf_to_events(client, tmp_path, monkeypatch):
     DsCache.clear()
     monkeypatch.setattr(server, "UPLOADS_TARGET", str(tmp_path))
@@ -161,10 +173,8 @@ def test_get_dataset_schema_reports_invalid_file():
     client = get_test_client()
 
     response = client.get("/get_dataset_schema", query_string={"filename": "/no/such/file.evt"})
-    payload = json.loads(response.get_data(as_text=True))
 
-    assert response.status_code == 200
-    assert payload["error"].startswith("Invalid file or cache key")
+    assert_endpoint_error(response, "Invalid file or cache key, filename: /no/such/file.evt")
 
 
 def test_get_dataset_header_for_local_events_file():
@@ -186,10 +196,8 @@ def test_get_dataset_header_reports_invalid_file():
     client = get_test_client()
 
     response = client.get("/get_dataset_header", query_string={"filename": "/no/such/file.evt"})
-    payload = json.loads(response.get_data(as_text=True))
 
-    assert response.status_code == 200
-    assert payload["error"].startswith("Invalid file or cache key")
+    assert_endpoint_error(response, "Invalid file or cache key, filename: /no/such/file.evt")
 
 
 def test_apply_rmf_file_to_dataset_returns_energy_channel_map(tmp_path, monkeypatch):
@@ -247,10 +255,8 @@ def test_get_plot_data_reports_invalid_source_file():
     client = get_test_client()
 
     response = client.post("/get_plot_data", json=plot_data_payload(filename="/no/such/file.evt"))
-    body = json.loads(response.get_data(as_text=True))
 
-    assert response.status_code == 200
-    assert body == {"error": "Invalid file or cache key for source data"}
+    assert_endpoint_error(response, "Invalid file or cache key for source data")
 
 
 def test_get_lightcurve_for_local_events_file():
@@ -274,10 +280,8 @@ def test_get_lightcurve_reports_invalid_source_file():
     client = get_test_client()
 
     response = client.post("/get_lightcurve", json=lightcurve_payload(filename="/no/such/file.evt"))
-    body = json.loads(response.get_data(as_text=True))
 
-    assert response.status_code == 200
-    assert body == {"error": "Invalid file or cache key for source data"}
+    assert_endpoint_error(response, "Invalid file or cache key for source data")
 
 
 def test_get_power_density_spectrum_for_local_events_file():
@@ -310,10 +314,8 @@ def test_get_power_density_spectrum_reports_invalid_source_file():
     response = client.post(
         "/get_power_density_spectrum",
         json=power_density_spectrum_payload(filename="/no/such/file.evt"))
-    body = json.loads(response.get_data(as_text=True))
 
-    assert response.status_code == 200
-    assert body == {"error": "Invalid file or cache key for source data"}
+    assert_endpoint_error(response, "Invalid file or cache key for source data")
 
 
 def test_get_fit_powerspectrum_result_for_local_events_file():
@@ -394,10 +396,8 @@ def test_get_dynamical_spectrum_reports_invalid_source_file():
     response = client.post(
         "/get_dynamical_spectrum",
         json=dynamical_spectrum_payload(filename="/no/such/file.evt"))
-    body = json.loads(response.get_data(as_text=True))
 
-    assert response.status_code == 200
-    assert body == {"error": "Invalid file or cache key for source data"}
+    assert_endpoint_error(response, "Invalid file or cache key for source data")
 
 
 def test_get_cross_spectrum_for_local_events_file():
@@ -435,10 +435,8 @@ def test_get_cross_spectrum_reports_invalid_source_file_1():
     response = client.post(
         "/get_cross_spectrum",
         json=cross_spectrum_payload(filename1="/no/such/file.evt"))
-    body = json.loads(response.get_data(as_text=True))
 
-    assert response.status_code == 200
-    assert body == {"error": "Invalid file or cache key for source data 1"}
+    assert_endpoint_error(response, "Invalid file or cache key for source data 1")
 
 
 def test_get_cross_spectrum_reports_invalid_source_file_2():
@@ -447,10 +445,8 @@ def test_get_cross_spectrum_reports_invalid_source_file_2():
     response = client.post(
         "/get_cross_spectrum",
         json=cross_spectrum_payload(filename2="/no/such/file.evt"))
-    body = json.loads(response.get_data(as_text=True))
 
-    assert response.status_code == 200
-    assert body == {"error": "Invalid file or cache key for source data 2"}
+    assert_endpoint_error(response, "Invalid file or cache key for source data 2")
 
 
 def test_get_covariance_spectrum_for_rmf_enriched_events_file(tmp_path, monkeypatch):

@@ -3,6 +3,7 @@ import pytest
 from test.api.api_fixture import get_test_client
 from utils.endpoint_contracts import (
     declared_contract_endpoints,
+    ENDPOINT_ERROR_CONTRACTS,
     JSON_REQUIRED_FIELDS,
     OPTIONAL_JSON_FIELDS,
     QUERY_REQUIRED_FIELDS,
@@ -56,6 +57,13 @@ def test_request_validation_error_contracts_are_structured():
     for contract in REQUEST_VALIDATION_ERROR_CONTRACTS.values():
         assert contract["status"] == 400
         assert contract["location"] in {"body", "json", "query"}
+
+
+def test_endpoint_error_contracts_are_structured():
+    assert set(ENDPOINT_ERROR_CONTRACTS) == {"endpoint_error"}
+    for contract in ENDPOINT_ERROR_CONTRACTS.values():
+        assert contract["status"] == 400
+        assert contract["location"] == "endpoint"
 
 
 def test_optional_json_fields_belong_to_json_contracts():

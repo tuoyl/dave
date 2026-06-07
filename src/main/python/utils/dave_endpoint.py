@@ -140,7 +140,16 @@ def apply_rmf_file_to_dataset(filename, rmf_filename, column, target):
 
 
 def common_error(error):
-    return json.dumps(dict(error=error))
+    return (
+        json.dumps({
+            "error": error,
+            "code": "endpoint_error",
+            "location": "endpoint",
+            "fields": [],
+        }),
+        400,
+        {"Content-Type": "application/json"},
+    )
 
 
 def get_plot_data(src_filename, bck_filename, gti_filename, target, filters, styles, axis):

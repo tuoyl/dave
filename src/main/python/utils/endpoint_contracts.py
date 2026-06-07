@@ -112,6 +112,14 @@ REQUEST_VALIDATION_ERROR_CONTRACTS = {
 }
 
 
+ENDPOINT_ERROR_CONTRACTS = {
+    "endpoint_error": {
+        "status": 400,
+        "location": "endpoint",
+    },
+}
+
+
 SUCCESS_RESPONSE_CONTRACTS = {
     "upload": {
         "kind": "filename-list",
