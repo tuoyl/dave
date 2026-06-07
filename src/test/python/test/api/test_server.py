@@ -28,6 +28,7 @@ from test.api.api_fixture import (
     power_density_spectrum_payload,
     pulse_search_payload,
     rms_spectrum_payload,
+    rms_vs_countrate_payload,
     server_config_payload,
     write_minimal_rmf_file,
 )
@@ -500,6 +501,39 @@ def test_get_rms_spectrum_for_rmf_enriched_events_file(tmp_path, monkeypatch):
     assert body[0]["values"] == [128.0, 384.0, 640.0, 896.0]
     assert body[1]["values"] == [0.326721, 0.456392, 0.386634, 0.39303]
     assert body[1]["error_values"] == [0.046023, 0.073734, 0.05607, 0.061023]
+    assert body[2]["values"] == [1023.351532]
+    assert body[3]["values"] == []
+    assert body[4]["values"] == [0.001, 0.02]
+    assert math.isfinite(body[5]["values"])
+    assert body[5]["values"] > 0
+
+    DsCache.clear()
+
+
+def test_get_rms_vs_countrate_for_rmf_enriched_events_file(tmp_path, monkeypatch):
+    client = get_test_client()
+    apply_minimal_rmf_to_events(client, tmp_path, monkeypatch)
+
+    with pytest.warns(UserWarning, match="All power spectral bins have M<30"):
+        response = client.post(
+            "/get_rms_vs_countrate",
+            json=rms_vs_countrate_payload(),
+        )
+    body = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert len(body) == 6
+    assert [sorted(item.keys()) for item in body] == [
+        ["values"],
+        ["error_values", "values"],
+        ["values"],
+        ["values"],
+        ["values"],
+        ["values"],
+    ]
+    assert body[0]["values"] == [0.908333, 0.9625, 1.016667, 1.033333]
+    assert body[1]["values"] == [0.102159, 0.213864, 0.098627, 0.120429]
+    assert body[1]["error_values"] == [0.031693, 0.054498, 0.032516, 0.036003]
     assert body[2]["values"] == [1023.351532]
     assert body[3]["values"] == []
     assert body[4]["values"] == [0.001, 0.02]

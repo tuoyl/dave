@@ -147,6 +147,22 @@ def rms_spectrum_payload(filename=None, dt="16"):
     return payload
 
 
+def rms_vs_countrate_payload(filename=None, dt="16"):
+    return {
+        "filename": filename if filename is not None else local_event_file(),
+        "bck_filename": "",
+        "gti_filename": "",
+        "filters": [],
+        "axis": event_axis(),
+        "dt": dt,
+        "n_bands": "4",
+        "df": "0",
+        "freq_range": [0.001, 0.02],
+        "energy_range": [0, 1024],
+        "white_noise": "0",
+    }
+
+
 def dynamical_spectrum_payload(filename=None, dt="16"):
     return {
         "filename": filename if filename is not None else local_event_file(),
