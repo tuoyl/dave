@@ -52,6 +52,7 @@ def subscribe():
         q = Queue()
         subscriptions.append(q)
         try:
+            yield ": connected\n\n"
             while True:
                 result = q.get()
                 ev = ServerSentEvent(str(result))

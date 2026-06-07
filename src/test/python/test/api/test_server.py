@@ -433,6 +433,19 @@ def test_publish_route_sends_message_and_returns_empty_response(monkeypatch):
     assert published == ["ping"]
 
 
+def test_subscribe_route_opens_event_stream_and_sends_initial_comment():
+    client = get_test_client()
+
+    response = client.get("/subscribe", buffered=False)
+
+    try:
+        assert response.status_code == 200
+        assert response.content_type == "text/event-stream; charset=utf-8"
+        assert next(response.response) == b": connected\n\n"
+    finally:
+        response.close()
+
+
 def test_get_dataset_schema_requires_filename_query_parameter():
     client = get_test_client()
 

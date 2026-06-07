@@ -55,6 +55,8 @@ def test_success_response_contracts_belong_to_declared_endpoints():
             assert contract["required_top_level"]
         if "contains" in contract:
             assert contract["contains"]
+        if "initial_comment" in contract:
+            assert contract["initial_comment"]
 
 
 def test_success_response_contracts_match_current_api_success_tests():
@@ -75,6 +77,7 @@ def test_success_response_contracts_match_current_api_success_tests():
         "get_intermediate_files",
         "get_divided_lightcurve_ds",
         "publish",
+        "subscribe",
     }
 
     assert set(SUCCESS_RESPONSE_CONTRACTS) == endpoints_with_success_tests

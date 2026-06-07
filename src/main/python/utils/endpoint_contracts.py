@@ -179,6 +179,10 @@ SUCCESS_RESPONSE_CONTRACTS = {
     "publish": {
         "kind": "empty-text",
     },
+    "subscribe": {
+        "kind": "sse-stream",
+        "initial_comment": ": connected",
+    },
 }
 
 
