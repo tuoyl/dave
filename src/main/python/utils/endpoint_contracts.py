@@ -210,7 +210,7 @@ JSON_FIELD_TYPES = {
         "list": ("filters", "axis", "freq_range"),
     },
     "get_phaseogram": {
-        "list": ("filters", "axis"),
+        "list": ("filters", "axis", "binary_params"),
     },
 }
 
@@ -309,6 +309,7 @@ JSON_FIELD_SCHEMAS = {
     "get_phaseogram": {
         "axis_pair": ("axis",),
         "filter_list": ("filters",),
+        "numeric_triple": ("binary_params",),
     },
 }
 

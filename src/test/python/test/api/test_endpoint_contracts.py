@@ -123,6 +123,12 @@ def numeric_pair_field_schema_cases():
             yield endpoint, field, expected_schema
 
 
+def numeric_triple_field_schema_cases():
+    for endpoint, field, expected_schema in json_field_schema_cases():
+        if expected_schema == "numeric_triple":
+            yield endpoint, field, expected_schema
+
+
 def numeric_list_field_schema_cases():
     for endpoint, field, expected_schema in json_field_schema_cases():
         if expected_schema == "numeric_list":
@@ -174,6 +180,8 @@ def invalid_schema_value(field, expected_schema):
         return [0, "not-a-number"], "%s[1]" % field, "float"
     if expected_schema == "numeric_pair":
         return [], field, expected_schema
+    if expected_schema == "numeric_triple":
+        return [0, 1], field, expected_schema
     if expected_schema == "plot_config_list":
         return [None], "%s[0]" % field, "object"
     if expected_schema == "prior_list":
@@ -352,6 +360,26 @@ def test_json_contracts_reject_invalid_numeric_pair_items(endpoint, field, expec
     payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
     payload[field] = [0, "not-a-number"]
     field_path = "%s[1]" % field
+
+    response = client.post("/" + endpoint, json=payload)
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {
+        "error": "Invalid JSON field '%s': expected float" % field_path,
+        "code": "invalid_json_field_schema",
+        "location": "json",
+        "fields": [field_path],
+        "expected_type": "float",
+    }
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(numeric_triple_field_schema_cases()))
+def test_json_contracts_reject_invalid_numeric_triple_items(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [0, 1, "not-a-number"]
+    field_path = "%s[2]" % field
 
     response = client.post("/" + endpoint, json=payload)
     payload = response.get_json()

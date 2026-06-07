@@ -111,6 +111,7 @@ def require_json_field_schemas(payload, field_schemas):
         "non_empty_string": _validate_non_empty_string,
         "numeric_list": _validate_numeric_list,
         "numeric_pair": _validate_numeric_pair,
+        "numeric_triple": _validate_numeric_triple,
         "plot_config_list": _validate_plot_config_list,
         "prior_list": _validate_prior_list,
         "sampling_params": _validate_sampling_params,
@@ -151,6 +152,17 @@ def _validate_axis_list(value, field_name):
 def _validate_numeric_pair(value, field_name):
     if len(value) != 2:
         _raise_invalid_json_field_schema(field_name, "numeric_pair")
+
+    for index, item in enumerate(value):
+        try:
+            float(item)
+        except (TypeError, ValueError):
+            _raise_invalid_json_field_schema("%s[%s]" % (field_name, index), "float")
+
+
+def _validate_numeric_triple(value, field_name):
+    if len(value) != 3:
+        _raise_invalid_json_field_schema(field_name, "numeric_triple")
 
     for index, item in enumerate(value):
         try:
