@@ -111,6 +111,7 @@ def require_json_field_schemas(payload, field_schemas):
         "non_empty_string": _validate_non_empty_string,
         "numeric_list": _validate_numeric_list,
         "numeric_pair": _validate_numeric_pair,
+        "plot_config_list": _validate_plot_config_list,
         "prior_list": _validate_prior_list,
         "sampling_params": _validate_sampling_params,
         "string_list": _validate_string_list,
@@ -203,6 +204,32 @@ def _validate_filter_list(value, field_name):
                 float(filter_item[item_key])
             except (TypeError, ValueError):
                 _raise_invalid_json_field_schema("%s.%s" % (item_path, item_key), "float")
+
+
+def _validate_plot_config_list(value, field_name):
+    for index, plot_config in enumerate(value):
+        item_path = "%s[%s]" % (field_name, index)
+        if not isinstance(plot_config, dict):
+            _raise_invalid_json_field_schema(item_path, "object")
+
+        for item_key in ("id", "class", "dt", "filters"):
+            item_key_path = "%s.%s" % (item_path, item_key)
+            if item_key not in plot_config:
+                _raise_invalid_json_field_schema(item_key_path, "plot_config")
+
+        for item_key in ("id", "class"):
+            item_key_path = "%s.%s" % (item_path, item_key)
+            if not isinstance(plot_config[item_key], str) or not plot_config[item_key]:
+                _raise_invalid_json_field_schema(item_key_path, "string")
+
+        try:
+            float(plot_config["dt"])
+        except (TypeError, ValueError):
+            _raise_invalid_json_field_schema("%s.dt" % item_path, "float")
+
+        if not isinstance(plot_config["filters"], list):
+            _raise_invalid_json_field_schema("%s.filters" % item_path, "list")
+        _validate_filter_list(plot_config["filters"], "%s.filters" % item_path)
 
 
 def _validate_model_list(value, field_name):

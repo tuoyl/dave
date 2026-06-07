@@ -153,6 +153,12 @@ def sampling_params_field_schema_cases():
             yield endpoint, field, expected_schema
 
 
+def plot_config_field_schema_cases():
+    for endpoint, field, expected_schema in json_field_schema_cases():
+        if expected_schema == "plot_config_list":
+            yield endpoint, field, expected_schema
+
+
 def invalid_schema_value(field, expected_schema):
     if expected_schema == "axis_pair":
         return [{"table": "EVENTS", "column": "TIME"}], field, expected_schema
@@ -168,6 +174,8 @@ def invalid_schema_value(field, expected_schema):
         return [0, "not-a-number"], "%s[1]" % field, "float"
     if expected_schema == "numeric_pair":
         return [], field, expected_schema
+    if expected_schema == "plot_config_list":
+        return [None], "%s[0]" % field, "object"
     if expected_schema == "prior_list":
         return [None], "%s[0]" % field, "object"
     if expected_schema == "sampling_params":
@@ -419,6 +427,72 @@ def test_json_contracts_reject_invalid_filter_numeric_items(endpoint, field, exp
         "location": "json",
         "fields": [field_path],
         "expected_type": "float",
+    }
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(plot_config_field_schema_cases()))
+def test_json_contracts_reject_plot_configs_without_required_keys(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [
+        {"id": "bulk_lc", "class": "LcPlot", "filters": []},
+    ]
+    field_path = "%s[0].dt" % field
+
+    response = client.post("/" + endpoint, json=payload)
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {
+        "error": "Invalid JSON field '%s': expected plot_config" % field_path,
+        "code": "invalid_json_field_schema",
+        "location": "json",
+        "fields": [field_path],
+        "expected_type": "plot_config",
+    }
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(plot_config_field_schema_cases()))
+def test_json_contracts_reject_invalid_plot_config_numeric_fields(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [
+        {"id": "bulk_lc", "class": "LcPlot", "dt": "not-a-number", "filters": []},
+    ]
+    field_path = "%s[0].dt" % field
+
+    response = client.post("/" + endpoint, json=payload)
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {
+        "error": "Invalid JSON field '%s': expected float" % field_path,
+        "code": "invalid_json_field_schema",
+        "location": "json",
+        "fields": [field_path],
+        "expected_type": "float",
+    }
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(plot_config_field_schema_cases()))
+def test_json_contracts_reject_invalid_plot_config_filters(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [
+        {"id": "bulk_lc", "class": "LcPlot", "dt": 16, "filters": [None]},
+    ]
+    field_path = "%s[0].filters[0]" % field
+
+    response = client.post("/" + endpoint, json=payload)
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {
+        "error": "Invalid JSON field '%s': expected object" % field_path,
+        "code": "invalid_json_field_schema",
+        "location": "json",
+        "fields": [field_path],
+        "expected_type": "object",
     }
 
 

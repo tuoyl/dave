@@ -285,6 +285,7 @@ JSON_FIELD_SCHEMAS = {
     },
     "bulk_analisys": {
         "non_empty_string": ("outdir",),
+        "plot_config_list": ("plotConfigs",),
         "string_list": ("filenames",),
     },
     "get_lomb_scargle_results": {
