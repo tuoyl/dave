@@ -170,6 +170,10 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "kind": "series-list",
         "series": ("phaseogram", "phases", "times", "mean_phases", "profile", "error_dist"),
     },
+    "get_divided_lightcurves_from_colors": {
+        "kind": "series-list",
+        "series": ("total_count_rate", "color_ratio", "time", "gti_start", "gti_stop"),
+    },
     "get_cross_spectrum": {
         "kind": "series-list",
         "series": ("frequency", "power", "time_lag", "coherence", "duration", "warnings"),

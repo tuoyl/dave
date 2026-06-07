@@ -146,6 +146,38 @@ def phaseogram_payload(filename=None, dt="16"):
     }
 
 
+def color_ratio_filters():
+    return [
+        {
+            "source": "ColorSelector",
+            "table": "EVENTS",
+            "column": "Color_B",
+            "replaceColumn": "PHA",
+            "from": 257,
+            "to": 512,
+        },
+        {
+            "source": "ColorSelector",
+            "table": "EVENTS",
+            "column": "Color_A",
+            "replaceColumn": "PHA",
+            "from": 1,
+            "to": 256,
+        },
+    ]
+
+
+def divided_lightcurves_from_colors_payload(filename=None, dt="16"):
+    return {
+        "filename": filename if filename is not None else local_event_file(),
+        "bck_filename": "",
+        "gti_filename": "",
+        "filters": color_ratio_filters(),
+        "axis": event_axis(),
+        "dt": dt,
+    }
+
+
 def cross_spectrum_payload(filename1=None, filename2=None, dt="16"):
     source1 = filename1 if filename1 is not None else local_event_file()
     source2 = filename2 if filename2 is not None else local_event_file()

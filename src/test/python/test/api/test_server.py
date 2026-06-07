@@ -8,6 +8,7 @@ import utils.dataset_cache as DsCache
 from test.api.api_fixture import (
     append_file_payload,
     cross_spectrum_payload,
+    divided_lightcurves_from_colors_payload,
     divided_lightcurve_dataset_payload,
     dynamical_spectrum_payload,
     get_test_client,
@@ -418,6 +419,34 @@ def test_get_phaseogram_for_local_events_file():
     assert body[3]["values"][:5] == [0.03125, 0.09375, 0.15625, 0.21875, 0.28125]
     assert body[4]["values"][:5] == [246.0, 250.0, 270.0, 244.0, 224.0]
     assert body[5]["values"] == [233.957096, 266.574591]
+
+
+def test_get_divided_lightcurves_from_colors_for_local_events_file():
+    client = get_test_client()
+
+    response = client.post(
+        "/get_divided_lightcurves_from_colors",
+        json=divided_lightcurves_from_colors_payload(),
+    )
+    body = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert len(body) == 5
+    assert [sorted(item.keys()) for item in body] == [
+        ["error_values", "values"],
+        ["error_values", "values"],
+        ["values"],
+        ["values"],
+        ["values"],
+    ]
+    assert [len(item["values"]) for item in body] == [64, 64, 64, 1, 1]
+    assert [len(item["error_values"]) for item in body[:2]] == [64, 64]
+    assert body[0]["values"][:5] == [1.125, 0.9375, 0.625, 0.5625, 0.75]
+    assert body[0]["error_values"][:5] == [0.297622, 0.274629, 0.230489, 0.220427, 0.249221]
+    assert body[1]["values"][:5] == [1.2, 0.666667, 0.2, 3.0, 0.0]
+    assert body[1]["error_values"][:5] == [1.261417, 0.754401, 0.423521, 6.965604, 0.115064]
+    assert body[2]["values"][:3] == [7.763644, 23.763644, 39.763644]
+    assert body[3]["values"][0] < body[4]["values"][0]
 
 
 def test_get_plot_data_from_models_for_const_model():
