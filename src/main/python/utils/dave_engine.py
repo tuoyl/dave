@@ -20,11 +20,14 @@ from stingray.gti import cross_two_gtis
 from stingray.utils import excess_variance
 from stingray.modeling import PSDLogLikelihood, PSDPosterior, PSDParEst
 from stingray.simulator import simulator
-from stingray.pulse.search import z_n_search, epoch_folding_search, phaseogram, search_best_peaks
 from utils.stingray_compat import (
+    calculate_epoch_folding_search,
     calculate_lomb_scargle_periodogram,
+    calculate_phaseogram,
     calculate_poisson_confidence_interval,
     calculate_z2_detection_level,
+    calculate_z_n_search,
+    find_best_pulse_peaks,
 )
 from config import CONFIG
 import sys
@@ -1855,14 +1858,25 @@ def get_pulse_search(src_destination, bck_destination, gti_destination, filters,
             weights = np.array(ds.tables["RATE"].columns["RATE"].values)
 
         if mode == "z_n_search":
-            freq, zstat = z_n_search(time_data, frequencies, nbin=nbin, \
-                                    nharm=nharm, segment_size=segment_size, weights=weights)
+            freq, zstat = calculate_z_n_search(
+                time_data,
+                frequencies,
+                nbin=nbin,
+                nharm=nharm,
+                segment_size=segment_size,
+                weights=weights,
+            )
         else:
-            freq, zstat = epoch_folding_search(time_data, frequencies, nbin=nbin, \
-                                    segment_size=segment_size, weights=weights)
+            freq, zstat = calculate_epoch_folding_search(
+                time_data,
+                frequencies,
+                nbin=nbin,
+                segment_size=segment_size,
+                weights=weights,
+            )
 
         z_detlev = calculate_z2_detection_level(n=1, epsilon=0.001, ntrial=len(freq))
-        cand_freqs_z, cand_stat_z = search_best_peaks(freq, zstat, z_detlev)
+        cand_freqs_z, cand_stat_z = find_best_pulse_peaks(freq, zstat, z_detlev)
 
     except:
         logging.error(ExHelper.getException('get_pulse_search'))
@@ -1940,9 +1954,16 @@ def get_phaseogram(src_destination, bck_destination, gti_destination, filters, a
         corrected_times = time_data - delay_times
 
         # Calculate the phaseogram plot data
-        phaseogr, phases, times, additional_info = phaseogram(corrected_times, f, nph=nph, nt=nt,
-                                                                fdot=fdot, fddot=fddot, plot=False,
-                                                                pepoch=pepoch, weights=weights)
+        phaseogr, phases, times, additional_info = calculate_phaseogram(
+            corrected_times,
+            f,
+            nph=nph,
+            nt=nt,
+            fdot=fdot,
+            fddot=fddot,
+            pepoch=pepoch,
+            weights=weights,
+        )
         phaseogr = np.transpose(phaseogr)
 
         # Calculates the profile plot data

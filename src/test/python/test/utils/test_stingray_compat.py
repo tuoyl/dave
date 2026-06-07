@@ -1,9 +1,13 @@
 import numpy as np
 
 from utils.stingray_compat import (
+    calculate_epoch_folding_search,
     calculate_lomb_scargle_periodogram,
+    calculate_phaseogram,
     calculate_poisson_confidence_interval,
     calculate_z2_detection_level,
+    calculate_z_n_search,
+    find_best_pulse_peaks,
     get_gti_length,
     join_gti_intervals,
     make_event_list,
@@ -84,3 +88,58 @@ def test_calculate_poisson_confidence_interval():
     assert np.isfinite(err_low)
     assert np.isfinite(err_high)
     assert err_low < 4.0 < err_high
+
+
+def test_pulse_search_adapters_preserve_frequency_grid():
+    times = np.linspace(0.0, 99.0, 100)
+    frequencies = np.array([0.05, 0.1])
+
+    z_freq, z_stat = calculate_z_n_search(
+        times,
+        frequencies,
+        nbin=8,
+        nharm=1,
+        segment_size=np.inf,
+        weights=1,
+    )
+    ef_freq, ef_stat = calculate_epoch_folding_search(
+        times,
+        frequencies,
+        nbin=8,
+        segment_size=np.inf,
+        weights=1,
+    )
+
+    np.testing.assert_allclose(z_freq, frequencies)
+    np.testing.assert_allclose(ef_freq, frequencies)
+    assert np.all(np.isfinite(z_stat))
+    assert np.all(np.isfinite(ef_stat))
+
+
+def test_find_best_pulse_peaks_returns_matching_arrays():
+    candidate_freqs, candidate_stats = find_best_pulse_peaks(
+        np.array([1.0, 2.0, 3.0]),
+        np.array([0.0, 5.0, 0.0]),
+        threshold=1.0,
+    )
+
+    assert len(candidate_freqs) == len(candidate_stats)
+    assert np.all(candidate_stats > 1.0)
+
+
+def test_calculate_phaseogram_returns_expected_bins():
+    phaseogr, phases, times, additional_info = calculate_phaseogram(
+        np.linspace(0.0, 31.0, 32),
+        0.1,
+        nph=8,
+        nt=4,
+        fdot=0,
+        fddot=0,
+        pepoch=0.0,
+        weights=None,
+    )
+
+    assert phaseogr.shape == (len(phases) - 1, len(times) - 1)
+    assert len(phases) == 17
+    assert len(times) == 5
+    assert isinstance(additional_info, dict)

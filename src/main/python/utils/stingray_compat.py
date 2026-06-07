@@ -7,6 +7,12 @@ from astropy.io import fits
 from astropy.stats import poisson_conf_interval as _poisson_conf_interval
 from stingray.events import EventList as _EventList
 from stingray.gti import join_gtis as _join_gtis
+from stingray.pulse.search import (
+    epoch_folding_search as _epoch_folding_search,
+    phaseogram as _phaseogram,
+    search_best_peaks as _search_best_peaks,
+    z_n_search as _z_n_search,
+)
 
 try:
     from astropy.timeseries import LombScargle as _LombScargle
@@ -79,6 +85,49 @@ def calculate_z2_detection_level(n, epsilon, ntrial):
 def calculate_poisson_confidence_interval(values, interval, sigma):
     """Return Poisson confidence bounds using Astropy's statistics API."""
     return _poisson_conf_interval(values, interval=interval, sigma=sigma)
+
+
+def calculate_z_n_search(times, frequencies, nbin, nharm, segment_size, weights):
+    """Run Stingray's Z^2_n pulse search behind the adapter boundary."""
+    return _z_n_search(
+        times,
+        frequencies,
+        nbin=nbin,
+        nharm=nharm,
+        segment_size=segment_size,
+        weights=weights,
+    )
+
+
+def calculate_epoch_folding_search(times, frequencies, nbin, segment_size, weights):
+    """Run Stingray's epoch folding search behind the adapter boundary."""
+    return _epoch_folding_search(
+        times,
+        frequencies,
+        nbin=nbin,
+        segment_size=segment_size,
+        weights=weights,
+    )
+
+
+def find_best_pulse_peaks(frequencies, statistics, threshold):
+    """Return candidate pulse peaks above the selected detection threshold."""
+    return _search_best_peaks(frequencies, statistics, threshold)
+
+
+def calculate_phaseogram(times, frequency, nph, nt, fdot, fddot, pepoch, weights):
+    """Run Stingray's phaseogram helper behind the adapter boundary."""
+    return _phaseogram(
+        times,
+        frequency,
+        nph=nph,
+        nt=nt,
+        fdot=fdot,
+        fddot=fddot,
+        plot=False,
+        pepoch=pepoch,
+        weights=weights,
+    )
 
 
 def get_gti_from_extension(hdulist, gtistring):
