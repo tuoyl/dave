@@ -14,6 +14,9 @@ from stingray import Powerspectrum as _Powerspectrum
 from stingray.events import EventList as _EventList
 from stingray.gti import cross_two_gtis as _cross_two_gtis
 from stingray.gti import join_gtis as _join_gtis
+from stingray.modeling import PSDLogLikelihood as _PSDLogLikelihood
+from stingray.modeling import PSDParEst as _PSDParEst
+from stingray.modeling import PSDPosterior as _PSDPosterior
 from stingray.varenergyspectrum import LagEnergySpectrum as _LagEnergySpectrum
 from stingray.utils import excess_variance as _excess_variance
 from stingray.simulator import simulator as _simulator
@@ -215,6 +218,21 @@ def simulate_lightcurve_from_model(model, n_bins, dt, mean, rms, red_noise,
         random_state=random_state,
     )
     return the_simulator.simulate(model)
+
+
+def make_psd_posterior(frequency, power, model, priors, m):
+    """Create a PSD posterior object behind DAVE's adapter boundary."""
+    return _PSDPosterior(frequency, power, model, priors=priors, m=m)
+
+
+def make_psd_log_likelihood(frequency, power, model, m):
+    """Create a PSD log-likelihood object behind DAVE's adapter boundary."""
+    return _PSDLogLikelihood(frequency, power, model, m=m)
+
+
+def make_psd_parameter_estimator(power_spectrum, fitmethod, max_post):
+    """Create a PSD parameter estimator behind DAVE's adapter boundary."""
+    return _PSDParEst(power_spectrum, fitmethod=fitmethod, max_post=max_post)
 
 
 def make_covariance_spectrum(events, dt, band_interest, ref_band_interest, std):

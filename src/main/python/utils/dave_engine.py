@@ -10,7 +10,6 @@ import scipy as sp
 import utils.dave_logger as logging
 import utils.dataset_cache as DsCache
 import model.dataset as DataSet
-from stingray.modeling import PSDLogLikelihood, PSDPosterior, PSDParEst
 from utils.stingray_compat import (
     calculate_epoch_folding_search,
     calculate_excess_variance,
@@ -29,6 +28,9 @@ from utils.stingray_compat import (
     make_lag_energy_spectrum,
     make_averaged_power_spectrum,
     make_power_spectrum,
+    make_psd_log_likelihood,
+    make_psd_parameter_estimator,
+    make_psd_posterior,
     simulate_lightcurve_from_model,
 )
 from config import CONFIG
@@ -2356,13 +2358,13 @@ def fit_power_density_spectrum(pds, models, priors=None, sampling_params=None):
 
             if as_priors:
                 # Creates a Posterior object with the priors
-                lpost = PSDPosterior(pds.freq, pds.power, fit_model, priors=as_priors, m=pds.m)
+                lpost = make_psd_posterior(pds.freq, pds.power, fit_model, priors=as_priors, m=pds.m)
             else:
                 # Creates the Maximum Likelihood object for fitting
-                lpost = PSDLogLikelihood(pds.freq, pds.power, fit_model, m=pds.m)
+                lpost = make_psd_log_likelihood(pds.freq, pds.power, fit_model, m=pds.m)
 
             # Creates the PSD Parameters Estimation object and runs the fitting
-            parest = PSDParEst(pds, fitmethod=fitmethod, max_post=max_post)
+            parest = make_psd_parameter_estimator(pds, fitmethod=fitmethod, max_post=max_post)
             res = parest.fit(lpost, starting_pars, neg=True)
 
             sample = None

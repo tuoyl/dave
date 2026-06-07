@@ -23,6 +23,9 @@ from utils.stingray_compat import (
     make_lightcurve,
     make_averaged_power_spectrum,
     make_power_spectrum,
+    make_psd_log_likelihood,
+    make_psd_parameter_estimator,
+    make_psd_posterior,
     simulate_lightcurve_from_model,
 )
 
@@ -272,6 +275,39 @@ def test_simulate_lightcurve_from_model_returns_lightcurve():
     assert len(lightcurve.time) == 128
     assert len(lightcurve.counts) == 128
     assert np.all(np.isfinite(lightcurve.counts))
+
+
+def test_psd_modeling_adapters_fit_constant_model():
+    power_spectrum = make_power_spectrum()
+    power_spectrum.freq = np.array([1.0, 2.0, 3.0, 4.0])
+    power_spectrum.power = np.array([2.0, 2.1, 1.9, 2.05])
+    power_spectrum.m = 1
+    model = models.Const1D(amplitude=2.0)
+
+    likelihood = make_psd_log_likelihood(
+        power_spectrum.freq,
+        power_spectrum.power,
+        model,
+        m=power_spectrum.m,
+    )
+    posterior = make_psd_posterior(
+        power_spectrum.freq,
+        power_spectrum.power,
+        model,
+        priors={},
+        m=power_spectrum.m,
+    )
+    estimator = make_psd_parameter_estimator(
+        power_spectrum,
+        fitmethod="L-BFGS-B",
+        max_post=False,
+    )
+    result = estimator.fit(likelihood, [2.0], neg=True)
+
+    assert posterior is not None
+    assert len(result.p_opt) == 1
+    assert np.isfinite(result.p_opt[0])
+    assert np.isfinite(result.err[0])
 
 
 def test_make_covariance_spectrum_returns_covariance_arrays():
