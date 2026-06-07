@@ -1,6 +1,7 @@
 import pytest
 
 from test.api.api_fixture import get_test_client
+from test.api.contract_assertions import SUPPORTED_SUCCESS_RESPONSE_KINDS
 from utils.endpoint_contracts import (
     declared_contract_endpoints,
     ENDPOINT_ERROR_CONTRACTS,
@@ -95,6 +96,12 @@ def test_success_response_contracts_belong_to_declared_endpoints():
             assert contract["contains"]
         if "initial_comment" in contract:
             assert contract["initial_comment"]
+
+
+def test_success_response_contract_kinds_are_supported_by_assertions():
+    contract_kinds = {contract["kind"] for contract in SUCCESS_RESPONSE_CONTRACTS.values()}
+
+    assert contract_kinds.issubset(SUPPORTED_SUCCESS_RESPONSE_KINDS)
 
 
 def test_success_response_contracts_match_current_api_success_tests():

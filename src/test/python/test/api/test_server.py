@@ -34,6 +34,7 @@ from test.api.api_fixture import (
     server_config_payload,
     write_minimal_rmf_file,
 )
+from test.api.contract_assertions import assert_success_response_contract
 from config import CONFIG
 from server import create_app
 
@@ -77,7 +78,9 @@ def apply_minimal_rmf_to_events(client, tmp_path, monkeypatch):
     )
 
     assert response.status_code == 200
-    return json.loads(response.get_data(as_text=True))
+    body = json.loads(response.get_data(as_text=True))
+    assert_success_response_contract("apply_rmf_file_to_dataset", body)
+    return body
 
 
 def test_create_app_returns_flask_app():
@@ -89,9 +92,11 @@ def test_clear_cache_route():
     client = get_test_client()
 
     response = client.post("/clear_cache")
+    body = response.get_data(as_text=True)
 
     assert response.status_code == 200
-    assert response.get_data(as_text=True) == ""
+    assert_success_response_contract("clear_cache", body)
+    assert body == ""
 
 
 def test_upload_route_stores_file_and_returns_uploaded_filenames(tmp_path, monkeypatch):
@@ -106,6 +111,7 @@ def test_upload_route_stores_file_and_returns_uploaded_filenames(tmp_path, monke
     body = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
+    assert_success_response_contract("upload", body)
     assert body == ["uploaded.txt"]
     assert (tmp_path / "uploaded.txt").read_text() == "TIME RATE\n1 2\n"
     with client.session_transaction() as session:
@@ -145,6 +151,7 @@ def test_set_config_route_updates_server_config_and_returns_summary(monkeypatch)
     body = response.get_data(as_text=True)
 
     assert response.status_code == 200
+    assert_success_response_contract("set_config", body)
     assert "IS_LOCAL_SERVER: False" in body
     assert "MAX_PLOT_POINTS: 321" in body
     assert "PRECISION: 5" in body
@@ -176,6 +183,7 @@ def test_get_dataset_schema_for_local_events_file():
     payload = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
+    assert_success_response_contract("get_dataset_schema", payload)
     assert "EVENTS" in payload
     assert payload["EVENTS"]["TIME"]["count"] > 0
     assert payload["EVENTS"]["PHA"]["count"] > 0
@@ -196,6 +204,7 @@ def test_get_dataset_header_for_local_events_file():
     payload = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
+    assert_success_response_contract("get_dataset_header", payload)
     assert "EVENTS" in payload
     assert "GTI" in payload
     assert payload["EVENTS"]["EXTNAME"] == "EVENTS"
@@ -217,6 +226,7 @@ def test_apply_rmf_file_to_dataset_returns_energy_channel_map(tmp_path, monkeypa
     body = apply_minimal_rmf_to_events(client, tmp_path, monkeypatch)
 
     assert len(body) == 1024
+    assert_success_response_contract("apply_rmf_file_to_dataset", body)
     assert body[:5] == [0.5, 1.5, 2.5, 3.5, 4.5]
     assert body[-1] == 1023.5
 
@@ -230,6 +240,7 @@ def test_get_plot_data_for_local_events_file():
     body = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
+    assert_success_response_contract("get_plot_data", body)
     assert len(body) == 5
     assert [sorted(item.keys()) for item in body] == [
         ["error_values", "values"],
@@ -256,6 +267,7 @@ def test_append_file_to_dataset_returns_cached_dataset_key():
     cache_key = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
+    assert_success_response_contract("append_file_to_dataset", cache_key)
     assert isinstance(cache_key, str)
     assert cache_key
     assert DsCache.contains(cache_key)
@@ -288,6 +300,7 @@ def test_get_lightcurve_for_local_events_file():
     body = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
+    assert_success_response_contract("get_lightcurve", body)
     assert len(body) == 23
     assert [sorted(item.keys()) for item in body] == [["values"]] * 23
     assert [len(item["values"]) for item in body[:7]] == [64, 64, 64, 1, 1, 64, 64]
@@ -313,6 +326,7 @@ def test_get_power_density_spectrum_for_local_events_file():
     body = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
+    assert_success_response_contract("get_power_density_spectrum", body)
     assert len(body) == 4
     assert [sorted(item.keys()) for item in body] == [
         ["values"],
@@ -350,6 +364,7 @@ def test_get_fit_powerspectrum_result_for_local_events_file():
     body = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
+    assert_success_response_contract("get_fit_powerspectrum_result", body)
     assert len(body) == 2
     assert [sorted(item.keys()) for item in body] == [["values"], ["values"]]
     fit_parameter = body[0]["values"][0]
@@ -376,6 +391,7 @@ def test_get_bootstrap_results_for_local_events_file():
     body = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
+    assert_success_response_contract("get_bootstrap_results", body)
     assert len(body) == 3
     assert [sorted(item.keys()) for item in body] == [["values"], ["values"], ["values"]]
 
@@ -399,6 +415,7 @@ def test_get_dynamical_spectrum_for_local_events_file():
     body = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
+    assert_success_response_contract("get_dynamical_spectrum", body)
     assert len(body) == 5
     assert [sorted(item.keys()) for item in body] == [["values"]] * 5
     assert body[0]["values"] == [0.007812, 0.015625]
@@ -431,6 +448,7 @@ def test_get_cross_spectrum_for_local_events_file():
     body = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
+    assert_success_response_contract("get_cross_spectrum", body)
     assert len(body) == 6
     assert [sorted(item.keys()) for item in body] == [
         ["values"],
@@ -482,6 +500,7 @@ def test_get_covariance_spectrum_for_rmf_enriched_events_file(tmp_path, monkeypa
     body = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
+    assert_success_response_contract("get_covariance_spectrum", body)
     assert len(body) == 2
     assert [sorted(item.keys()) for item in body] == [
         ["values"],
@@ -506,6 +525,7 @@ def test_get_phase_lag_spectrum_for_rmf_enriched_events_file(tmp_path, monkeypat
     body = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
+    assert_success_response_contract("get_phase_lag_spectrum", body)
     assert len(body) == 5
     assert [sorted(item.keys()) for item in body] == [
         ["values"],
@@ -536,6 +556,7 @@ def test_get_rms_spectrum_for_rmf_enriched_events_file(tmp_path, monkeypatch):
     body = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
+    assert_success_response_contract("get_rms_spectrum", body)
     assert len(body) == 6
     assert [sorted(item.keys()) for item in body] == [
         ["values"],
@@ -569,6 +590,7 @@ def test_get_rms_vs_countrate_for_rmf_enriched_events_file(tmp_path, monkeypatch
     body = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
+    assert_success_response_contract("get_rms_vs_countrate", body)
     assert len(body) == 6
     assert [sorted(item.keys()) for item in body] == [
         ["values"],
@@ -597,6 +619,7 @@ def test_get_lomb_scargle_results_for_local_events_file():
     body = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
+    assert_success_response_contract("get_lomb_scargle_results", body)
     assert len(body) == 4
     assert [sorted(item.keys()) for item in body] == [
         ["values"],
@@ -623,6 +646,7 @@ def test_get_fit_lomb_scargle_result_for_local_events_file():
     body = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
+    assert_success_response_contract("get_fit_lomb_scargle_result", body)
     assert len(body) == 2
     assert [sorted(item.keys()) for item in body] == [["values"], ["values"]]
     fit_parameter = body[0]["values"][0]
@@ -657,6 +681,7 @@ def test_get_pulse_search_for_local_events_file():
     body = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
+    assert_success_response_contract("get_pulse_search", body)
     assert len(body) == 4
     assert [sorted(item.keys()) for item in body] == [["values"]] * 4
     assert len(body[0]["values"]) == 20
@@ -674,6 +699,7 @@ def test_get_phaseogram_for_local_events_file():
     body = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
+    assert_success_response_contract("get_phaseogram", body)
     assert len(body) == 6
     assert [sorted(item.keys()) for item in body] == [["values"]] * 6
     assert len(body[0]["values"]) == 8
@@ -696,6 +722,7 @@ def test_get_divided_lightcurves_from_colors_for_local_events_file():
     body = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
+    assert_success_response_contract("get_divided_lightcurves_from_colors", body)
     assert len(body) == 5
     assert [sorted(item.keys()) for item in body] == [
         ["error_values", "values"],
@@ -721,6 +748,7 @@ def test_get_plot_data_from_models_for_const_model():
     body = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
+    assert_success_response_contract("get_plot_data_from_models", body)
     assert len(body) == 2
     assert [sorted(item.keys()) for item in body] == [["values"], ["values"]]
     assert body[0]["values"] == [2.5, 2.5, 2.5]
@@ -734,6 +762,7 @@ def test_get_intermediate_files_with_empty_file_list():
     body = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
+    assert_success_response_contract("get_intermediate_files", body)
     assert body == []
 
 
@@ -745,6 +774,7 @@ def test_bulk_analisys_for_intermediate_lightcurve_file(tmp_path, monkeypatch):
     body = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
+    assert_success_response_contract("bulk_analisys", body)
     assert body["outdir"] == str(tmp_path / "bulk_out")
     assert body["plot_configs"] == [
         {
@@ -766,6 +796,7 @@ def test_get_divided_lightcurve_ds_returns_cached_dataset_key():
     cache_key = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
+    assert_success_response_contract("get_divided_lightcurve_ds", cache_key)
     assert isinstance(cache_key, str)
     assert cache_key
     assert DsCache.contains(cache_key)
@@ -780,6 +811,7 @@ def test_get_joined_lightcurves_for_local_lightcurve_file():
     body = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
+    assert_success_response_contract("get_joined_lightcurves", body)
     assert len(body) == 2
     assert [sorted(item.keys()) for item in body] == [
         ["error_values", "values"],
@@ -803,7 +835,9 @@ def test_publish_route_sends_message_and_returns_empty_response(monkeypatch):
     response = client.post("/publish", json={"message": "ping"})
 
     assert response.status_code == 200
-    assert response.get_data(as_text=True) == ""
+    body = response.get_data(as_text=True)
+    assert_success_response_contract("publish", body)
+    assert body == ""
     assert published == ["ping"]
 
 
@@ -815,7 +849,9 @@ def test_subscribe_route_opens_event_stream_and_sends_initial_comment():
     try:
         assert response.status_code == 200
         assert response.content_type == "text/event-stream; charset=utf-8"
-        assert next(response.response) == b": connected\n\n"
+        initial_event = next(response.response)
+        assert_success_response_contract("subscribe", initial_event)
+        assert initial_event == b": connected\n\n"
     finally:
         response.close()
 

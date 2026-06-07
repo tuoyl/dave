@@ -87,7 +87,10 @@ Acceptance:
 
 - every `Service` method has a matching server route test;
 - missing or malformed input returns structured JSON errors;
-- successful responses retain documented field names and compatible types.
+- successful responses retain documented field names and compatible types;
+- every declared success response contract kind has a test assertion helper, and
+  each current API success test verifies its response against
+  `SUCCESS_RESPONSE_CONTRACTS`.
 
 ### L4: Scientific Regression Tests
 

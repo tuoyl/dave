@@ -1,0 +1,112 @@
+from numbers import Number
+
+from utils.endpoint_contracts import SUCCESS_RESPONSE_CONTRACTS
+
+
+SUPPORTED_SUCCESS_RESPONSE_KINDS = {
+    "bulk-analysis-result",
+    "cache-key-string",
+    "empty-text",
+    "energy-channel-map",
+    "filename-list",
+    "fit-result",
+    "hdu-column-schema",
+    "hdu-header-map",
+    "plain-text",
+    "series-list",
+    "sse-stream",
+}
+
+
+def _assert_series_payload(endpoint, payload, series):
+    assert isinstance(payload, list), "%s response must be a series list" % endpoint
+    assert len(payload) == len(series), (
+        "%s response series count changed: expected %s, got %s"
+        % (endpoint, len(series), len(payload))
+    )
+
+    for index, item in enumerate(payload):
+        assert isinstance(item, dict), "%s series %s must be an object" % (endpoint, index)
+        assert "values" in item, "%s series %s is missing values" % (endpoint, index)
+        assert set(item).issubset({"values", "error_values"}), (
+            "%s series %s has unexpected keys: %s" % (endpoint, index, sorted(item))
+        )
+        if "error_values" in item:
+            assert isinstance(item["error_values"], list), (
+                "%s series %s error_values must be a list" % (endpoint, index)
+            )
+
+
+def _assert_fit_result(endpoint, payload, series):
+    _assert_series_payload(endpoint, payload, series)
+    assert len(payload) == 2
+    assert isinstance(payload[0]["values"], list)
+    assert isinstance(payload[1]["values"], dict)
+    assert payload[0]["values"], "%s fit parameters must not be empty" % endpoint
+    assert payload[1]["values"], "%s fit statistics must not be empty" % endpoint
+
+
+def _assert_required_top_level_map(endpoint, payload, contract):
+    assert isinstance(payload, dict), "%s response must be an object" % endpoint
+    for key in contract["required_top_level"]:
+        assert key in payload, "%s response is missing %s" % (endpoint, key)
+        assert isinstance(payload[key], dict), "%s.%s must be an object" % (endpoint, key)
+
+
+def _as_text(payload):
+    if isinstance(payload, bytes):
+        return payload.decode("utf-8")
+    return payload
+
+
+def assert_success_response_contract(endpoint, payload):
+    contract = SUCCESS_RESPONSE_CONTRACTS[endpoint]
+    kind = contract["kind"]
+
+    assert kind in SUPPORTED_SUCCESS_RESPONSE_KINDS, "Unsupported contract kind: %s" % kind
+
+    if kind == "series-list":
+        _assert_series_payload(endpoint, payload, contract["series"])
+    elif kind == "fit-result":
+        _assert_fit_result(endpoint, payload, contract["series"])
+    elif kind == "filename-list":
+        assert isinstance(payload, list), "%s response must be a filename list" % endpoint
+        assert all(isinstance(item, str) for item in payload)
+    elif kind == "cache-key-string":
+        assert isinstance(payload, str), "%s response must be a cache key string" % endpoint
+        assert payload
+    elif kind == "empty-text":
+        assert _as_text(payload) == ""
+    elif kind == "plain-text":
+        text = _as_text(payload)
+        assert isinstance(text, str), "%s response must be text" % endpoint
+        for needle in contract["contains"]:
+            assert needle in text, "%s response is missing %s" % (endpoint, needle)
+    elif kind == "hdu-column-schema":
+        _assert_required_top_level_map(endpoint, payload, contract)
+        for hdu_name, columns in payload.items():
+            assert isinstance(columns, dict), "%s.%s must be a column map" % (endpoint, hdu_name)
+            for column_name, column_schema in columns.items():
+                assert isinstance(column_schema, dict), (
+                    "%s.%s.%s must be a schema object" % (endpoint, hdu_name, column_name)
+                )
+    elif kind == "hdu-header-map":
+        _assert_required_top_level_map(endpoint, payload, contract)
+    elif kind == "energy-channel-map":
+        assert isinstance(payload, list), "%s response must be an energy map list" % endpoint
+        assert payload
+        assert all(isinstance(item, Number) for item in payload)
+    elif kind == "bulk-analysis-result":
+        assert isinstance(payload, dict), "%s response must be an object" % endpoint
+        assert isinstance(payload.get("outdir"), str)
+        assert isinstance(payload.get("plot_configs"), list)
+        for item in payload["plot_configs"]:
+            assert isinstance(item, dict)
+            assert isinstance(item.get("plotId"), str)
+            assert isinstance(item.get("filenames"), list)
+    elif kind == "sse-stream":
+        text = _as_text(payload)
+        assert isinstance(text, str), "%s response must be text" % endpoint
+        assert text.startswith(contract["initial_comment"])
+    else:
+        raise AssertionError("Unsupported contract kind: %s" % kind)
