@@ -4,11 +4,10 @@ const app = electron.app;
 const BrowserWindow = electron.BrowserWindow;
 
 var cp = require('child_process');
-var rq = require('request-promise');
 var Config = require('config-js');
 var Menu = require("menu");
-var request = require('request');
 var fs = require('fs');
+var HttpClient = require('./http_client');
 var ServerRuntime = require('./server_runtime');
 
 let mainWindow,
@@ -187,7 +186,7 @@ function connectToServer (){
       log('Connecting to server..... ' + Math.ceil(seconds) + 's');
     }
 
-    rq(PYTHON_URL)
+    HttpClient.getText(PYTHON_URL)
       .then(function(htmlString){
 
         connected = true;
@@ -347,7 +346,7 @@ function stop (){
 function sendkillToServer (){
   connected = false;
   try {
-    request(PYTHON_URL + '/shutdown', function (error, response, body) {
+    HttpClient.get(PYTHON_URL + '/shutdown', function (error, response, body) {
       setTimeout (function(){
                     killServer();
                     delayedQuit();
