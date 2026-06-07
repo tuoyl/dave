@@ -30,6 +30,7 @@ from utils.endpoint_contracts import (
     ENDPOINT_ERROR_CONTRACTS,
     ENGINE_ERROR_CONTRACTS,
     FORM_REQUIRED_FIELDS,
+    JSON_FIELD_SCHEMAS,
     JSON_FIELD_TYPES,
     JSON_REQUIRED_FIELDS,
     NUMERIC_JSON_FIELDS,
@@ -97,6 +98,25 @@ def json_field_type_cases():
         for expected_type, fields in sorted(fields_by_type.items()):
             for field in fields:
                 yield endpoint, field, expected_type
+
+
+def json_field_schema_cases():
+    for endpoint, fields_by_schema in sorted(JSON_FIELD_SCHEMAS.items()):
+        for expected_schema, fields in sorted(fields_by_schema.items()):
+            for field in fields:
+                yield endpoint, field, expected_schema
+
+
+def axis_field_schema_cases():
+    for endpoint, field, expected_schema in json_field_schema_cases():
+        if expected_schema in {"axis_list", "axis_pair"}:
+            yield endpoint, field, expected_schema
+
+
+def numeric_pair_field_schema_cases():
+    for endpoint, field, expected_schema in json_field_schema_cases():
+        if expected_schema == "numeric_pair":
+            yield endpoint, field, expected_schema
 
 
 @pytest.mark.parametrize("endpoint, required_fields", sorted(QUERY_REQUIRED_FIELDS.items()))
@@ -217,10 +237,77 @@ def test_json_contracts_reject_invalid_field_types(endpoint, field, expected_typ
     }
 
 
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(json_field_schema_cases()))
+def test_json_contracts_reject_invalid_field_schemas(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = (
+        [{"table": "EVENTS", "column": "TIME"}]
+        if expected_schema == "axis_pair"
+        else []
+    )
+
+    response = client.post("/" + endpoint, json=payload)
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {
+        "error": "Invalid JSON field '%s': expected %s" % (field, expected_schema),
+        "code": "invalid_json_field_schema",
+        "location": "json",
+        "fields": [field],
+        "expected_type": expected_schema,
+    }
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(axis_field_schema_cases()))
+def test_json_contracts_reject_axis_items_without_required_keys(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [
+        {"table": "EVENTS"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+    field_path = "%s[0].column" % field
+
+    response = client.post("/" + endpoint, json=payload)
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {
+        "error": "Invalid JSON field '%s': expected axis_item" % field_path,
+        "code": "invalid_json_field_schema",
+        "location": "json",
+        "fields": [field_path],
+        "expected_type": "axis_item",
+    }
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(numeric_pair_field_schema_cases()))
+def test_json_contracts_reject_invalid_numeric_pair_items(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [0, "not-a-number"]
+    field_path = "%s[1]" % field
+
+    response = client.post("/" + endpoint, json=payload)
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {
+        "error": "Invalid JSON field '%s': expected float" % field_path,
+        "code": "invalid_json_field_schema",
+        "location": "json",
+        "fields": [field_path],
+        "expected_type": "float",
+    }
+
+
 def test_request_validation_error_contracts_are_structured():
     expected_codes = {
         "expected_json_body",
         "expected_json_object",
+        "invalid_json_field_schema",
         "invalid_json_field_type",
         "invalid_numeric_field",
         "missing_form_file",
@@ -268,6 +355,16 @@ def test_json_field_types_belong_to_json_contracts():
     for endpoint, fields_by_type in JSON_FIELD_TYPES.items():
         for fields in fields_by_type.values():
             assert set(fields).issubset(JSON_REQUIRED_FIELDS[endpoint])
+
+
+def test_json_field_schemas_belong_to_json_contracts():
+    assert set(JSON_FIELD_SCHEMAS).issubset(JSON_REQUIRED_FIELDS)
+    assert set(JSON_FIELD_SCHEMAS).issubset(JSON_FIELD_TYPE_PAYLOAD_FACTORIES)
+    for endpoint, fields_by_schema in JSON_FIELD_SCHEMAS.items():
+        typed_list_fields = set(JSON_FIELD_TYPES[endpoint]["list"])
+        for fields in fields_by_schema.values():
+            assert set(fields).issubset(JSON_REQUIRED_FIELDS[endpoint])
+            assert set(fields).issubset(typed_list_fields)
 
 
 def test_success_response_contracts_belong_to_declared_endpoints():

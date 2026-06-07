@@ -90,6 +90,63 @@ def require_json_field_types(payload, field_types):
     return payload
 
 
+def require_json_field_schemas(payload, field_schemas):
+    validators = {
+        "axis_list": _validate_axis_list,
+        "axis_pair": _validate_axis_pair,
+        "numeric_pair": _validate_numeric_pair,
+    }
+    for schema_name, field_names in field_schemas.items():
+        validator = validators[schema_name]
+        for field_name in field_names:
+            validator(payload[field_name], field_name)
+    return payload
+
+
+def _validate_axis_pair(value, field_name):
+    _validate_axis_list(value, field_name)
+    if len(value) != 2:
+        _raise_invalid_json_field_schema(field_name, "axis_pair")
+
+
+def _validate_axis_list(value, field_name):
+    if not value:
+        _raise_invalid_json_field_schema(field_name, "axis_list")
+
+    for index, axis_item in enumerate(value):
+        item_path = "%s[%s]" % (field_name, index)
+        if not isinstance(axis_item, dict):
+            _raise_invalid_json_field_schema(item_path, "object")
+
+        for item_key in ("table", "column"):
+            item_key_path = "%s.%s" % (item_path, item_key)
+            if item_key not in axis_item:
+                _raise_invalid_json_field_schema(item_key_path, "axis_item")
+            if not isinstance(axis_item[item_key], str) or not axis_item[item_key]:
+                _raise_invalid_json_field_schema(item_key_path, "string")
+
+
+def _validate_numeric_pair(value, field_name):
+    if len(value) != 2:
+        _raise_invalid_json_field_schema(field_name, "numeric_pair")
+
+    for index, item in enumerate(value):
+        try:
+            float(item)
+        except (TypeError, ValueError):
+            _raise_invalid_json_field_schema("%s[%s]" % (field_name, index), "float")
+
+
+def _raise_invalid_json_field_schema(field_path, expected_type):
+    raise RequestValidationError(
+        "Invalid JSON field '%s': expected %s" % (field_path, expected_type),
+        "invalid_json_field_schema",
+        "json",
+        [field_path],
+        expected_type,
+    )
+
+
 def parse_float(value, field_name):
     return _parse_number(value, field_name, float, "float")
 

@@ -212,6 +212,68 @@ JSON_FIELD_TYPES = {
 }
 
 
+JSON_FIELD_SCHEMAS = {
+    "get_plot_data": {
+        "axis_list": ("axis",),
+    },
+    "get_lightcurve": {
+        "axis_pair": ("axis",),
+    },
+    "get_joined_lightcurves": {
+        "axis_pair": ("axis",),
+    },
+    "get_divided_lightcurves_from_colors": {
+        "axis_pair": ("axis",),
+    },
+    "get_power_density_spectrum": {
+        "axis_pair": ("axis",),
+    },
+    "get_dynamical_spectrum": {
+        "axis_pair": ("axis",),
+        "numeric_pair": ("freq_range",),
+    },
+    "get_cross_spectrum": {
+        "axis_pair": ("axis1", "axis2"),
+    },
+    "get_covariance_spectrum": {
+        "numeric_pair": ("ref_band_interest", "energy_range"),
+    },
+    "get_phase_lag_spectrum": {
+        "axis_pair": ("axis",),
+        "numeric_pair": ("freq_range", "energy_range"),
+    },
+    "get_rms_spectrum": {
+        "axis_pair": ("axis",),
+        "numeric_pair": ("freq_range", "energy_range"),
+    },
+    "get_rms_vs_countrate": {
+        "axis_pair": ("axis",),
+        "numeric_pair": ("freq_range", "energy_range"),
+    },
+    "get_fit_powerspectrum_result": {
+        "axis_pair": ("axis",),
+    },
+    "get_bootstrap_results": {
+        "axis_pair": ("axis",),
+    },
+    "get_lomb_scargle_results": {
+        "axis_pair": ("axis",),
+        "numeric_pair": ("freq_range",),
+    },
+    "get_fit_lomb_scargle_result": {
+        "axis_pair": ("axis",),
+        "numeric_pair": ("freq_range",),
+    },
+    "get_pulse_search": {
+        "axis_pair": ("axis",),
+        "numeric_pair": ("freq_range",),
+    },
+    "get_phaseogram": {
+        "axis_pair": ("axis",),
+    },
+}
+
+
 NO_REQUEST_FIELD_ENDPOINTS = {
     "clear_cache",
     "subscribe",
@@ -244,6 +306,10 @@ REQUEST_VALIDATION_ERROR_CONTRACTS = {
         "location": "json",
     },
     "invalid_json_field_type": {
+        "status": 400,
+        "location": "json",
+    },
+    "invalid_json_field_schema": {
         "status": 400,
         "location": "json",
     },

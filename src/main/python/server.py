@@ -18,6 +18,7 @@ import random
 from utils.np_encoder import NPEncoder
 from utils.endpoint_contracts import (
     FORM_REQUIRED_FIELDS,
+    JSON_FIELD_SCHEMAS,
     JSON_FIELD_TYPES,
     JSON_REQUIRED_FIELDS,
     QUERY_REQUIRED_FIELDS,
@@ -25,6 +26,7 @@ from utils.endpoint_contracts import (
 from utils.request_validation import (
     RequestValidationError,
     require_form_files,
+    require_json_field_schemas,
     require_json_field_types,
     require_json_keys,
     require_query_args,
@@ -83,7 +85,8 @@ def json_response(payload, status=200):
 
 def require_route_json(endpoint_name):
     payload = require_json_keys(request, *JSON_REQUIRED_FIELDS[endpoint_name])
-    return require_json_field_types(payload, JSON_FIELD_TYPES.get(endpoint_name, {}))
+    payload = require_json_field_types(payload, JSON_FIELD_TYPES.get(endpoint_name, {}))
+    return require_json_field_schemas(payload, JSON_FIELD_SCHEMAS.get(endpoint_name, {}))
 
 
 def require_route_query(endpoint_name):
