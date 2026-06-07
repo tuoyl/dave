@@ -57,8 +57,8 @@ def test_get_fits_dataset_lc(s):
     destination = FileUtils.get_destination(TEST_RESOURCES, "Test_Input_2.lc")
     ds_id = "fits_table"
     table_ids = ["Primary", "RATE", "STDGTI"]
-    hdulist = fits.open(destination)
-    dataset = DaveReader.get_fits_dataset(hdulist, ds_id, table_ids)
+    with fits.open(destination) as hdulist:
+        dataset = DaveReader.get_fits_dataset(hdulist, ds_id, table_ids)
     assert dataset
     assert len(dataset.tables) == 2
     assert table_ids[1] in dataset.tables
@@ -70,9 +70,9 @@ def test_get_fits_table_column_names(s):
     destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
 
     # Opening Fits
-    hdulist = fits.open(destination)
+    with fits.open(destination) as hdulist:
+        column_names = DaveReader.get_fits_table_column_names(hdulist, "EVENTS")
 
-    column_names = DaveReader.get_fits_table_column_names(hdulist, "EVENTS")
     assert len(column_names) == 2
 
 
@@ -81,8 +81,8 @@ def test_get_fits_dataset_evt(s):
     destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
     ds_id = "fits_table"
     table_ids = ["Primary", "EVENTS", "GTI"]
-    hdulist = fits.open(destination)
-    dataset = DaveReader.get_fits_dataset(hdulist, ds_id, table_ids)
+    with fits.open(destination) as hdulist:
+        dataset = DaveReader.get_fits_dataset(hdulist, ds_id, table_ids)
     assert dataset
     assert len(dataset.tables) == 2
     assert table_ids[1] in dataset.tables
@@ -96,9 +96,9 @@ def test_get_events_fits_dataset_with_stingray(s):
     table_ids = ["Primary", "EVENTS", "GTI"]
 
     # Opening Fits
-    hdulist = fits.open(destination)
+    with fits.open(destination) as hdulist:
+        dataset = DaveReader.get_events_fits_dataset_with_stingray(destination, hdulist)
 
-    dataset = DaveReader.get_events_fits_dataset_with_stingray(destination, hdulist)
     assert dataset
     assert len(dataset.tables) == 2
     assert table_ids[1] in dataset.tables
@@ -110,10 +110,10 @@ def test_get_lightcurve_fits_dataset_with_stingray(s):
     destination = FileUtils.get_destination(TEST_RESOURCES, "PN_source_lightcurve_raw.lc")
 
     # Opening Fits
-    hdulist = fits.open(destination)
+    with fits.open(destination) as hdulist:
+        dataset = DaveReader.get_lightcurve_fits_dataset_with_stingray(destination, hdulist, hduname='RATE',
+                                                    column='TIME', gtistring='GTI,STDGTI')
 
-    dataset = DaveReader.get_lightcurve_fits_dataset_with_stingray(destination, hdulist, hduname='RATE',
-                                                column='TIME', gtistring='GTI,STDGTI')
     assert dataset
 
 
@@ -122,8 +122,8 @@ def test_get_file_dataset(s):
     destination = FileUtils.get_destination(TEST_RESOURCES, "Test_Input_2.lc")
     ds_id = "fits_table"
     table_ids = ["Primary", "RATE", "STDGTI"]
-    hdulist = fits.open(destination)
-    dataset = DaveReader.get_fits_dataset(hdulist, ds_id, table_ids)
+    with fits.open(destination) as hdulist:
+        dataset = DaveReader.get_fits_dataset(hdulist, ds_id, table_ids)
     assert dataset
     assert len(dataset.tables) == 2
     assert table_ids[1] in dataset.tables

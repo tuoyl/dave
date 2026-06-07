@@ -69,29 +69,34 @@ def get_file_dataset(destination, time_offset=0):
 
                 # Opening Fits
                 hdulist = fits.open(destination, memmap=True)
+                try:
+                    events_hdu = get_hdu_string_from_hdulist(CONFIG.EVENTS_STRING, hdulist)
+                    gti_hdu = get_hdu_string_from_hdulist(CONFIG.GTI_STRING, hdulist)
 
-                if get_hdu_string_from_hdulist(CONFIG.EVENTS_STRING, hdulist) != "":
-                    # If EVENTS extension found, consider the Fits as EVENTS Fits
-                    dataset = get_events_fits_dataset_with_stingray(destination, hdulist, dsId='FITS',
-                                                       hduname=get_hdu_string_from_hdulist(CONFIG.EVENTS_STRING, hdulist),
-                                                       column=CONFIG.TIME_COLUMN, gtistring=CONFIG.GTI_STRING,
-                                                       extra_colums=['PI', "PHA"], time_offset=time_offset)
+                    if events_hdu != "":
+                        # If EVENTS extension found, consider the Fits as EVENTS Fits
+                        dataset = get_events_fits_dataset_with_stingray(destination, hdulist, dsId='FITS',
+                                                           hduname=events_hdu,
+                                                           column=CONFIG.TIME_COLUMN, gtistring=CONFIG.GTI_STRING,
+                                                           extra_colums=['PI', "PHA"], time_offset=time_offset)
 
-                elif 'RATE' in hdulist:
-                    # If RATE extension found, consider the Fits as LIGHTCURVE Fits
-                    dataset = get_lightcurve_fits_dataset_with_stingray(destination, hdulist, hduname='RATE',
-                                                                column=CONFIG.TIME_COLUMN, gtistring=CONFIG.GTI_STRING, time_offset=time_offset)
+                    elif 'RATE' in hdulist:
+                        # If RATE extension found, consider the Fits as LIGHTCURVE Fits
+                        dataset = get_lightcurve_fits_dataset_with_stingray(destination, hdulist, hduname='RATE',
+                                                                    column=CONFIG.TIME_COLUMN, gtistring=CONFIG.GTI_STRING, time_offset=time_offset)
 
-                elif 'EBOUNDS' in hdulist:
-                    # If EBOUNDS extension found, consider the Fits as RMF Fits
-                    dataset = get_fits_dataset(hdulist, "RMF", ["EBOUNDS"])
+                    elif 'EBOUNDS' in hdulist:
+                        # If EBOUNDS extension found, consider the Fits as RMF Fits
+                        dataset = get_fits_dataset(hdulist, "RMF", ["EBOUNDS"])
 
-                elif get_hdu_string_from_hdulist(CONFIG.GTI_STRING, hdulist) != "":
-                    # If not EVENTS or RATE extension found, check if is GTI Fits
-                    dataset = get_gti_fits_dataset_with_stingray(hdulist,gtistring=CONFIG.GTI_STRING, time_offset=time_offset)
+                    elif gti_hdu != "":
+                        # If not EVENTS or RATE extension found, check if is GTI Fits
+                        dataset = get_gti_fits_dataset_with_stingray(hdulist, gtistring=CONFIG.GTI_STRING, time_offset=time_offset)
 
-                else:
-                    logging.warn("Unsupported FITS type! Any table found: " + CONFIG.EVENTS_STRING + ", RATE, EBOUNDS or " + CONFIG.GTI_STRING)
+                    else:
+                        logging.warn("Unsupported FITS type! Any table found: " + CONFIG.EVENTS_STRING + ", RATE, EBOUNDS or " + CONFIG.GTI_STRING)
+                finally:
+                    hdulist.close()
 
             elif file_extension == "data" and (file_extension_from_file in [".p", ".nc"]):
 
@@ -350,25 +355,27 @@ def get_stingray_object(destination, time_offset=0):
 
         # Opening Fits
         hdulist = fits.open(destination, memmap=True)
+        try:
+            if 'EVENTS' in hdulist:
+                # If EVENTS extension found, consider the Fits as EVENTS Fits
+                fits_data = load_events_and_gtis(destination,
+                                                 additional_columns=['PI', "PHA"],
+                                                 gtistring=CONFIG.GTI_STRING,
+                                                 hduname='EVENTS', column=CONFIG.TIME_COLUMN)
+                return substract_tstart_from_events(fits_data, time_offset)
 
-        if 'EVENTS' in hdulist:
-            # If EVENTS extension found, consider the Fits as EVENTS Fits
-            fits_data = load_events_and_gtis(destination,
-                                             additional_columns=['PI', "PHA"],
-                                             gtistring=CONFIG.GTI_STRING,
-                                             hduname='EVENTS', column=CONFIG.TIME_COLUMN)
-            return substract_tstart_from_events(fits_data, time_offset)
+            elif 'RATE' in hdulist:
+                # If RATE extension found, consider the Fits as LIGHTCURVE Fits
+                # Reads the lightcurve with hendrics
+                outfile = lcurve_from_fits(destination, gtistring=get_hdu_string_from_hdulist(CONFIG.GTI_STRING, hdulist),
+                                         timecolumn=CONFIG.TIME_COLUMN, ratecolumn=None, ratehdu=1,
+                                         fracexp_limit=CONFIG.FRACEXP_LIMIT)[0]
+                return substract_tstart_from_lcurve(load_data(outfile), time_offset)
 
-        elif 'RATE' in hdulist:
-            # If RATE extension found, consider the Fits as LIGHTCURVE Fits
-            # Reads the lightcurve with hendrics
-            outfile = lcurve_from_fits(destination, gtistring=get_hdu_string_from_hdulist(CONFIG.GTI_STRING, hdulist),
-                                     timecolumn=CONFIG.TIME_COLUMN, ratecolumn=None, ratehdu=1,
-                                     fracexp_limit=CONFIG.FRACEXP_LIMIT)[0]
-            return substract_tstart_from_lcurve(load_lcurve(outfile), time_offset)
-
-        else:
-            logging.error("Unsupported FITS type!")
+            else:
+                logging.error("Unsupported FITS type!")
+        finally:
+            hdulist.close()
 
     else:
         logging.error("Unknown file extension: %s" % file_extension)
