@@ -13,7 +13,6 @@ import model.dataset as DataSet
 from stingray.events import EventList
 from stingray.lightcurve import Lightcurve
 from stingray import Powerspectrum, AveragedPowerspectrum
-from stingray import Covariancespectrum
 from stingray.varenergyspectrum import LagEnergySpectrum
 from stingray.utils import excess_variance
 from stingray.modeling import PSDLogLikelihood, PSDPosterior, PSDParEst
@@ -28,6 +27,7 @@ from utils.stingray_compat import (
     cross_gti_intervals,
     find_best_pulse_peaks,
     make_averaged_cross_spectrum,
+    make_covariance_spectrum,
     make_cross_spectrum,
     make_dynamical_power_spectrum,
 )
@@ -928,7 +928,13 @@ def get_covariance_spectrum(src_destination, bck_destination, gti_destination, f
                             std = None
 
                         # Calculates the Covariance Spectrum
-                        cs = Covariancespectrum(event_list, dt, band_interest=band_interest, ref_band_interest=ref_band_interest, std=std)
+                        cs = make_covariance_spectrum(
+                            event_list,
+                            dt,
+                            band_interest=band_interest,
+                            ref_band_interest=ref_band_interest,
+                            std=std,
+                        )
 
                         covariance_arr = nan_and_inf_to_num(cs.covar)
                         covariance_err_arr = nan_and_inf_to_num(cs.covar_error)

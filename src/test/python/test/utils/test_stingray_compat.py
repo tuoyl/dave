@@ -13,6 +13,7 @@ from utils.stingray_compat import (
     get_gti_length,
     join_gti_intervals,
     make_averaged_cross_spectrum,
+    make_covariance_spectrum,
     make_cross_spectrum,
     make_dynamical_power_spectrum,
     make_event_list,
@@ -204,3 +205,23 @@ def test_make_dynamical_power_spectrum_returns_grids():
     assert spectrum.dyn_ps.shape == (len(spectrum.freq), len(spectrum.time))
     assert np.all(np.isfinite(spectrum.freq))
     assert np.all(np.isfinite(spectrum.time))
+
+
+def test_make_covariance_spectrum_returns_covariance_arrays():
+    times = np.repeat(np.arange(0.0, 128.0), 4)
+    energies = np.tile(np.array([1.0, 3.0, 5.0, 7.0]), 128)
+    events = np.column_stack((times, energies))
+    band_interest = [[0.0, 2.0], [2.0, 4.0], [4.0, 6.0], [6.0, 8.0]]
+
+    spectrum = make_covariance_spectrum(
+        events,
+        dt=8,
+        band_interest=band_interest,
+        ref_band_interest=[0.0, 8.0],
+        std=None,
+    )
+
+    assert len(spectrum.covar) == len(band_interest)
+    assert len(spectrum.covar_error) == len(band_interest)
+    assert np.all(np.isfinite(spectrum.covar))
+    assert np.all(np.isfinite(spectrum.covar_error))
