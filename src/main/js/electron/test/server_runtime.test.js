@@ -85,6 +85,20 @@ function testBuildDisabledLaunchPlan() {
 }
 
 
+function testShouldCheckPortBeforeLaunch() {
+  assert.strictEqual(Runtime.shouldCheckPortBeforeLaunch('python'), true);
+  assert.strictEqual(Runtime.shouldCheckPortBeforeLaunch('environment'), true);
+  assert.strictEqual(Runtime.shouldCheckPortBeforeLaunch('disabled'), false);
+}
+
+
+function testShouldAttemptServerConnection() {
+  assert.strictEqual(Runtime.shouldAttemptServerConnection(false, true), true);
+  assert.strictEqual(Runtime.shouldAttemptServerConnection(true, true), false);
+  assert.strictEqual(Runtime.shouldAttemptServerConnection(false, false), false);
+}
+
+
 function testSplitProcessOutputMessages() {
   assert.deepStrictEqual(
     Runtime.splitProcessOutputMessages('first\nsecond\\nthird\r\n'),
@@ -209,6 +223,8 @@ testGetLogDirectory();
 testBuildPythonLaunchPlan();
 testBuildEnvironmentLaunchPlan();
 testBuildDisabledLaunchPlan();
+testShouldCheckPortBeforeLaunch();
+testShouldAttemptServerConnection();
 testSplitProcessOutputMessages();
 testParseProcessOutput();
 testClassifyCleanProcessCloseWithoutConnection();

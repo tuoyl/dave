@@ -27,6 +27,7 @@ var retries = 0;
 var connected = false;
 var subpy = null;
 var processRunning = false;
+var serverConnectionAllowed = false;
 var logEnabled = true;
 var logDebugMode = false;
 var errorShown = false;
@@ -75,13 +76,18 @@ function launchPythonServer(config, callback) {
     buildVersion: 'PY_ENV'
   });
   var port = launchPlan.port;
+  if (!ServerRuntime.shouldCheckPortBeforeLaunch(launchPlan.mode)) {
+    log('All server modes are disabled on configuration. Connecting anyways...');
+    serverConnectionAllowed = true;
+    if (callback != null) {
+      callback();
+    }
+    return;
+  }
+
   checkPortInUse(port, function (inUse) {
     if (!inUse) {
-      if (launchPlan.mode == "disabled") {
-        log('All server modes are disabled on configuration. Connecting anyways...');
-      } else {
-        launchProcess(launchPlan.command, launchPlan.args, launchPlan.processName);
-      }
+      launchProcess(launchPlan.command, launchPlan.args, launchPlan.processName);
 
       if (callback != null) {
         callback();
@@ -101,6 +107,7 @@ function launchProcess(process, argument, processName) {
 
     subpy = cp.spawn(process, argument);
     processRunning = true;
+    serverConnectionAllowed = true;
 
     subpy.stdout.on('data', (data) => {
       ServerRuntime.parseProcessOutput(data, processName).forEach(function(event) {
@@ -123,6 +130,7 @@ function launchProcess(process, argument, processName) {
     subpy.on('close', (code) => {
 
       processRunning = false;
+      serverConnectionAllowed = false;
       var hadConnection = connected;
       connected = false;
       subpy = null;
@@ -150,7 +158,7 @@ function launchProcess(process, argument, processName) {
 
 function connectToServer (){
 
-  if (!connected && processRunning) {
+  if (ServerRuntime.shouldAttemptServerConnection(connected, serverConnectionAllowed)) {
 
     if (retries % 10 == 0){
       var seconds = (retries  * (retryInterval/1000));
@@ -177,7 +185,7 @@ function connectToServer (){
                                 connectToServer();
                               }, retryInterval);
       });
-    } else if (processRunning) {
+    } else if (serverConnectionAllowed) {
 
       console.log('Just connected');
     }

@@ -69,6 +69,16 @@ function buildServerLaunchPlan(config, options) {
 }
 
 
+function shouldCheckPortBeforeLaunch(launchMode) {
+  return launchMode !== "disabled";
+}
+
+
+function shouldAttemptServerConnection(connected, serverConnectionAllowed) {
+  return !connected && serverConnectionAllowed;
+}
+
+
 function splitProcessOutputMessages(data) {
   return String(data)
     .replace(/\r?\n/g, "#")
@@ -182,5 +192,7 @@ module.exports = {
   getPythonServerPort: getPythonServerPort,
   normalizeRendererMessage: normalizeRendererMessage,
   parseProcessOutput: parseProcessOutput,
+  shouldAttemptServerConnection: shouldAttemptServerConnection,
+  shouldCheckPortBeforeLaunch: shouldCheckPortBeforeLaunch,
   splitProcessOutputMessages: splitProcessOutputMessages,
 };
