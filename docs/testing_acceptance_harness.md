@@ -128,6 +128,7 @@ npm --prefix src/main/js/electron test
 
 Current `npm test` coverage:
 
+- Electron configuration loading and normalization;
 - Python server startup plan construction;
 - built-in HTTP client success and non-2xx behavior;
 - port availability and port-conflict detection.

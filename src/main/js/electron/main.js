@@ -4,9 +4,9 @@ const app = electron.app;
 const BrowserWindow = electron.BrowserWindow;
 
 var cp = require('child_process');
-var Config = require('config-js');
 var Menu = require("menu");
 var fs = require('fs');
+var ElectronConfig = require('./electron_config');
 var HttpClient = require('./http_client');
 var PortChecker = require('./port_checker');
 var ServerRuntime = require('./server_runtime');
@@ -61,27 +61,7 @@ ipcMain.on('onBrowserReady', function(){
 });
 
 function loadConfig(){
-  try {
-      var config = new Config(__dirname + '/config.js')
-      var configObj = { "error" : null };
-
-      configObj.envEnabled = config.get('environment.enabled') == "true";
-      configObj.envScriptPath = __dirname + "/" + config.get('environment.path');
-
-      configObj.pythonEnabled = config.get('python.enabled') == "true";
-      configObj.pythonPath = __dirname + "/" + config.get('python.path');
-      configObj.pythonUrl = config.get('python.url');
-
-      configObj.logDebugMode = config.get('logDebugMode') == "true";
-      configObj.splash_path = config.get('splash_path');
-
-      configObj.logsPath = config.get('logsPath');
-
-      return configObj;
-
-    } catch (ex) {
-      return { "error" : ex };
-    }
+  return ElectronConfig.loadConfig(__dirname + '/config.js', __dirname);
 }
 
 function launchPythonServer(config, callback) {
