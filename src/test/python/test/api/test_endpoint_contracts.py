@@ -119,6 +119,24 @@ def numeric_pair_field_schema_cases():
             yield endpoint, field, expected_schema
 
 
+def filter_field_schema_cases():
+    for endpoint, field, expected_schema in json_field_schema_cases():
+        if expected_schema == "filter_list":
+            yield endpoint, field, expected_schema
+
+
+def invalid_schema_value(field, expected_schema):
+    if expected_schema == "axis_pair":
+        return [{"table": "EVENTS", "column": "TIME"}], field, expected_schema
+    if expected_schema == "axis_list":
+        return [], field, expected_schema
+    if expected_schema == "filter_list":
+        return [None], "%s[0]" % field, "object"
+    if expected_schema == "numeric_pair":
+        return [], field, expected_schema
+    raise AssertionError("Unsupported schema: %s" % expected_schema)
+
+
 @pytest.mark.parametrize("endpoint, required_fields", sorted(QUERY_REQUIRED_FIELDS.items()))
 def test_query_contracts_reject_missing_required_fields(endpoint, required_fields):
     client = get_test_client()
@@ -241,22 +259,19 @@ def test_json_contracts_reject_invalid_field_types(endpoint, field, expected_typ
 def test_json_contracts_reject_invalid_field_schemas(endpoint, field, expected_schema):
     client = get_test_client()
     payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
-    payload[field] = (
-        [{"table": "EVENTS", "column": "TIME"}]
-        if expected_schema == "axis_pair"
-        else []
-    )
+    invalid_value, expected_field, expected_type = invalid_schema_value(field, expected_schema)
+    payload[field] = invalid_value
 
     response = client.post("/" + endpoint, json=payload)
     payload = response.get_json()
 
     assert response.status_code == 400
     assert payload == {
-        "error": "Invalid JSON field '%s': expected %s" % (field, expected_schema),
+        "error": "Invalid JSON field '%s': expected %s" % (expected_field, expected_type),
         "code": "invalid_json_field_schema",
         "location": "json",
-        "fields": [field],
-        "expected_type": expected_schema,
+        "fields": [expected_field],
+        "expected_type": expected_type,
     }
 
 
@@ -289,6 +304,50 @@ def test_json_contracts_reject_invalid_numeric_pair_items(endpoint, field, expec
     payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
     payload[field] = [0, "not-a-number"]
     field_path = "%s[1]" % field
+
+    response = client.post("/" + endpoint, json=payload)
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {
+        "error": "Invalid JSON field '%s': expected float" % field_path,
+        "code": "invalid_json_field_schema",
+        "location": "json",
+        "fields": [field_path],
+        "expected_type": "float",
+    }
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(filter_field_schema_cases()))
+def test_json_contracts_reject_filter_items_without_required_keys(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [
+        {"table": "EVENTS", "column": "TIME", "from": 0},
+    ]
+    field_path = "%s[0].to" % field
+
+    response = client.post("/" + endpoint, json=payload)
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {
+        "error": "Invalid JSON field '%s': expected filter_item" % field_path,
+        "code": "invalid_json_field_schema",
+        "location": "json",
+        "fields": [field_path],
+        "expected_type": "filter_item",
+    }
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(filter_field_schema_cases()))
+def test_json_contracts_reject_invalid_filter_numeric_items(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [
+        {"table": "EVENTS", "column": "TIME", "from": 0, "to": "not-a-number"},
+    ]
+    field_path = "%s[0].to" % field
 
     response = client.post("/" + endpoint, json=payload)
     payload = response.get_json()

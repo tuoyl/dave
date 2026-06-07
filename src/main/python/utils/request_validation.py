@@ -94,6 +94,7 @@ def require_json_field_schemas(payload, field_schemas):
     validators = {
         "axis_list": _validate_axis_list,
         "axis_pair": _validate_axis_pair,
+        "filter_list": _validate_filter_list,
         "numeric_pair": _validate_numeric_pair,
     }
     for schema_name, field_names in field_schemas.items():
@@ -135,6 +136,34 @@ def _validate_numeric_pair(value, field_name):
             float(item)
         except (TypeError, ValueError):
             _raise_invalid_json_field_schema("%s[%s]" % (field_name, index), "float")
+
+
+def _validate_filter_list(value, field_name):
+    for index, filter_item in enumerate(value):
+        item_path = "%s[%s]" % (field_name, index)
+        if not isinstance(filter_item, dict):
+            _raise_invalid_json_field_schema(item_path, "object")
+
+        for item_key in ("table", "column", "from", "to"):
+            item_key_path = "%s.%s" % (item_path, item_key)
+            if item_key not in filter_item:
+                _raise_invalid_json_field_schema(item_key_path, "filter_item")
+
+        for item_key in ("table", "column"):
+            item_key_path = "%s.%s" % (item_path, item_key)
+            if not isinstance(filter_item[item_key], str) or not filter_item[item_key]:
+                _raise_invalid_json_field_schema(item_key_path, "string")
+
+        for optional_key in ("source", "replaceColumn"):
+            item_key_path = "%s.%s" % (item_path, optional_key)
+            if optional_key in filter_item and not isinstance(filter_item[optional_key], str):
+                _raise_invalid_json_field_schema(item_key_path, "string")
+
+        for item_key in ("from", "to"):
+            try:
+                float(filter_item[item_key])
+            except (TypeError, ValueError):
+                _raise_invalid_json_field_schema("%s.%s" % (item_path, item_key), "float")
 
 
 def _raise_invalid_json_field_schema(field_path, expected_type):
