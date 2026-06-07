@@ -35,6 +35,7 @@ function testBuildPythonLaunchPlan() {
     envScriptPath: '/opt/dave/env.bash',
   }, {
     logPath: '/tmp/flaskserver.log',
+    pythonCommand: '/opt/conda/envs/dave/bin/python',
     scriptDir: '..',
     buildVersion: 'PY_ENV',
   });
@@ -42,7 +43,7 @@ function testBuildPythonLaunchPlan() {
   assert.deepStrictEqual(plan, {
     mode: 'python',
     port: '5000',
-    command: 'python',
+    command: '/opt/conda/envs/dave/bin/python',
     args: ['/opt/dave/server.py', '/tmp', '..', '5000', 'PY_ENV'],
     processName: 'Python',
   });

@@ -75,6 +75,7 @@ function launchPythonServer(config, callback) {
 
   var launchPlan = ServerRuntime.buildServerLaunchPlan(config, {
     logPath: LOGS_PATH,
+    pythonCommand: config.pythonCommand,
     scriptDir: '..',
     buildVersion: 'PY_ENV'
   });

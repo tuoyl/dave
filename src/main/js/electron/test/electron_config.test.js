@@ -21,6 +21,7 @@ function testNormalizeConfig() {
     },
     python: {
       enabled: 'false',
+      command: '/opt/conda/envs/dave/bin/python',
       path: '../../python/server.py',
       url: 'http://localhost:5000',
     },
@@ -33,6 +34,7 @@ function testNormalizeConfig() {
   assert.strictEqual(config.envEnabled, true);
   assert.strictEqual(config.pythonEnabled, false);
   assert.strictEqual(config.logDebugMode, true);
+  assert.strictEqual(config.pythonCommand, '/opt/conda/envs/dave/bin/python');
   assert.strictEqual(config.envScriptPath, path.join(baseDir, '../../resources/bash/activate_and_launch_dev.bash'));
   assert.strictEqual(config.pythonPath, path.join(baseDir, '../../python/server.py'));
   assert.strictEqual(config.pythonUrl, 'http://localhost:5000');

@@ -39,6 +39,7 @@ function normalizeConfig(rawConfig, baseDir) {
     envEnabled: toBoolean(rawConfig.environment && rawConfig.environment.enabled),
     envScriptPath: resolveFromBase(baseDir, rawConfig.environment && rawConfig.environment.path),
     pythonEnabled: toBoolean(rawConfig.python && rawConfig.python.enabled),
+    pythonCommand: rawConfig.python && rawConfig.python.command,
     pythonPath: resolveFromBase(baseDir, rawConfig.python && rawConfig.python.path),
     pythonUrl: rawConfig.python && rawConfig.python.url,
     logDebugMode: toBoolean(rawConfig.logDebugMode),
