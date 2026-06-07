@@ -5,6 +5,7 @@ import pytest
 import server
 from test.api.api_fixture import (
     cross_spectrum_payload,
+    dynamical_spectrum_payload,
     get_test_client,
     lightcurve_payload,
     local_event_file,
@@ -176,6 +177,38 @@ def test_get_power_density_spectrum_reports_invalid_source_file():
     response = client.post(
         "/get_power_density_spectrum",
         json=power_density_spectrum_payload(filename="/no/such/file.evt"))
+    body = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert body == {"error": "Invalid file or cache key for source data"}
+
+
+def test_get_dynamical_spectrum_for_local_events_file():
+    client = get_test_client()
+
+    response = client.post("/get_dynamical_spectrum", json=dynamical_spectrum_payload())
+    body = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert len(body) == 5
+    assert [sorted(item.keys()) for item in body] == [["values"]] * 5
+    assert body[0]["values"] == [0.007812, 0.015625]
+    assert len(body[1]["values"]) == 8
+    assert [len(power["values"]) for power in body[1]["values"]] == [2] * 8
+    assert body[1]["values"][0]["values"] == [7.505854, 1.041041]
+    assert body[1]["values"][1]["values"] == [0.230192, 2.002002]
+    assert body[2]["values"][:3] == [63.763644, 191.763644, 319.763644]
+    assert len(body[2]["values"]) == 8
+    assert body[3]["values"] == [1024.0]
+    assert body[4]["values"] == ["@WARN@GTIs obtained by splitting with segment length"]
+
+
+def test_get_dynamical_spectrum_reports_invalid_source_file():
+    client = get_test_client()
+
+    response = client.post(
+        "/get_dynamical_spectrum",
+        json=dynamical_spectrum_payload(filename="/no/such/file.evt"))
     body = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200

@@ -62,6 +62,22 @@ def power_density_spectrum_payload(filename=None, dt="16"):
     }
 
 
+def dynamical_spectrum_payload(filename=None, dt="16"):
+    return {
+        "filename": filename if filename is not None else local_event_file(),
+        "bck_filename": "",
+        "gti_filename": "",
+        "filters": [],
+        "axis": event_axis(),
+        "dt": dt,
+        "nsegm": "1",
+        "segment_size": "128",
+        "norm": "leahy",
+        "freq_range": [0, 0.02],
+        "df": "0",
+    }
+
+
 def cross_spectrum_payload(filename1=None, filename2=None, dt="16"):
     source1 = filename1 if filename1 is not None else local_event_file()
     source2 = filename2 if filename2 is not None else local_event_file()
