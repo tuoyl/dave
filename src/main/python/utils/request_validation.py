@@ -33,6 +33,18 @@ def require_query_args(request, *keys):
     return request.args
 
 
+def require_form_files(request, *keys):
+    missing = [key for key in keys if not request.files.getlist(key)]
+    if missing:
+        raise RequestValidationError(
+            "Missing form file field(s): %s" % ", ".join(missing),
+            "missing_form_file",
+            "form",
+            missing,
+        )
+    return request.files
+
+
 def require_json_keys(request, *keys):
     payload = request.get_json(silent=True)
     if payload is None:

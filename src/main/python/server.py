@@ -16,9 +16,10 @@ import utils.dataset_cache as DsCache
 import utils.gevent_helper as GeHelper
 import random
 from utils.np_encoder import NPEncoder
-from utils.endpoint_contracts import JSON_REQUIRED_FIELDS, QUERY_REQUIRED_FIELDS
+from utils.endpoint_contracts import FORM_REQUIRED_FIELDS, JSON_REQUIRED_FIELDS, QUERY_REQUIRED_FIELDS
 from utils.request_validation import (
     RequestValidationError,
+    require_form_files,
     require_json_keys,
     require_query_args,
     parse_float,
@@ -81,6 +82,10 @@ def require_route_json(endpoint_name):
 def require_route_query(endpoint_name):
     return require_query_args(request, *QUERY_REQUIRED_FIELDS[endpoint_name])
 
+
+def require_route_form_files(endpoint_name):
+    return require_form_files(request, *FORM_REQUIRED_FIELDS[endpoint_name])
+
 # ------ Flask Server Profiler -----
 # from werkzeug.contrib.profiler import ProfilerMiddleware
 # app.config['PROFILE'] = True
@@ -102,6 +107,7 @@ def require_route_query(endpoint_name):
 # Routes methods
 @app.route('/upload', methods=['GET', 'POST'])
 def upload():
+    require_route_form_files('upload')
     return DaveEndpoint.upload(request.files.getlist("file"), UPLOADS_TARGET)
 
 

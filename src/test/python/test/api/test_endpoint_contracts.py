@@ -6,6 +6,7 @@ from utils.endpoint_contracts import (
     declared_contract_endpoints,
     ENDPOINT_ERROR_CONTRACTS,
     ENGINE_ERROR_CONTRACTS,
+    FORM_REQUIRED_FIELDS,
     JSON_REQUIRED_FIELDS,
     OPTIONAL_JSON_FIELDS,
     QUERY_REQUIRED_FIELDS,
@@ -46,10 +47,27 @@ def test_json_contracts_reject_missing_required_fields(endpoint, required_fields
     }
 
 
+@pytest.mark.parametrize("endpoint, required_fields", sorted(FORM_REQUIRED_FIELDS.items()))
+def test_form_contracts_reject_missing_required_files(endpoint, required_fields):
+    client = get_test_client()
+
+    response = client.post("/" + endpoint, data={}, content_type="multipart/form-data")
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {
+        "error": "Missing form file field(s): %s" % ", ".join(required_fields),
+        "code": "missing_form_file",
+        "location": "form",
+        "fields": list(required_fields),
+    }
+
+
 def test_request_validation_error_contracts_are_structured():
     expected_codes = {
         "expected_json_body",
         "expected_json_object",
+        "missing_form_file",
         "missing_json_field",
         "missing_query_parameter",
         "invalid_numeric_field",
@@ -58,7 +76,7 @@ def test_request_validation_error_contracts_are_structured():
     assert set(REQUEST_VALIDATION_ERROR_CONTRACTS) == expected_codes
     for contract in REQUEST_VALIDATION_ERROR_CONTRACTS.values():
         assert contract["status"] == 400
-        assert contract["location"] in {"body", "json", "query"}
+        assert contract["location"] in {"body", "form", "json", "query"}
 
 
 def test_endpoint_error_contracts_are_structured():

@@ -101,6 +101,10 @@ REQUEST_VALIDATION_ERROR_CONTRACTS = {
         "status": 400,
         "location": "json",
     },
+    "missing_form_file": {
+        "status": 400,
+        "location": "form",
+    },
     "missing_query_parameter": {
         "status": 400,
         "location": "query",
