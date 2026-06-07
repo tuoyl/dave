@@ -1,4 +1,5 @@
 import json
+from io import BytesIO
 
 import pytest
 
@@ -34,6 +35,24 @@ def test_clear_cache_route():
 
     assert response.status_code == 200
     assert response.get_data(as_text=True) == ""
+
+
+def test_upload_route_stores_file_and_returns_uploaded_filenames(tmp_path, monkeypatch):
+    client = get_test_client()
+    monkeypatch.setattr(server, "UPLOADS_TARGET", str(tmp_path))
+
+    response = client.post(
+        "/upload",
+        data={"file": (BytesIO(b"TIME RATE\n1 2\n"), "uploaded.txt")},
+        content_type="multipart/form-data",
+    )
+    body = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert body == ["uploaded.txt"]
+    assert (tmp_path / "uploaded.txt").read_text() == "TIME RATE\n1 2\n"
+    with client.session_transaction() as session:
+        assert session["uploaded_filenames"] == ["uploaded.txt"]
 
 
 def test_set_config_route_updates_server_config_and_returns_summary(monkeypatch):

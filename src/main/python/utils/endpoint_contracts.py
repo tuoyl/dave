@@ -89,6 +89,9 @@ NO_REQUEST_FIELD_ENDPOINTS = {
 
 
 SUCCESS_RESPONSE_CONTRACTS = {
+    "upload": {
+        "kind": "filename-list",
+    },
     "set_config": {
         "kind": "plain-text",
         "contains": (

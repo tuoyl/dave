@@ -59,6 +59,7 @@ def test_success_response_contracts_belong_to_declared_endpoints():
 
 def test_success_response_contracts_match_current_api_success_tests():
     endpoints_with_success_tests = {
+        "upload",
         "set_config",
         "clear_cache",
         "get_dataset_schema",
