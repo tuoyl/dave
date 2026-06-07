@@ -2,13 +2,13 @@
 # -*- coding: utf-8 -*-
 from flask import Flask, render_template, request, session
 
-import pkg_resources
+import json
 import sys
 import os
 import logging
 
 import matplotlib
-matplotlib.use('TkAgg')  # Changes the matplotlib framework
+matplotlib.use(os.environ.get('DAVE_SERVER_MPL_BACKEND', 'Agg'), force=True)
 
 import utils.dave_endpoint as DaveEndpoint
 import utils.dataset_cache as DsCache
@@ -17,20 +17,22 @@ import random
 from utils.np_encoder import NPEncoder
 from config import CONFIG
 
+APP_ROOT = os.path.dirname(os.path.abspath(__file__))
+
 logsdir = "."
-if len(sys.argv) > 1 and sys.argv[1] != "":
+if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] != "":
     logsdir = sys.argv[1]
 
-scriptdir = "."
-if len(sys.argv) > 2 and sys.argv[2] != "":
+scriptdir = APP_ROOT
+if __name__ == '__main__' and len(sys.argv) > 2 and sys.argv[2] != "":
     scriptdir = sys.argv[2]
 
 server_port = 5000
-if len(sys.argv) > 3 and sys.argv[3] != "":
+if __name__ == '__main__' and len(sys.argv) > 3 and sys.argv[3] != "":
     server_port = int(sys.argv[3])
 
 build_version = "0"
-if len(sys.argv) > 4 and sys.argv[4] != "":
+if __name__ == '__main__' and len(sys.argv) > 4 and sys.argv[4] != "":
     build_version = sys.argv[4]
 
 logging.basicConfig(filename=logsdir + '/flaskserver.log', level=logging.DEBUG)
@@ -41,13 +43,16 @@ app = Flask("dave_srv",
             template_folder=scriptdir + "/../resources/templates",
             static_folder=scriptdir + "/../resources/static")
 
-APP_ROOT = os.path.dirname(os.path.abspath(__file__))
 UPLOADS_TARGET = os.path.join(APP_ROOT, 'uploadeddataset')
 
 app.secret_key = os.urandom(24)
 
 app.json_encoder = NPEncoder
 app.config['JSONIFY_PRETTYPRINT_REGULAR'] = False
+
+
+def create_app():
+    return app
 
 # ------ Flask Server Profiler -----
 # from werkzeug.contrib.profiler import ProfilerMiddleware
@@ -340,7 +345,7 @@ def get_version():
 def shutdown_server():
     func = request.environ.get('werkzeug.server.shutdown')
     if func is None:
-        logging.warn('shutdown_server: Not running with the Werkzeug Server')
+        logging.warning('shutdown_server: Not running with the Werkzeug Server')
         exit()
     func()
 
@@ -354,7 +359,7 @@ def http_error_handler(error):
         logging.error('ERROR: http_error_handler --> EXCEPT ')
 
 for error in (400, 401, 403, 404, 500):  # or with other http code you consider as error
-    app.error_handler_spec[None][error] = http_error_handler
+    app.register_error_handler(error, http_error_handler)
 
 if __name__ == '__main__':
     GeHelper.start(server_port, app)
