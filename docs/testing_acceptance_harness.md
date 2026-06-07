@@ -124,6 +124,7 @@ Current Phase 4 helper checks:
 ```bash
 node --check src/main/js/electron/main.js
 npm --prefix src/main/js/electron test
+python -m pytest src/test/python/test/api/test_frontend_contract.py -q
 ```
 
 Current `npm test` coverage:
@@ -134,6 +135,10 @@ Current `npm test` coverage:
 - port availability and port-conflict detection.
 
 These helper checks do not replace a full GUI smoke test.
+
+The frontend contract test also inventories renderer-side Electron API usage
+that must move behind a preload boundary before Node integration can be safely
+disabled.
 
 Acceptance:
 

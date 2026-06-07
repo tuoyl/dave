@@ -16,6 +16,17 @@ from server import create_app
 
 SERVICE_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/resources/static/scripts/service.js"))
+RESOURCES_ROOT = os.path.abspath(os.path.join(APP_ROOT, "../../../main/resources"))
+
+
+EXPECTED_RENDERER_NODE_API_USAGES = [
+    ("templates/splash_page.html", "const { ipcRenderer } = require('electron');"),
+    ("templates/splash_page.html", "ipcRenderer.send(event);"),
+    ("static/scripts/common.js", "const {clipboard} = require('electron');"),
+    ("static/scripts/common.js", "clipboard.writeText(text);"),
+    ("static/scripts/master_page.js", "const { ipcRenderer } = require('electron');"),
+    ("static/scripts/master_page.js", "ipcRenderer.send(event);"),
+]
 
 
 def get_frontend_service_endpoints():
@@ -43,6 +54,31 @@ def get_frontend_service_methods():
     return re.findall(r'this\.([A-Za-z0-9_]+)\s*=\s*function', service_source)
 
 
+def get_renderer_node_api_usages():
+    usages = []
+    roots = [
+        os.path.join(RESOURCES_ROOT, "templates"),
+        os.path.join(RESOURCES_ROOT, "static/scripts"),
+    ]
+
+    for root in roots:
+        for directory, dirnames, filenames in os.walk(root):
+            dirnames.sort()
+            if os.path.relpath(directory, RESOURCES_ROOT).startswith("static/scripts/external"):
+                continue
+            for filename in sorted(filenames):
+                if not filename.endswith((".html", ".js")):
+                    continue
+                path = os.path.join(directory, filename)
+                relpath = os.path.relpath(path, RESOURCES_ROOT)
+                with open(path) as source_file:
+                    for line in source_file:
+                        line = line.strip()
+                        if re.search(r"require\(['\"]electron['\"]\)|\bipcRenderer\b|\{clipboard\}|\bclipboard\.", line):
+                            usages.append((relpath, line))
+    return usages
+
+
 def get_flask_routes():
     app = create_app(testing=True)
     return {rule.rule.lstrip("/") for rule in app.url_map.iter_rules()}
@@ -53,6 +89,10 @@ def test_frontend_service_method_names_are_unique():
     duplicates = sorted(method for method, count in method_counts.items() if count > 1)
 
     assert not duplicates
+
+
+def test_renderer_node_api_usage_is_explicitly_inventoried():
+    assert get_renderer_node_api_usages() == EXPECTED_RENDERER_NODE_API_USAGES
 
 
 def test_frontend_service_endpoints_are_registered_flask_routes():
