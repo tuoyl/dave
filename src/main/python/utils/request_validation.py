@@ -71,6 +71,25 @@ def require_json_keys(request, *keys):
     return payload
 
 
+def require_json_field_types(payload, field_types):
+    expected_types = {
+        "list": list,
+        "object": dict,
+    }
+    for type_name, field_names in field_types.items():
+        expected_type = expected_types[type_name]
+        for field_name in field_names:
+            if not isinstance(payload[field_name], expected_type):
+                raise RequestValidationError(
+                    "Invalid JSON field '%s': expected %s" % (field_name, type_name),
+                    "invalid_json_field_type",
+                    "json",
+                    [field_name],
+                    type_name,
+                )
+    return payload
+
+
 def parse_float(value, field_name):
     return _parse_number(value, field_name, float, "float")
 

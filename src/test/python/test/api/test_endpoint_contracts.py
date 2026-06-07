@@ -2,6 +2,7 @@ import pytest
 
 from test.api.api_fixture import (
     bootstrap_results_payload,
+    bulk_analysis_payload,
     covariance_spectrum_payload,
     cross_spectrum_payload,
     divided_lightcurves_from_colors_payload,
@@ -9,15 +10,19 @@ from test.api.api_fixture import (
     fit_lomb_scargle_payload,
     fit_powerspectrum_payload,
     get_test_client,
+    intermediate_files_payload,
     joined_lightcurves_payload,
     lightcurve_payload,
     lomb_scargle_payload,
     phase_lag_spectrum_payload,
     phaseogram_payload,
+    plot_data_from_models_payload,
+    plot_data_payload,
     power_density_spectrum_payload,
     pulse_search_payload,
     rms_spectrum_payload,
     rms_vs_countrate_payload,
+    server_config_payload,
 )
 from test.api.contract_assertions import SUPPORTED_SUCCESS_RESPONSE_KINDS
 from utils.endpoint_contracts import (
@@ -25,6 +30,7 @@ from utils.endpoint_contracts import (
     ENDPOINT_ERROR_CONTRACTS,
     ENGINE_ERROR_CONTRACTS,
     FORM_REQUIRED_FIELDS,
+    JSON_FIELD_TYPES,
     JSON_REQUIRED_FIELDS,
     NUMERIC_JSON_FIELDS,
     OPTIONAL_JSON_FIELDS,
@@ -54,9 +60,41 @@ NUMERIC_PAYLOAD_FACTORIES = {
 }
 
 
+JSON_FIELD_TYPE_PAYLOAD_FACTORIES = {
+    "bulk_analisys": bulk_analysis_payload,
+    "get_bootstrap_results": bootstrap_results_payload,
+    "get_covariance_spectrum": covariance_spectrum_payload,
+    "get_cross_spectrum": cross_spectrum_payload,
+    "get_divided_lightcurves_from_colors": divided_lightcurves_from_colors_payload,
+    "get_dynamical_spectrum": dynamical_spectrum_payload,
+    "get_fit_lomb_scargle_result": fit_lomb_scargle_payload,
+    "get_fit_powerspectrum_result": fit_powerspectrum_payload,
+    "get_intermediate_files": intermediate_files_payload,
+    "get_joined_lightcurves": joined_lightcurves_payload,
+    "get_lightcurve": lightcurve_payload,
+    "get_lomb_scargle_results": lomb_scargle_payload,
+    "get_phase_lag_spectrum": phase_lag_spectrum_payload,
+    "get_phaseogram": phaseogram_payload,
+    "get_plot_data": plot_data_payload,
+    "get_plot_data_from_models": plot_data_from_models_payload,
+    "get_power_density_spectrum": power_density_spectrum_payload,
+    "get_pulse_search": pulse_search_payload,
+    "get_rms_spectrum": rms_spectrum_payload,
+    "get_rms_vs_countrate": rms_vs_countrate_payload,
+    "set_config": server_config_payload,
+}
+
+
 def numeric_json_field_cases():
     for endpoint, numeric_fields_by_type in sorted(NUMERIC_JSON_FIELDS.items()):
         for expected_type, fields in sorted(numeric_fields_by_type.items()):
+            for field in fields:
+                yield endpoint, field, expected_type
+
+
+def json_field_type_cases():
+    for endpoint, fields_by_type in sorted(JSON_FIELD_TYPES.items()):
+        for expected_type, fields in sorted(fields_by_type.items()):
             for field in fields:
                 yield endpoint, field, expected_type
 
@@ -160,14 +198,34 @@ def test_json_contracts_reject_invalid_numeric_fields(endpoint, field, expected_
     }
 
 
+@pytest.mark.parametrize("endpoint, field, expected_type", list(json_field_type_cases()))
+def test_json_contracts_reject_invalid_field_types(endpoint, field, expected_type):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [] if expected_type == "object" else {}
+
+    response = client.post("/" + endpoint, json=payload)
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {
+        "error": "Invalid JSON field '%s': expected %s" % (field, expected_type),
+        "code": "invalid_json_field_type",
+        "location": "json",
+        "fields": [field],
+        "expected_type": expected_type,
+    }
+
+
 def test_request_validation_error_contracts_are_structured():
     expected_codes = {
         "expected_json_body",
         "expected_json_object",
+        "invalid_json_field_type",
+        "invalid_numeric_field",
         "missing_form_file",
         "missing_json_field",
         "missing_query_parameter",
-        "invalid_numeric_field",
     }
 
     assert set(REQUEST_VALIDATION_ERROR_CONTRACTS) == expected_codes
@@ -202,6 +260,14 @@ def test_numeric_json_fields_belong_to_json_contracts():
     for endpoint, numeric_fields_by_type in NUMERIC_JSON_FIELDS.items():
         for numeric_fields in numeric_fields_by_type.values():
             assert set(numeric_fields).issubset(JSON_REQUIRED_FIELDS[endpoint])
+
+
+def test_json_field_types_belong_to_json_contracts():
+    assert set(JSON_FIELD_TYPES).issubset(JSON_REQUIRED_FIELDS)
+    assert set(JSON_FIELD_TYPES) == set(JSON_FIELD_TYPE_PAYLOAD_FACTORIES)
+    for endpoint, fields_by_type in JSON_FIELD_TYPES.items():
+        for fields in fields_by_type.values():
+            assert set(fields).issubset(JSON_REQUIRED_FIELDS[endpoint])
 
 
 def test_success_response_contracts_belong_to_declared_endpoints():

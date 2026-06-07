@@ -143,6 +143,75 @@ NUMERIC_JSON_FIELDS = {
 }
 
 
+JSON_FIELD_TYPES = {
+    "set_config": {
+        "object": ("CONFIG",),
+    },
+    "get_plot_data": {
+        "list": ("filters", "axis"),
+        "object": ("styles",),
+    },
+    "get_lightcurve": {
+        "list": ("filters", "axis"),
+        "object": ("baseline_opts", "meanflux_opts"),
+    },
+    "get_joined_lightcurves": {
+        "list": ("filters", "axis"),
+    },
+    "get_divided_lightcurves_from_colors": {
+        "list": ("filters", "axis"),
+    },
+    "get_power_density_spectrum": {
+        "list": ("filters", "axis"),
+    },
+    "get_dynamical_spectrum": {
+        "list": ("filters", "axis", "freq_range"),
+    },
+    "get_cross_spectrum": {
+        "list": ("filters1", "axis1", "filters2", "axis2"),
+    },
+    "get_covariance_spectrum": {
+        "list": ("filters", "ref_band_interest", "energy_range"),
+    },
+    "get_phase_lag_spectrum": {
+        "list": ("filters", "axis", "freq_range", "energy_range"),
+    },
+    "get_rms_spectrum": {
+        "list": ("filters", "axis", "freq_range", "energy_range"),
+    },
+    "get_rms_vs_countrate": {
+        "list": ("filters", "axis", "freq_range", "energy_range"),
+    },
+    "get_plot_data_from_models": {
+        "list": ("models", "x_values"),
+    },
+    "get_fit_powerspectrum_result": {
+        "list": ("filters", "axis", "models"),
+    },
+    "get_bootstrap_results": {
+        "list": ("filters", "axis", "models"),
+    },
+    "get_intermediate_files": {
+        "list": ("filepaths",),
+    },
+    "bulk_analisys": {
+        "list": ("filenames", "plotConfigs"),
+    },
+    "get_lomb_scargle_results": {
+        "list": ("filters", "axis", "freq_range"),
+    },
+    "get_fit_lomb_scargle_result": {
+        "list": ("filters", "axis", "freq_range", "models"),
+    },
+    "get_pulse_search": {
+        "list": ("filters", "axis", "freq_range"),
+    },
+    "get_phaseogram": {
+        "list": ("filters", "axis"),
+    },
+}
+
+
 NO_REQUEST_FIELD_ENDPOINTS = {
     "clear_cache",
     "subscribe",
@@ -171,6 +240,10 @@ REQUEST_VALIDATION_ERROR_CONTRACTS = {
         "location": "query",
     },
     "invalid_numeric_field": {
+        "status": 400,
+        "location": "json",
+    },
+    "invalid_json_field_type": {
         "status": 400,
         "location": "json",
     },

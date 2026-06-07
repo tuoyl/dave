@@ -919,16 +919,7 @@ def test_get_plot_data_reports_missing_json_fields():
 
 def test_get_lightcurve_reports_invalid_numeric_field():
     client = get_test_client()
-    payload = {
-        "filename": "test.evt",
-        "bck_filename": "",
-        "gti_filename": "",
-        "filters": [],
-        "axis": {},
-        "dt": "not-a-number",
-        "baseline_opts": {},
-        "meanflux_opts": {},
-    }
+    payload = lightcurve_payload(dt="not-a-number")
 
     response = client.post("/get_lightcurve", json=payload)
     body = response.get_json()
@@ -952,16 +943,7 @@ def test_get_lightcurve_casts_payload_before_endpoint_call(monkeypatch):
         return json.dumps({"ok": True})
 
     monkeypatch.setattr(server.DaveEndpoint, "get_lightcurve", fake_get_lightcurve)
-    payload = {
-        "filename": "test.evt",
-        "bck_filename": "",
-        "gti_filename": "",
-        "filters": [],
-        "axis": {"x": "TIME", "y": "RATE"},
-        "dt": "0.5",
-        "baseline_opts": {"enabled": False},
-        "meanflux_opts": {"enabled": False},
-    }
+    payload = lightcurve_payload(filename="test.evt", dt="0.5")
 
     response = client.post("/get_lightcurve", json=payload)
     body = json.loads(response.get_data(as_text=True))
