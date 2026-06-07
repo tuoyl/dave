@@ -1,6 +1,24 @@
 import pytest
 
-from test.api.api_fixture import get_test_client
+from test.api.api_fixture import (
+    bootstrap_results_payload,
+    covariance_spectrum_payload,
+    cross_spectrum_payload,
+    divided_lightcurves_from_colors_payload,
+    dynamical_spectrum_payload,
+    fit_lomb_scargle_payload,
+    fit_powerspectrum_payload,
+    get_test_client,
+    joined_lightcurves_payload,
+    lightcurve_payload,
+    lomb_scargle_payload,
+    phase_lag_spectrum_payload,
+    phaseogram_payload,
+    power_density_spectrum_payload,
+    pulse_search_payload,
+    rms_spectrum_payload,
+    rms_vs_countrate_payload,
+)
 from test.api.contract_assertions import SUPPORTED_SUCCESS_RESPONSE_KINDS
 from utils.endpoint_contracts import (
     declared_contract_endpoints,
@@ -8,11 +26,39 @@ from utils.endpoint_contracts import (
     ENGINE_ERROR_CONTRACTS,
     FORM_REQUIRED_FIELDS,
     JSON_REQUIRED_FIELDS,
+    NUMERIC_JSON_FIELDS,
     OPTIONAL_JSON_FIELDS,
     QUERY_REQUIRED_FIELDS,
     REQUEST_VALIDATION_ERROR_CONTRACTS,
     SUCCESS_RESPONSE_CONTRACTS,
 )
+
+
+NUMERIC_PAYLOAD_FACTORIES = {
+    "get_bootstrap_results": bootstrap_results_payload,
+    "get_covariance_spectrum": covariance_spectrum_payload,
+    "get_cross_spectrum": cross_spectrum_payload,
+    "get_divided_lightcurves_from_colors": divided_lightcurves_from_colors_payload,
+    "get_dynamical_spectrum": dynamical_spectrum_payload,
+    "get_fit_lomb_scargle_result": fit_lomb_scargle_payload,
+    "get_fit_powerspectrum_result": fit_powerspectrum_payload,
+    "get_joined_lightcurves": joined_lightcurves_payload,
+    "get_lightcurve": lightcurve_payload,
+    "get_lomb_scargle_results": lomb_scargle_payload,
+    "get_phase_lag_spectrum": phase_lag_spectrum_payload,
+    "get_phaseogram": phaseogram_payload,
+    "get_power_density_spectrum": power_density_spectrum_payload,
+    "get_pulse_search": pulse_search_payload,
+    "get_rms_spectrum": rms_spectrum_payload,
+    "get_rms_vs_countrate": rms_vs_countrate_payload,
+}
+
+
+def numeric_json_field_cases():
+    for endpoint, numeric_fields_by_type in sorted(NUMERIC_JSON_FIELDS.items()):
+        for expected_type, fields in sorted(numeric_fields_by_type.items()):
+            for field in fields:
+                yield endpoint, field, expected_type
 
 
 @pytest.mark.parametrize("endpoint, required_fields", sorted(QUERY_REQUIRED_FIELDS.items()))
@@ -95,6 +141,25 @@ def test_form_contracts_reject_missing_required_files(endpoint, required_fields)
     }
 
 
+@pytest.mark.parametrize("endpoint, field, expected_type", list(numeric_json_field_cases()))
+def test_json_contracts_reject_invalid_numeric_fields(endpoint, field, expected_type):
+    client = get_test_client()
+    payload = NUMERIC_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = "not-a-number"
+
+    response = client.post("/" + endpoint, json=payload)
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {
+        "error": "Invalid numeric field '%s': expected %s" % (field, expected_type),
+        "code": "invalid_numeric_field",
+        "location": "json",
+        "fields": [field],
+        "expected_type": expected_type,
+    }
+
+
 def test_request_validation_error_contracts_are_structured():
     expected_codes = {
         "expected_json_body",
@@ -129,6 +194,14 @@ def test_optional_json_fields_belong_to_json_contracts():
     for endpoint, optional_fields in OPTIONAL_JSON_FIELDS.items():
         assert endpoint in JSON_REQUIRED_FIELDS
         assert not set(optional_fields).intersection(JSON_REQUIRED_FIELDS[endpoint])
+
+
+def test_numeric_json_fields_belong_to_json_contracts():
+    assert set(NUMERIC_JSON_FIELDS).issubset(JSON_REQUIRED_FIELDS)
+    assert set(NUMERIC_JSON_FIELDS) == set(NUMERIC_PAYLOAD_FACTORIES)
+    for endpoint, numeric_fields_by_type in NUMERIC_JSON_FIELDS.items():
+        for numeric_fields in numeric_fields_by_type.values():
+            assert set(numeric_fields).issubset(JSON_REQUIRED_FIELDS[endpoint])
 
 
 def test_success_response_contracts_belong_to_declared_endpoints():

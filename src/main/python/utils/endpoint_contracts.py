@@ -82,6 +82,67 @@ OPTIONAL_JSON_FIELDS = {
 }
 
 
+NUMERIC_JSON_FIELDS = {
+    "get_lightcurve": {
+        "float": ("dt",),
+    },
+    "get_joined_lightcurves": {
+        "float": ("dt",),
+    },
+    "get_divided_lightcurves_from_colors": {
+        "float": ("dt",),
+    },
+    "get_power_density_spectrum": {
+        "float": ("dt", "nsegm", "segment_size", "df"),
+    },
+    "get_dynamical_spectrum": {
+        "float": ("dt", "nsegm", "segment_size", "df"),
+    },
+    "get_cross_spectrum": {
+        "float": ("dt1", "dt2", "nsegm", "segment_size"),
+    },
+    "get_covariance_spectrum": {
+        "float": ("dt", "std"),
+        "integer": ("n_bands",),
+    },
+    "get_phase_lag_spectrum": {
+        "float": ("dt", "nsegm", "segment_size", "df"),
+        "integer": ("n_bands",),
+    },
+    "get_rms_spectrum": {
+        "float": ("dt", "nsegm", "segment_size", "df", "white_noise"),
+        "integer": ("n_bands",),
+    },
+    "get_rms_vs_countrate": {
+        "float": ("dt", "df", "white_noise"),
+        "integer": ("n_bands",),
+    },
+    "get_fit_powerspectrum_result": {
+        "float": ("dt", "nsegm", "segment_size", "df"),
+    },
+    "get_bootstrap_results": {
+        "float": ("dt", "nsegm", "segment_size", "df", "mean"),
+        "integer": ("n_iter", "red_noise", "seed"),
+    },
+    "get_lomb_scargle_results": {
+        "float": ("dt",),
+        "integer": ("nyquist_factor", "samples_per_peak"),
+    },
+    "get_fit_lomb_scargle_result": {
+        "float": ("dt",),
+        "integer": ("nyquist_factor", "samples_per_peak"),
+    },
+    "get_pulse_search": {
+        "float": ("dt", "segment_size"),
+        "integer": ("oversampling", "nharm", "nbin"),
+    },
+    "get_phaseogram": {
+        "float": ("dt", "f", "fdot", "fddot"),
+        "integer": ("nph", "nt"),
+    },
+}
+
+
 NO_REQUEST_FIELD_ENDPOINTS = {
     "clear_cache",
     "subscribe",
