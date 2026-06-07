@@ -13,10 +13,8 @@ import model.dataset as DataSet
 from stingray.events import EventList
 from stingray.lightcurve import Lightcurve
 from stingray import Powerspectrum, AveragedPowerspectrum, DynamicalPowerspectrum
-from stingray import Crossspectrum, AveragedCrossspectrum
 from stingray import Covariancespectrum
 from stingray.varenergyspectrum import LagEnergySpectrum
-from stingray.gti import cross_two_gtis
 from stingray.utils import excess_variance
 from stingray.modeling import PSDLogLikelihood, PSDPosterior, PSDParEst
 from stingray.simulator import simulator
@@ -27,7 +25,10 @@ from utils.stingray_compat import (
     calculate_poisson_confidence_interval,
     calculate_z2_detection_level,
     calculate_z_n_search,
+    cross_gti_intervals,
     find_best_pulse_peaks,
+    make_averaged_cross_spectrum,
+    make_cross_spectrum,
 )
 from config import CONFIG
 import sys
@@ -796,7 +797,7 @@ def get_cross_spectrum(src_destination1, bck_destination1, gti_destination1, fil
         gti1_valid = gti1 is not None and len(gti1) > 0
         gti2_valid = gti2 is not None and len(gti2) > 0
         if gti1_valid and gti2_valid:
-            gti = cross_two_gtis(gti1, gti2)
+            gti = cross_gti_intervals(gti1, gti2)
             logging.debug("GTIS crossed")
         elif gti1_valid and not gti2_valid:
             gti = gti1
@@ -809,9 +810,9 @@ def get_cross_spectrum(src_destination1, bck_destination1, gti_destination1, fil
         logging.debug("Create cross spectrum")
 
         if xds_type == 'Sng':
-            xs = Crossspectrum(data1=lc1, data2=lc2, norm=norm, gti=gti)
+            xs = make_cross_spectrum(lc1, lc2, norm=norm, gti=gti)
         else:
-            xs = AveragedCrossspectrum(data1=lc1, data2=lc2, segment_size=segm_size, norm=norm, gti=gti)
+            xs = make_averaged_cross_spectrum(lc1, lc2, segment_size=segm_size, norm=norm, gti=gti)
 
         if xs:
 

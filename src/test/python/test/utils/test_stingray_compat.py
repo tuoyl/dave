@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from utils.stingray_compat import (
     calculate_epoch_folding_search,
@@ -7,9 +8,12 @@ from utils.stingray_compat import (
     calculate_poisson_confidence_interval,
     calculate_z2_detection_level,
     calculate_z_n_search,
+    cross_gti_intervals,
     find_best_pulse_peaks,
     get_gti_length,
     join_gti_intervals,
+    make_averaged_cross_spectrum,
+    make_cross_spectrum,
     make_event_list,
     make_lightcurve,
 )
@@ -50,6 +54,13 @@ def test_gti_adapter_operations():
 
     assert joined.tolist() == [[0.0, 3.0]]
     assert get_gti_length(joined) == 3.0
+
+    crossed = cross_gti_intervals(
+        np.array([[0.0, 2.0]]),
+        np.array([[1.0, 3.0]]),
+    )
+
+    assert crossed.tolist() == [[1.0, 2.0]]
 
 
 def test_calculate_lomb_scargle_periodogram():
@@ -143,3 +154,33 @@ def test_calculate_phaseogram_returns_expected_bins():
     assert len(phases) == 17
     assert len(times) == 5
     assert isinstance(additional_info, dict)
+
+
+@pytest.mark.filterwarnings("ignore:n_ave is below 30:UserWarning")
+@pytest.mark.filterwarnings("ignore:divide by zero encountered in divide:RuntimeWarning")
+@pytest.mark.filterwarnings("ignore:invalid value encountered in sqrt:RuntimeWarning")
+def test_cross_spectrum_adapters_create_stingray_objects():
+    rng = np.random.default_rng(1)
+    time = np.arange(0.5, 256.5)
+    lc_0 = make_lightcurve(time, rng.poisson(20, len(time)))
+    lc_1 = make_lightcurve(time, rng.poisson(21, len(time)))
+
+    spectrum = make_cross_spectrum(lc_0, lc_1, norm="none", gti=lc_0.gti)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        averaged_spectrum = make_averaged_cross_spectrum(
+            lc_0,
+            lc_1,
+            segment_size=4,
+            norm="none",
+            gti=lc_0.gti,
+        )
+
+    assert hasattr(spectrum, "pds1")
+    assert hasattr(spectrum, "pds2")
+    assert len(spectrum.freq) == len(spectrum.power)
+    assert np.all(np.isfinite(spectrum.freq))
+
+    assert hasattr(averaged_spectrum, "pds1")
+    assert hasattr(averaged_spectrum, "pds2")
+    assert len(averaged_spectrum.freq) == len(averaged_spectrum.power)
+    assert np.all(np.isfinite(averaged_spectrum.freq))

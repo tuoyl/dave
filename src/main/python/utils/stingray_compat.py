@@ -5,7 +5,10 @@ from types import SimpleNamespace
 import numpy as np
 from astropy.io import fits
 from astropy.stats import poisson_conf_interval as _poisson_conf_interval
+from stingray import AveragedCrossspectrum as _AveragedCrossspectrum
+from stingray import Crossspectrum as _Crossspectrum
 from stingray.events import EventList as _EventList
+from stingray.gti import cross_two_gtis as _cross_two_gtis
 from stingray.gti import join_gtis as _join_gtis
 from stingray.pulse.search import (
     epoch_folding_search as _epoch_folding_search,
@@ -57,6 +60,11 @@ def make_lightcurve(time, counts, err=None, input_counts=True, gti=None):
 def join_gti_intervals(gti_0, gti_1):
     """Join two GTI arrays using the selected Stingray implementation."""
     return _join_gtis(gti_0, gti_1)
+
+
+def cross_gti_intervals(gti_0, gti_1):
+    """Intersect two GTI arrays using the selected Stingray implementation."""
+    return _cross_two_gtis(gti_0, gti_1)
 
 
 def get_gti_length(gti):
@@ -127,6 +135,22 @@ def calculate_phaseogram(times, frequency, nph, nt, fdot, fddot, pepoch, weights
         plot=False,
         pepoch=pepoch,
         weights=weights,
+    )
+
+
+def make_cross_spectrum(lightcurve_0, lightcurve_1, norm, gti):
+    """Create a single cross spectrum behind DAVE's adapter boundary."""
+    return _Crossspectrum(data1=lightcurve_0, data2=lightcurve_1, norm=norm, gti=gti)
+
+
+def make_averaged_cross_spectrum(lightcurve_0, lightcurve_1, segment_size, norm, gti):
+    """Create an averaged cross spectrum behind DAVE's adapter boundary."""
+    return _AveragedCrossspectrum(
+        data1=lightcurve_0,
+        data2=lightcurve_1,
+        segment_size=segment_size,
+        norm=norm,
+        gti=gti,
     )
 
 
