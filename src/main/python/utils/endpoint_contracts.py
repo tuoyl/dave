@@ -189,6 +189,10 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "kind": "series-list",
         "series": ("frequency", "power", "time_lag", "coherence", "duration", "warnings"),
     },
+    "get_covariance_spectrum": {
+        "kind": "series-list",
+        "series": ("energy", "covariance"),
+    },
     "get_joined_lightcurves": {
         "kind": "series-list",
         "series": ("lightcurve_0", "lightcurve_1"),

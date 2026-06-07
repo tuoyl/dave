@@ -8,6 +8,7 @@ import server
 import utils.dataset_cache as DsCache
 from test.api.api_fixture import (
     append_file_payload,
+    covariance_spectrum_payload,
     cross_spectrum_payload,
     divided_lightcurves_from_colors_payload,
     divided_lightcurve_dataset_payload,
@@ -30,6 +31,24 @@ from test.api.api_fixture import (
 )
 from config import CONFIG
 from server import create_app
+
+
+def apply_minimal_rmf_to_events(client, tmp_path, monkeypatch):
+    DsCache.clear()
+    monkeypatch.setattr(server, "UPLOADS_TARGET", str(tmp_path))
+    rmf_path = write_minimal_rmf_file(tmp_path / "minimal.rmf")
+
+    response = client.get(
+        "/apply_rmf_file_to_dataset",
+        query_string={
+            "filename": local_event_file(),
+            "rmf_filename": rmf_path.name,
+            "column": "PHA",
+        },
+    )
+
+    assert response.status_code == 200
+    return json.loads(response.get_data(as_text=True))
 
 
 def test_create_app_returns_flask_app():
@@ -170,21 +189,8 @@ def test_get_dataset_header_reports_invalid_file():
 
 def test_apply_rmf_file_to_dataset_returns_energy_channel_map(tmp_path, monkeypatch):
     client = get_test_client()
-    DsCache.clear()
-    monkeypatch.setattr(server, "UPLOADS_TARGET", str(tmp_path))
-    rmf_path = write_minimal_rmf_file(tmp_path / "minimal.rmf")
+    body = apply_minimal_rmf_to_events(client, tmp_path, monkeypatch)
 
-    response = client.get(
-        "/apply_rmf_file_to_dataset",
-        query_string={
-            "filename": local_event_file(),
-            "rmf_filename": rmf_path.name,
-            "column": "PHA",
-        },
-    )
-    body = json.loads(response.get_data(as_text=True))
-
-    assert response.status_code == 200
     assert len(body) == 1024
     assert body[:5] == [0.5, 1.5, 2.5, 3.5, 4.5]
     assert body[-1] == 1023.5
@@ -413,6 +419,29 @@ def test_get_cross_spectrum_reports_invalid_source_file_2():
 
     assert response.status_code == 200
     assert body == {"error": "Invalid file or cache key for source data 2"}
+
+
+def test_get_covariance_spectrum_for_rmf_enriched_events_file(tmp_path, monkeypatch):
+    client = get_test_client()
+    apply_minimal_rmf_to_events(client, tmp_path, monkeypatch)
+
+    response = client.post(
+        "/get_covariance_spectrum",
+        json=covariance_spectrum_payload(),
+    )
+    body = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert len(body) == 2
+    assert [sorted(item.keys()) for item in body] == [
+        ["values"],
+        ["error_values", "values"],
+    ]
+    assert body[0]["values"] == [128.0, 384.0, 640.0, 896.0]
+    assert body[1]["values"] == [-8.161568, -6.386417, -6.321365, -6.514097]
+    assert body[1]["error_values"] == [0.376363, 0.334059, 0.323344, 0.356999]
+
+    DsCache.clear()
 
 
 def test_get_lomb_scargle_results_for_local_events_file():

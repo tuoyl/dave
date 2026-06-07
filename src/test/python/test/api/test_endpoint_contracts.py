@@ -79,6 +79,7 @@ def test_success_response_contracts_match_current_api_success_tests():
         "get_phaseogram",
         "get_divided_lightcurves_from_colors",
         "get_cross_spectrum",
+        "get_covariance_spectrum",
         "get_joined_lightcurves",
         "get_plot_data_from_models",
         "get_intermediate_files",

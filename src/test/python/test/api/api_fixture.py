@@ -107,6 +107,20 @@ def fit_powerspectrum_payload(filename=None, dt="16", models=None):
     return payload
 
 
+def covariance_spectrum_payload(filename=None, dt="16"):
+    return {
+        "filename": filename if filename is not None else local_event_file(),
+        "bck_filename": "",
+        "gti_filename": "",
+        "filters": [],
+        "dt": dt,
+        "ref_band_interest": [0, 1024],
+        "energy_range": [0, 1024],
+        "n_bands": "4",
+        "std": "-1",
+    }
+
+
 def dynamical_spectrum_payload(filename=None, dt="16"):
     return {
         "filename": filename if filename is not None else local_event_file(),
