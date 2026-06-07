@@ -370,7 +370,8 @@ def get_phaseogram():
 @app.route("/publish", methods=['POST'])
 def publish():
     payload = require_route_json('publish')
-    return GeHelper.publish(payload['message'])
+    GeHelper.publish(payload['message'])
+    return ""
 
 
 @app.route("/subscribe")

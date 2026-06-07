@@ -163,6 +163,9 @@ SUCCESS_RESPONSE_CONTRACTS = {
     "get_intermediate_files": {
         "kind": "filename-list",
     },
+    "publish": {
+        "kind": "empty-text",
+    },
 }
 
 

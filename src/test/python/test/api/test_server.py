@@ -343,6 +343,22 @@ def test_get_intermediate_files_with_empty_file_list():
     assert body == []
 
 
+def test_publish_route_sends_message_and_returns_empty_response(monkeypatch):
+    client = get_test_client()
+    published = []
+
+    def fake_publish(message):
+        published.append(message)
+
+    monkeypatch.setattr(server.GeHelper, "publish", fake_publish)
+
+    response = client.post("/publish", json={"message": "ping"})
+
+    assert response.status_code == 200
+    assert response.get_data(as_text=True) == ""
+    assert published == ["ping"]
+
+
 def test_get_dataset_schema_requires_filename_query_parameter():
     client = get_test_client()
 
