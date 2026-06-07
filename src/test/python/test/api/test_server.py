@@ -58,6 +58,32 @@ def test_get_dataset_schema_reports_invalid_file():
     assert payload["error"].startswith("Invalid file or cache key")
 
 
+def test_get_dataset_header_for_local_events_file():
+    client = get_test_client()
+    filename = os.path.abspath(os.path.join(TEST_RESOURCES, "test.evt"))
+
+    response = client.get("/get_dataset_header", query_string={"filename": filename})
+    payload = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert "EVENTS" in payload
+    assert "GTI" in payload
+    assert payload["EVENTS"]["EXTNAME"] == "EVENTS"
+    assert payload["EVENTS"]["TTYPE1"] == "TIME"
+    assert payload["EVENTS"]["TTYPE2"] == "PHA"
+    assert isinstance(payload["GTI"], dict)
+
+
+def test_get_dataset_header_reports_invalid_file():
+    client = get_test_client()
+
+    response = client.get("/get_dataset_header", query_string={"filename": "/no/such/file.evt"})
+    payload = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert payload["error"].startswith("Invalid file or cache key")
+
+
 def test_get_dataset_schema_requires_filename_query_parameter():
     client = get_test_client()
 
