@@ -214,6 +214,10 @@ function loadDaveContents (url){
         ", Chrome Version: " + process.versions.chrome +
         ", NODE Version: " + process.version +
         ", Platform: " + process.platform, "Info");
+    if (process.env.DAVE_ELECTRON_SMOKE_EXIT_AFTER_LOAD === '1') {
+      console.log('DAVE smoke exit after load');
+      stop();
+    }
   });
 }
 
