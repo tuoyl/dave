@@ -16,6 +16,7 @@ import utils.dataset_cache as DsCache
 import utils.gevent_helper as GeHelper
 import random
 from utils.np_encoder import NPEncoder
+from utils.endpoint_contracts import JSON_REQUIRED_FIELDS, QUERY_REQUIRED_FIELDS
 from utils.request_validation import require_json_keys, require_query_args, parse_float, parse_int
 from config import CONFIG
 
@@ -66,6 +67,14 @@ def json_response(payload, status=200):
         status=status,
         mimetype='application/json')
 
+
+def require_route_json(endpoint_name):
+    return require_json_keys(request, *JSON_REQUIRED_FIELDS[endpoint_name])
+
+
+def require_route_query(endpoint_name):
+    return require_query_args(request, *QUERY_REQUIRED_FIELDS[endpoint_name])
+
 # ------ Flask Server Profiler -----
 # from werkzeug.contrib.profiler import ProfilerMiddleware
 # app.config['PROFILE'] = True
@@ -92,7 +101,7 @@ def upload():
 
 @app.route('/set_config', methods=['POST'])
 def set_config():
-    payload = require_json_keys(request, 'CONFIG')
+    payload = require_route_json('set_config')
     DsCache.clear()
     return CONFIG.set_config(payload['CONFIG'])
 
@@ -104,33 +113,32 @@ def clear_cache():
 
 @app.route('/get_dataset_schema', methods=['GET'])
 def get_dataset_schema():
-    args = require_query_args(request, 'filename')
+    args = require_route_query('get_dataset_schema')
     return DaveEndpoint.get_dataset_schema(args['filename'], UPLOADS_TARGET)
 
 
 @app.route('/get_dataset_header', methods=['GET'])
 def get_dataset_header():
-    args = require_query_args(request, 'filename')
+    args = require_route_query('get_dataset_header')
     return DaveEndpoint.get_dataset_header(args['filename'], UPLOADS_TARGET)
 
 
 @app.route('/append_file_to_dataset', methods=['POST'])
 def append_file_to_dataset():
-    payload = require_json_keys(request, 'filename', 'nextfile')
+    payload = require_route_json('append_file_to_dataset')
     return DaveEndpoint.append_file_to_dataset(payload['filename'], payload['nextfile'], UPLOADS_TARGET)
 
 
 @app.route('/apply_rmf_file_to_dataset', methods=['GET'])
 def apply_rmf_file_to_dataset():
-    args = require_query_args(request, 'filename', 'rmf_filename', 'column')
+    args = require_route_query('apply_rmf_file_to_dataset')
     return DaveEndpoint.apply_rmf_file_to_dataset(
         args['filename'], args['rmf_filename'], args['column'], UPLOADS_TARGET)
 
 
 @app.route('/get_plot_data', methods=['POST'])
 def get_plot_data():
-    payload = require_json_keys(request, 'filename', 'bck_filename', 'gti_filename',
-                                'filters', 'styles', 'axis')
+    payload = require_route_json('get_plot_data')
     return DaveEndpoint.get_plot_data(payload['filename'],
             payload['bck_filename'], payload['gti_filename'], UPLOADS_TARGET,
             payload['filters'], payload['styles'], payload['axis'])
@@ -138,8 +146,7 @@ def get_plot_data():
 
 @app.route('/get_lightcurve', methods=['POST'])
 def get_lightcurve():
-    payload = require_json_keys(request, 'filename', 'bck_filename', 'gti_filename',
-                                'filters', 'axis', 'dt', 'baseline_opts', 'meanflux_opts')
+    payload = require_route_json('get_lightcurve')
     variance_opts = None
     if "variance_opts" in payload:
         variance_opts = payload['variance_opts']
@@ -152,9 +159,7 @@ def get_lightcurve():
 
 @app.route('/get_joined_lightcurves', methods=['POST'])
 def get_joined_lightcurves():
-    payload = require_json_keys(request, 'lc0_filename', 'lc1_filename',
-                                'lc0_bck_filename', 'lc1_bck_filename',
-                                'filters', 'axis', 'dt')
+    payload = require_route_json('get_joined_lightcurves')
     return DaveEndpoint.get_joined_lightcurves(payload['lc0_filename'],
             payload['lc1_filename'], payload['lc0_bck_filename'],
             payload['lc1_bck_filename'], UPLOADS_TARGET, payload['filters'],
@@ -163,8 +168,7 @@ def get_joined_lightcurves():
 
 @app.route('/get_divided_lightcurves_from_colors', methods=['POST'])
 def get_divided_lightcurves_from_colors():
-    payload = require_json_keys(request, 'filename', 'bck_filename', 'gti_filename',
-                                'filters', 'axis', 'dt')
+    payload = require_route_json('get_divided_lightcurves_from_colors')
     return DaveEndpoint.get_divided_lightcurves_from_colors(payload['filename'],
             payload['bck_filename'], payload['gti_filename'], UPLOADS_TARGET,
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'))
@@ -172,8 +176,7 @@ def get_divided_lightcurves_from_colors():
 
 @app.route('/get_divided_lightcurve_ds', methods=['POST'])
 def get_divided_lightcurve_ds():
-    payload = require_json_keys(request, 'lc0_filename', 'lc1_filename',
-                                'lc0_bck_filename', 'lc1_bck_filename')
+    payload = require_route_json('get_divided_lightcurve_ds')
     return DaveEndpoint.get_divided_lightcurve_ds(payload['lc0_filename'],
             payload['lc1_filename'], payload['lc0_bck_filename'],
             payload['lc1_bck_filename'], UPLOADS_TARGET)
@@ -181,9 +184,7 @@ def get_divided_lightcurve_ds():
 
 @app.route('/get_power_density_spectrum', methods=['POST'])
 def get_power_density_spectrum():
-    payload = require_json_keys(request, 'filename', 'bck_filename', 'gti_filename',
-                                'filters', 'axis', 'dt', 'nsegm', 'segment_size',
-                                'norm', 'type', 'df')
+    payload = require_route_json('get_power_density_spectrum')
     return DaveEndpoint.get_power_density_spectrum(payload['filename'],
             payload['bck_filename'], payload['gti_filename'], UPLOADS_TARGET,
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
@@ -193,9 +194,7 @@ def get_power_density_spectrum():
 
 @app.route('/get_dynamical_spectrum', methods=['POST'])
 def get_dynamical_spectrum():
-    payload = require_json_keys(request, 'filename', 'bck_filename', 'gti_filename',
-                                'filters', 'axis', 'dt', 'nsegm', 'segment_size',
-                                'norm', 'freq_range', 'df')
+    payload = require_route_json('get_dynamical_spectrum')
     return DaveEndpoint.get_dynamical_spectrum(payload['filename'],
             payload['bck_filename'], payload['gti_filename'], UPLOADS_TARGET,
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
@@ -205,10 +204,7 @@ def get_dynamical_spectrum():
 
 @app.route('/get_cross_spectrum', methods=['POST'])
 def get_cross_spectrum():
-    payload = require_json_keys(request, 'filename1', 'bck_filename1', 'gti_filename1',
-                                'filters1', 'axis1', 'dt1', 'filename2', 'bck_filename2',
-                                'gti_filename2', 'filters2', 'axis2', 'dt2',
-                                'nsegm', 'segment_size', 'norm', 'type')
+    payload = require_route_json('get_cross_spectrum')
     return DaveEndpoint.get_cross_spectrum(payload['filename1'],
             payload['bck_filename1'], payload['gti_filename1'],
             payload['filters1'], payload['axis1'], parse_float(payload['dt1'], 'dt1'),
@@ -221,9 +217,7 @@ def get_cross_spectrum():
 
 @app.route('/get_covariance_spectrum', methods=['POST'])
 def get_covariance_spectrum():
-    payload = require_json_keys(request, 'filename', 'bck_filename', 'gti_filename',
-                                'filters', 'dt', 'ref_band_interest', 'energy_range',
-                                'n_bands', 'std')
+    payload = require_route_json('get_covariance_spectrum')
     return DaveEndpoint.get_covariance_spectrum(payload['filename'],
             payload['bck_filename'], payload['gti_filename'], payload['filters'],
             UPLOADS_TARGET, parse_float(payload['dt'], 'dt'), payload['ref_band_interest'],
@@ -233,10 +227,7 @@ def get_covariance_spectrum():
 
 @app.route('/get_phase_lag_spectrum', methods=['POST'])
 def get_phase_lag_spectrum():
-    payload = require_json_keys(request, 'filename', 'bck_filename', 'gti_filename',
-                                'filters', 'axis', 'dt', 'nsegm', 'segment_size',
-                                'norm', 'type', 'df', 'freq_range', 'energy_range',
-                                'n_bands')
+    payload = require_route_json('get_phase_lag_spectrum')
     return DaveEndpoint.get_phase_lag_spectrum(payload['filename'],
             payload['bck_filename'], payload['gti_filename'], UPLOADS_TARGET,
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
@@ -247,10 +238,7 @@ def get_phase_lag_spectrum():
 
 @app.route('/get_rms_spectrum', methods=['POST'])
 def get_rms_spectrum():
-    payload = require_json_keys(request, 'filename', 'bck_filename', 'gti_filename',
-                                'filters', 'axis', 'dt', 'nsegm', 'segment_size',
-                                'norm', 'type', 'df', 'freq_range', 'energy_range',
-                                'n_bands', 'white_noise')
+    payload = require_route_json('get_rms_spectrum')
     return DaveEndpoint.get_rms_spectrum(payload['filename'],
             payload['bck_filename'], payload['gti_filename'], UPLOADS_TARGET,
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
@@ -262,9 +250,7 @@ def get_rms_spectrum():
 
 @app.route('/get_rms_vs_countrate', methods=['POST'])
 def get_rms_vs_countrate():
-    payload = require_json_keys(request, 'filename', 'bck_filename', 'gti_filename',
-                                'filters', 'axis', 'dt', 'n_bands', 'df',
-                                'freq_range', 'energy_range', 'white_noise')
+    payload = require_route_json('get_rms_vs_countrate')
     return DaveEndpoint.get_rms_vs_countrate(payload['filename'],
             payload['bck_filename'], payload['gti_filename'], UPLOADS_TARGET,
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
@@ -275,15 +261,13 @@ def get_rms_vs_countrate():
 
 @app.route('/get_plot_data_from_models', methods=['POST'])
 def get_plot_data_from_models():
-    payload = require_json_keys(request, 'models', 'x_values')
+    payload = require_route_json('get_plot_data_from_models')
     return DaveEndpoint.get_plot_data_from_models(payload['models'], payload['x_values'])
 
 
 @app.route('/get_fit_powerspectrum_result', methods=['POST'])
 def get_fit_powerspectrum_result():
-    payload = require_json_keys(request, 'filename', 'bck_filename', 'gti_filename',
-                                'filters', 'axis', 'dt', 'nsegm', 'segment_size',
-                                'norm', 'type', 'df', 'models')
+    payload = require_route_json('get_fit_powerspectrum_result')
     priors = None
     if "priors" in payload:
         priors = payload['priors']
@@ -302,10 +286,7 @@ def get_fit_powerspectrum_result():
 
 @app.route('/get_bootstrap_results', methods=['POST'])
 def get_bootstrap_results():
-    payload = require_json_keys(request, 'filename', 'bck_filename', 'gti_filename',
-                                'filters', 'axis', 'dt', 'nsegm', 'segment_size',
-                                'norm', 'type', 'df', 'models', 'n_iter', 'mean',
-                                'red_noise', 'seed')
+    payload = require_route_json('get_bootstrap_results')
     return DaveEndpoint.get_bootstrap_results(payload['filename'],
             payload['bck_filename'], payload['gti_filename'], UPLOADS_TARGET,
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
@@ -318,22 +299,20 @@ def get_bootstrap_results():
 
 @app.route('/get_intermediate_files', methods=['POST'])
 def get_intermediate_files():
-    payload = require_json_keys(request, 'filepaths')
+    payload = require_route_json('get_intermediate_files')
     return DaveEndpoint.get_intermediate_files(payload['filepaths'], UPLOADS_TARGET)
 
 
 @app.route('/bulk_analisys', methods=['POST'])
 def bulk_analisys():
-    payload = require_json_keys(request, 'filenames', 'plotConfigs', 'outdir')
+    payload = require_route_json('bulk_analisys')
     return DaveEndpoint.bulk_analisys(payload['filenames'], payload['plotConfigs'],
             payload['outdir'], UPLOADS_TARGET)
 
 
 @app.route('/get_lomb_scargle_results', methods=['POST'])
 def get_lomb_scargle_results():
-    payload = require_json_keys(request, 'filename', 'bck_filename', 'gti_filename',
-                                'filters', 'axis', 'dt', 'freq_range',
-                                'nyquist_factor', 'ls_norm', 'samples_per_peak')
+    payload = require_route_json('get_lomb_scargle_results')
     return DaveEndpoint.get_lomb_scargle_results(payload['filename'],
             payload['bck_filename'], payload['gti_filename'], UPLOADS_TARGET,
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
@@ -343,10 +322,7 @@ def get_lomb_scargle_results():
 
 @app.route('/get_fit_lomb_scargle_result', methods=['POST'])
 def get_fit_lomb_scargle_result():
-    payload = require_json_keys(request, 'filename', 'bck_filename', 'gti_filename',
-                                'filters', 'axis', 'dt', 'freq_range',
-                                'nyquist_factor', 'ls_norm', 'samples_per_peak',
-                                'models')
+    payload = require_route_json('get_fit_lomb_scargle_result')
     priors = None
     if "priors" in payload:
         priors = payload['priors']
@@ -365,9 +341,7 @@ def get_fit_lomb_scargle_result():
 
 @app.route('/get_pulse_search', methods=['POST'])
 def get_pulse_search():
-    payload = require_json_keys(request, 'filename', 'bck_filename', 'gti_filename',
-                                'filters', 'axis', 'dt', 'freq_range', 'mode',
-                                'oversampling', 'nharm', 'nbin', 'segment_size')
+    payload = require_route_json('get_pulse_search')
     return DaveEndpoint.get_pulse_search(payload['filename'],
             payload['bck_filename'], payload['gti_filename'], UPLOADS_TARGET,
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
@@ -378,9 +352,7 @@ def get_pulse_search():
 
 @app.route('/get_phaseogram', methods=['POST'])
 def get_phaseogram():
-    payload = require_json_keys(request, 'filename', 'bck_filename', 'gti_filename',
-                                'filters', 'axis', 'dt', 'f', 'nph', 'nt',
-                                'fdot', 'fddot')
+    payload = require_route_json('get_phaseogram')
 
     binary_params = None
     if "binary_params" in payload:
@@ -397,7 +369,7 @@ def get_phaseogram():
 # Receives a message from client and send it to all subscribers
 @app.route("/publish", methods=['POST'])
 def publish():
-    payload = require_json_keys(request, 'message')
+    payload = require_route_json('publish')
     return GeHelper.publish(payload['message'])
 
 
