@@ -134,6 +134,7 @@ Current `npm test` coverage:
 - Electron configuration loading and normalization;
 - preload script syntax for the renderer bridge;
 - Electron runtime diagnostics for smoke-test readiness;
+- Electron child-process environment cleanup for smoke runners;
 - Python server startup plan construction;
 - built-in HTTP client success and non-2xx behavior;
 - port availability and port-conflict detection.
@@ -143,7 +144,13 @@ These helper checks do not replace a full GUI smoke test.
 `check-electron-runtime` verifies that the local Electron binary exposes
 main-process APIs before window-based smoke tests run. It should fail fast with
 a diagnostic when the installed `electron` package resolves to a Node-like
-runtime or only exports a binary path.
+runtime, only exports a binary path, or is launched with an environment that
+forces Node mode.
+
+Electron smoke runners scrub inherited `ELECTRON_RUN_AS_NODE` before launching
+the Electron child process. Some IDE and agent hosts set this variable for their
+own runtime, and inheriting it would incorrectly force Electron smoke tests to
+run as plain Node processes.
 
 `smoke-preload` starts a hidden Electron window and requires a working Electron
 binary. If the installed `electron` package exposes only a Node-like runtime,

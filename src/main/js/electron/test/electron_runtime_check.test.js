@@ -2,6 +2,7 @@ var childProcess = require('child_process');
 var fs = require('fs');
 var path = require('path');
 
+var ElectronTestEnv = require('./electron_test_env');
 
 var electronBin = path.join(__dirname, '..', 'node_modules', '.bin', process.platform === 'win32' ? 'electron.cmd' : 'electron');
 var probeMain = path.join(__dirname, 'electron_runtime_probe.js');
@@ -13,7 +14,7 @@ if (!fs.existsSync(electronBin)) {
 
 var child = childProcess.spawn(electronBin, [probeMain], {
   cwd: path.join(__dirname, '..'),
-  env: process.env,
+  env: ElectronTestEnv.buildElectronEnv(),
 });
 var output = '';
 var completed = false;
