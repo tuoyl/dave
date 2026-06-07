@@ -261,13 +261,19 @@ JSON_FIELD_SCHEMAS = {
         "filter_list": ("filters",),
         "numeric_pair": ("freq_range", "energy_range"),
     },
+    "get_plot_data_from_models": {
+        "model_list": ("models",),
+        "numeric_list": ("x_values",),
+    },
     "get_fit_powerspectrum_result": {
         "axis_pair": ("axis",),
         "filter_list": ("filters",),
+        "model_list": ("models",),
     },
     "get_bootstrap_results": {
         "axis_pair": ("axis",),
         "filter_list": ("filters",),
+        "model_list": ("models",),
     },
     "get_lomb_scargle_results": {
         "axis_pair": ("axis",),
@@ -277,6 +283,7 @@ JSON_FIELD_SCHEMAS = {
     "get_fit_lomb_scargle_result": {
         "axis_pair": ("axis",),
         "filter_list": ("filters",),
+        "model_list": ("models",),
         "numeric_pair": ("freq_range",),
     },
     "get_pulse_search": {

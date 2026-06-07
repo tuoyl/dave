@@ -1,6 +1,15 @@
 from werkzeug.exceptions import BadRequest
 
 
+MODEL_PARAMETERS = {
+    "Const": ("amplitude",),
+    "Gaussian": ("amplitude", "mean", "stddev"),
+    "Lorentz": ("amplitude", "x_0", "fwhm"),
+    "PowerLaw": ("amplitude", "x_0", "alpha"),
+    "BrokenPowerLaw": ("amplitude", "x_break", "alpha_1", "alpha_2"),
+}
+
+
 class RequestValidationError(BadRequest):
     def __init__(self, message, error_code, location, fields=None, expected_type=None):
         super().__init__(description=message)
@@ -95,6 +104,8 @@ def require_json_field_schemas(payload, field_schemas):
         "axis_list": _validate_axis_list,
         "axis_pair": _validate_axis_pair,
         "filter_list": _validate_filter_list,
+        "model_list": _validate_model_list,
+        "numeric_list": _validate_numeric_list,
         "numeric_pair": _validate_numeric_pair,
     }
     for schema_name, field_names in field_schemas.items():
@@ -138,6 +149,14 @@ def _validate_numeric_pair(value, field_name):
             _raise_invalid_json_field_schema("%s[%s]" % (field_name, index), "float")
 
 
+def _validate_numeric_list(value, field_name):
+    for index, item in enumerate(value):
+        try:
+            float(item)
+        except (TypeError, ValueError):
+            _raise_invalid_json_field_schema("%s[%s]" % (field_name, index), "float")
+
+
 def _validate_filter_list(value, field_name):
     for index, filter_item in enumerate(value):
         item_path = "%s[%s]" % (field_name, index)
@@ -164,6 +183,46 @@ def _validate_filter_list(value, field_name):
                 float(filter_item[item_key])
             except (TypeError, ValueError):
                 _raise_invalid_json_field_schema("%s.%s" % (item_path, item_key), "float")
+
+
+def _validate_model_list(value, field_name):
+    for index, model_item in enumerate(value):
+        item_path = "%s[%s]" % (field_name, index)
+        if not isinstance(model_item, dict):
+            _raise_invalid_json_field_schema(item_path, "object")
+
+        type_path = "%s.type" % item_path
+        if "type" not in model_item:
+            _raise_invalid_json_field_schema(type_path, "model_item")
+        if not isinstance(model_item["type"], str) or not model_item["type"]:
+            _raise_invalid_json_field_schema(type_path, "string")
+
+        model_params = MODEL_PARAMETERS.get(model_item["type"])
+        if model_params is None:
+            _raise_invalid_json_field_schema(type_path, "model_type")
+
+        if "color" in model_item and not isinstance(model_item["color"], str):
+            _raise_invalid_json_field_schema("%s.color" % item_path, "string")
+
+        for param_name in model_params:
+            param_path = "%s.%s" % (item_path, param_name)
+            if param_name not in model_item:
+                _raise_invalid_json_field_schema(param_path, "model_item")
+            try:
+                float(model_item[param_name])
+            except (TypeError, ValueError):
+                _raise_invalid_json_field_schema(param_path, "float")
+
+        if "fixed" in model_item:
+            fixed_path = "%s.fixed" % item_path
+            if not isinstance(model_item["fixed"], list):
+                _raise_invalid_json_field_schema(fixed_path, "list")
+            for fixed_index, fixed_param in enumerate(model_item["fixed"]):
+                fixed_param_path = "%s[%s]" % (fixed_path, fixed_index)
+                if not isinstance(fixed_param, str) or not fixed_param:
+                    _raise_invalid_json_field_schema(fixed_param_path, "string")
+                if fixed_param not in model_params:
+                    _raise_invalid_json_field_schema(fixed_param_path, "model_param")
 
 
 def _raise_invalid_json_field_schema(field_path, expected_type):
