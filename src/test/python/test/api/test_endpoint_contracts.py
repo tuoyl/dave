@@ -1,14 +1,7 @@
-from test.fixture import *
-
 import pytest
 
-from server import create_app
+from test.api.api_fixture import get_test_client
 from utils.endpoint_contracts import JSON_REQUIRED_FIELDS, OPTIONAL_JSON_FIELDS, QUERY_REQUIRED_FIELDS
-
-
-def get_test_client():
-    app = create_app(testing=True)
-    return app.test_client()
 
 
 @pytest.mark.parametrize("endpoint, required_fields", sorted(QUERY_REQUIRED_FIELDS.items()))

@@ -1,15 +1,8 @@
-from test.fixture import *
-
 import json
-import os
 
 import server
+from test.api.api_fixture import get_test_client, local_event_file, plot_data_payload
 from server import create_app
-
-
-def get_test_client():
-    app = create_app(testing=True)
-    return app.test_client()
 
 
 def test_create_app_returns_flask_app():
@@ -37,9 +30,8 @@ def test_root_route_renders_application_shell():
 
 def test_get_dataset_schema_for_local_events_file():
     client = get_test_client()
-    filename = os.path.abspath(os.path.join(TEST_RESOURCES, "test.evt"))
 
-    response = client.get("/get_dataset_schema", query_string={"filename": filename})
+    response = client.get("/get_dataset_schema", query_string={"filename": local_event_file()})
     payload = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
@@ -60,9 +52,8 @@ def test_get_dataset_schema_reports_invalid_file():
 
 def test_get_dataset_header_for_local_events_file():
     client = get_test_client()
-    filename = os.path.abspath(os.path.join(TEST_RESOURCES, "test.evt"))
 
-    response = client.get("/get_dataset_header", query_string={"filename": filename})
+    response = client.get("/get_dataset_header", query_string={"filename": local_event_file()})
     payload = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
@@ -86,20 +77,8 @@ def test_get_dataset_header_reports_invalid_file():
 
 def test_get_plot_data_for_local_events_file():
     client = get_test_client()
-    filename = os.path.abspath(os.path.join(TEST_RESOURCES, "test.evt"))
-    payload = {
-        "filename": filename,
-        "bck_filename": "",
-        "gti_filename": "",
-        "filters": [],
-        "styles": {"type": "scatter"},
-        "axis": [
-            {"table": "EVENTS", "column": "TIME"},
-            {"table": "EVENTS", "column": "PHA"},
-        ],
-    }
 
-    response = client.post("/get_plot_data", json=payload)
+    response = client.post("/get_plot_data", json=plot_data_payload())
     body = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
@@ -123,19 +102,8 @@ def test_get_plot_data_for_local_events_file():
 
 def test_get_plot_data_reports_invalid_source_file():
     client = get_test_client()
-    payload = {
-        "filename": "/no/such/file.evt",
-        "bck_filename": "",
-        "gti_filename": "",
-        "filters": [],
-        "styles": {"type": "scatter"},
-        "axis": [
-            {"table": "EVENTS", "column": "TIME"},
-            {"table": "EVENTS", "column": "PHA"},
-        ],
-    }
 
-    response = client.post("/get_plot_data", json=payload)
+    response = client.post("/get_plot_data", json=plot_data_payload(filename="/no/such/file.evt"))
     body = json.loads(response.get_data(as_text=True))
 
     assert response.status_code == 200
