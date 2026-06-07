@@ -4,12 +4,47 @@ from types import SimpleNamespace
 
 import numpy as np
 from astropy.io import fits
-from stingray.events import EventList
+from stingray.events import EventList as _EventList
+from stingray.gti import join_gtis as _join_gtis
+
+try:
+    from stingray import Lightcurve as _Lightcurve
+except ImportError:  # pragma: no cover - legacy package layout fallback
+    from stingray.lightcurve import Lightcurve as _Lightcurve
+
+try:
+    from stingray.gti import get_total_gti_length as _get_gti_length
+except ImportError:  # pragma: no cover - legacy Stingray fallback
+    from stingray.gti import gti_len as _get_gti_length
 
 try:
     from hendrics.io import load_events_and_gtis as _hendrics_load_events_and_gtis
 except ImportError:  # Modern HENDRICS exposes load_events instead.
     _hendrics_load_events_and_gtis = None
+
+
+def make_event_list(time, gti=None, pi=None):
+    """Create a Stingray EventList behind DAVE's adapter boundary."""
+    if gti is None:
+        return _EventList(time=time, pi=pi)
+    return _EventList(time=time, gti=gti, pi=pi)
+
+
+def make_lightcurve(time, counts, err=None, input_counts=True, gti=None):
+    """Create a Stingray Lightcurve behind DAVE's adapter boundary."""
+    if gti is None:
+        return _Lightcurve(time, counts, err=err, input_counts=input_counts)
+    return _Lightcurve(time, counts, err=err, input_counts=input_counts, gti=gti)
+
+
+def join_gti_intervals(gti_0, gti_1):
+    """Join two GTI arrays using the selected Stingray implementation."""
+    return _join_gtis(gti_0, gti_1)
+
+
+def get_gti_length(gti):
+    """Return exposure length for a GTI array using the Stingray API."""
+    return _get_gti_length(gti)
 
 
 def get_gti_from_extension(hdulist, gtistring):
@@ -82,7 +117,7 @@ def load_events_and_gtis(destination, additional_columns=None, gtistring="GTI",
                 t_start = 0.0
 
     return SimpleNamespace(
-        ev_list=EventList(time=event_times, gti=gtis, pi=pi),
+        ev_list=make_event_list(time=event_times, gti=gtis, pi=pi),
         additional_data=additional_data,
         t_start=t_start,
     )

@@ -1,11 +1,14 @@
 import numpy as np
 
-from stingray.events import EventList
-from stingray import Lightcurve
-from stingray.gti import join_gtis, gti_len
 from model.table import Table
 import bisect
 import utils.dave_logger as logging
+from utils.stingray_compat import (
+    get_gti_length,
+    join_gti_intervals,
+    make_event_list,
+    make_lightcurve,
+)
 from config import CONFIG
 
 
@@ -41,9 +44,9 @@ def get_eventlist_from_evt_dataset(dataset):
 
     # Returns the EventList
     if len(gti) > 0:
-        return EventList(time_data, gti=gti, pi=pha_data)
+        return make_event_list(time_data, gti=gti, pi=pha_data)
     else:
-        return EventList(time_data, pi=pha_data)
+        return make_event_list(time_data, pi=pha_data)
 
 
 # Returns an Stingray Lightcurve from a given lightcurve dataset
@@ -64,14 +67,14 @@ def get_lightcurve_from_lc_dataset(dataset, gti=None):
 
     # Returns the EventList
     if len(gti) > 0:
-        return Lightcurve(time_data, counts, err=err_counts, input_counts=True, gti=gti)
+        return make_lightcurve(time_data, counts, err=err_counts, input_counts=True, gti=gti)
     else:
-        return Lightcurve(time_data, counts, err=err_counts, input_counts=True)
+        return make_lightcurve(time_data, counts, err=err_counts, input_counts=True)
 
 
 # Returns an Stingray Lightcurve
 def get_lightcurve(time_data, counts, err_counts, gti):
-    return Lightcurve(time_data, counts, err=err_counts, input_counts=True, gti=gti)
+    return make_lightcurve(time_data, counts, err=err_counts, input_counts=True, gti=gti)
 
 
 def get_empty_gti_table():
@@ -206,13 +209,13 @@ def join_gti_tables(gti_table_0, gti_table_1):
 
     gti_0 = get_stingray_gti_from_gti_table (gti_table_0)
     gti_1 = get_stingray_gti_from_gti_table (gti_table_1)
-    joined_gti = join_gtis(gti_0, gti_1)
+    joined_gti = join_gti_intervals(gti_0, gti_1)
 
     return get_gti_table_from_stingray_gti(joined_gti)
 
 
 def get_exposure_time (gti_table):
-    return gti_len(get_stingray_gti_from_gti_table(gti_table))
+    return get_gti_length(get_stingray_gti_from_gti_table(gti_table))
 
 
 #Returns True if there is a GAP in the time_vals values
