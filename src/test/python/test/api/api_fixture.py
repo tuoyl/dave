@@ -1,5 +1,8 @@
 import os
 
+import numpy as np
+from astropy.io import fits
+
 from server import create_app
 from test.fixture import TEST_RESOURCES
 
@@ -15,6 +18,22 @@ def local_event_file(filename="test.evt"):
 
 def local_lightcurve_file(filename="Test_Input_2.lc"):
     return os.path.abspath(os.path.join(TEST_RESOURCES, filename))
+
+
+def write_minimal_rmf_file(path, channels=1024):
+    channel = np.arange(channels, dtype=np.int16)
+    e_min = channel.astype(np.float32)
+    e_max = e_min + 1.0
+    ebounds = fits.BinTableHDU.from_columns(
+        [
+            fits.Column(name="CHANNEL", array=channel, format="I"),
+            fits.Column(name="E_MIN", array=e_min, format="E"),
+            fits.Column(name="E_MAX", array=e_max, format="E"),
+        ],
+        name="EBOUNDS",
+    )
+    fits.HDUList([fits.PrimaryHDU(), ebounds]).writeto(path)
+    return path
 
 
 def event_axis():

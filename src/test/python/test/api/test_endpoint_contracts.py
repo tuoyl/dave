@@ -66,6 +66,7 @@ def test_success_response_contracts_match_current_api_success_tests():
         "clear_cache",
         "get_dataset_schema",
         "get_dataset_header",
+        "apply_rmf_file_to_dataset",
         "get_plot_data",
         "append_file_to_dataset",
         "get_lightcurve",

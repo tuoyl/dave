@@ -115,6 +115,9 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "kind": "hdu-header-map",
         "required_top_level": ("EVENTS", "GTI"),
     },
+    "apply_rmf_file_to_dataset": {
+        "kind": "energy-channel-map",
+    },
     "get_plot_data": {
         "kind": "series-list",
         "series": ("x", "y", "gti_start", "gti_stop", "amplitude"),

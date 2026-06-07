@@ -26,6 +26,7 @@ from test.api.api_fixture import (
     power_density_spectrum_payload,
     pulse_search_payload,
     server_config_payload,
+    write_minimal_rmf_file,
 )
 from config import CONFIG
 from server import create_app
@@ -165,6 +166,30 @@ def test_get_dataset_header_reports_invalid_file():
 
     assert response.status_code == 200
     assert payload["error"].startswith("Invalid file or cache key")
+
+
+def test_apply_rmf_file_to_dataset_returns_energy_channel_map(tmp_path, monkeypatch):
+    client = get_test_client()
+    DsCache.clear()
+    monkeypatch.setattr(server, "UPLOADS_TARGET", str(tmp_path))
+    rmf_path = write_minimal_rmf_file(tmp_path / "minimal.rmf")
+
+    response = client.get(
+        "/apply_rmf_file_to_dataset",
+        query_string={
+            "filename": local_event_file(),
+            "rmf_filename": rmf_path.name,
+            "column": "PHA",
+        },
+    )
+    body = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert len(body) == 1024
+    assert body[:5] == [0.5, 1.5, 2.5, 3.5, 4.5]
+    assert body[-1] == 1023.5
+
+    DsCache.clear()
 
 
 def test_get_plot_data_for_local_events_file():
