@@ -156,6 +156,10 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "kind": "series-list",
         "series": ("frequency", "power", "time_lag", "coherence", "duration", "warnings"),
     },
+    "get_joined_lightcurves": {
+        "kind": "series-list",
+        "series": ("lightcurve_0", "lightcurve_1"),
+    },
     "get_plot_data_from_models": {
         "kind": "series-list",
         "series": ("model_values", "summed_values"),

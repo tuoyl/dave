@@ -10,6 +10,7 @@ from test.api.api_fixture import (
     dynamical_spectrum_payload,
     get_test_client,
     intermediate_files_payload,
+    joined_lightcurves_payload,
     lightcurve_payload,
     local_event_file,
     plot_data_payload,
@@ -361,6 +362,24 @@ def test_get_divided_lightcurve_ds_returns_cached_dataset_key():
     assert DsCache.contains(cache_key)
 
     DsCache.remove(cache_key)
+
+
+def test_get_joined_lightcurves_for_local_lightcurve_file():
+    client = get_test_client()
+
+    response = client.post("/get_joined_lightcurves", json=joined_lightcurves_payload())
+    body = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert len(body) == 2
+    assert [sorted(item.keys()) for item in body] == [
+        ["error_values", "values"],
+        ["error_values", "values"],
+    ]
+    assert [len(item["values"]) for item in body] == [10451, 10451]
+    assert [len(item["error_values"]) for item in body] == [10451, 10451]
+    assert body[0]["values"][:3] == [3830.0, 3791.0, 3681.0]
+    assert body[1]["values"][:3] == [3830.0, 3791.0, 3681.0]
 
 
 def test_publish_route_sends_message_and_returns_empty_response(monkeypatch):

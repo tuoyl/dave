@@ -24,6 +24,13 @@ def event_axis():
     ]
 
 
+def lightcurve_axis():
+    return [
+        {"table": "RATE", "column": "TIME"},
+        {"table": "RATE", "column": "RATE"},
+    ]
+
+
 def plot_data_payload(filename=None, plot_type="scatter"):
     return {
         "filename": filename if filename is not None else local_event_file(),
@@ -146,4 +153,18 @@ def divided_lightcurve_dataset_payload(lc0_filename=None, lc1_filename=None):
         "lc1_filename": lightcurve1,
         "lc0_bck_filename": "",
         "lc1_bck_filename": "",
+    }
+
+
+def joined_lightcurves_payload(lc0_filename=None, lc1_filename=None, dt="16"):
+    lightcurve0 = lc0_filename if lc0_filename is not None else local_lightcurve_file()
+    lightcurve1 = lc1_filename if lc1_filename is not None else local_lightcurve_file()
+    return {
+        "lc0_filename": lightcurve0,
+        "lc1_filename": lightcurve1,
+        "lc0_bck_filename": "",
+        "lc1_bck_filename": "",
+        "filters": [],
+        "axis": lightcurve_axis(),
+        "dt": dt,
     }
