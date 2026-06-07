@@ -119,6 +119,21 @@ npm --prefix src/main/js/electron test
 npm --prefix src/main/js/electron start
 ```
 
+Current Phase 4 helper checks:
+
+```bash
+node --check src/main/js/electron/main.js
+npm --prefix src/main/js/electron test
+```
+
+Current `npm test` coverage:
+
+- Python server startup plan construction;
+- built-in HTTP client success and non-2xx behavior;
+- port availability and port-conflict detection.
+
+These helper checks do not replace a full GUI smoke test.
+
 Acceptance:
 
 - app starts the Python server or connects to a configured server;
