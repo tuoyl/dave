@@ -222,9 +222,15 @@ function getColorScale (colorScaleConfig) {
 
 // ------- CLIPBOARD AND FILE MEHTODS -------
 function copyToClipboard(text) {
-  const {clipboard} = require('electron');
-  clipboard.writeText(text);
-  showMsg("Copied to clipboard:", text);
+  if (window.daveElectron && window.daveElectron.copyToClipboard) {
+    window.daveElectron.copyToClipboard(text);
+    showMsg("Copied to clipboard:", text);
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text);
+    showMsg("Copied to clipboard:", text);
+  } else {
+    showMsg("Clipboard not available:", text);
+  }
 }
 
 function saveToFile (filename, contents) {

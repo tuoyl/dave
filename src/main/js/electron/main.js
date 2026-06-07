@@ -16,7 +16,11 @@ let mainWindow,
         height: 700,
         minHeight: 300,
         minWidth: 768,
-        icon: "resources/resources/static/img/icon.png"
+        icon: "resources/resources/static/img/icon.png",
+        webPreferences: {
+          nodeIntegration: false,
+          preload: __dirname + "/preload.js"
+        }
     };
 var retryInterval = 0.5 * 1000;
 var retries = 0;

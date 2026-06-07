@@ -16,17 +16,12 @@ from server import create_app
 
 SERVICE_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/resources/static/scripts/service.js"))
+ELECTRON_MAIN_JS = os.path.abspath(os.path.join(
+    APP_ROOT, "../../../main/js/electron/main.js"))
 RESOURCES_ROOT = os.path.abspath(os.path.join(APP_ROOT, "../../../main/resources"))
 
 
-EXPECTED_RENDERER_NODE_API_USAGES = [
-    ("templates/splash_page.html", "const { ipcRenderer } = require('electron');"),
-    ("templates/splash_page.html", "ipcRenderer.send(event);"),
-    ("static/scripts/common.js", "const {clipboard} = require('electron');"),
-    ("static/scripts/common.js", "clipboard.writeText(text);"),
-    ("static/scripts/master_page.js", "const { ipcRenderer } = require('electron');"),
-    ("static/scripts/master_page.js", "ipcRenderer.send(event);"),
-]
+EXPECTED_RENDERER_NODE_API_USAGES = []
 
 
 def get_frontend_service_endpoints():
@@ -74,7 +69,7 @@ def get_renderer_node_api_usages():
                 with open(path) as source_file:
                     for line in source_file:
                         line = line.strip()
-                        if re.search(r"require\(['\"]electron['\"]\)|\bipcRenderer\b|\{clipboard\}|\bclipboard\.", line):
+                        if re.search(r"require\(['\"]electron['\"]\)|\bipcRenderer\b|\belectron\.", line):
                             usages.append((relpath, line))
     return usages
 
@@ -93,6 +88,14 @@ def test_frontend_service_method_names_are_unique():
 
 def test_renderer_node_api_usage_is_explicitly_inventoried():
     assert get_renderer_node_api_usages() == EXPECTED_RENDERER_NODE_API_USAGES
+
+
+def test_electron_browser_window_uses_preload_bridge():
+    with open(ELECTRON_MAIN_JS) as main_file:
+        main_source = main_file.read()
+
+    assert "nodeIntegration: false" in main_source
+    assert 'preload: __dirname + "/preload.js"' in main_source
 
 
 def test_frontend_service_endpoints_are_registered_flask_routes():

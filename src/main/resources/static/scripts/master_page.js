@@ -258,8 +258,11 @@ function connectionLost() {
 }
 
 function sendEventToElectron (event) {
-  const { ipcRenderer } = require('electron');
-  ipcRenderer.send(event);
+  if (window.daveElectron && window.daveElectron.send) {
+    window.daveElectron.send(event);
+  } else {
+    log("Electron bridge is not available for event: " + event, "Warn");
+  }
 }
 
 function reconnectToServer (){

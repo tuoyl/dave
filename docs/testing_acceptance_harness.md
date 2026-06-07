@@ -130,15 +130,16 @@ python -m pytest src/test/python/test/api/test_frontend_contract.py -q
 Current `npm test` coverage:
 
 - Electron configuration loading and normalization;
+- preload script syntax for the renderer bridge;
 - Python server startup plan construction;
 - built-in HTTP client success and non-2xx behavior;
 - port availability and port-conflict detection.
 
 These helper checks do not replace a full GUI smoke test.
 
-The frontend contract test also inventories renderer-side Electron API usage
-that must move behind a preload boundary before Node integration can be safely
-disabled.
+The frontend contract test also verifies that first-party renderer code no
+longer imports Electron APIs directly, and that the BrowserWindow is configured
+with a preload bridge and `nodeIntegration: false`.
 
 Acceptance:
 
