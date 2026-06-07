@@ -14,6 +14,7 @@ from utils.stingray_compat import (
     join_gti_intervals,
     make_averaged_cross_spectrum,
     make_cross_spectrum,
+    make_dynamical_power_spectrum,
     make_event_list,
     make_lightcurve,
 )
@@ -184,3 +185,22 @@ def test_cross_spectrum_adapters_create_stingray_objects():
     assert hasattr(averaged_spectrum, "pds2")
     assert len(averaged_spectrum.freq) == len(averaged_spectrum.power)
     assert np.all(np.isfinite(averaged_spectrum.freq))
+
+
+def test_make_dynamical_power_spectrum_returns_grids():
+    rng = np.random.default_rng(2)
+    time = np.arange(0.5, 128.5)
+    lightcurve = make_lightcurve(time, rng.poisson(10, len(time)))
+
+    spectrum = make_dynamical_power_spectrum(
+        lightcurve,
+        segment_size=16,
+        norm="leahy",
+        gti=lightcurve.gti,
+    )
+
+    assert len(spectrum.freq) > 0
+    assert len(spectrum.time) > 0
+    assert spectrum.dyn_ps.shape == (len(spectrum.freq), len(spectrum.time))
+    assert np.all(np.isfinite(spectrum.freq))
+    assert np.all(np.isfinite(spectrum.time))

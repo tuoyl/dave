@@ -7,6 +7,7 @@ from astropy.io import fits
 from astropy.stats import poisson_conf_interval as _poisson_conf_interval
 from stingray import AveragedCrossspectrum as _AveragedCrossspectrum
 from stingray import Crossspectrum as _Crossspectrum
+from stingray import DynamicalPowerspectrum as _DynamicalPowerspectrum
 from stingray.events import EventList as _EventList
 from stingray.gti import cross_two_gtis as _cross_two_gtis
 from stingray.gti import join_gtis as _join_gtis
@@ -152,6 +153,11 @@ def make_averaged_cross_spectrum(lightcurve_0, lightcurve_1, segment_size, norm,
         norm=norm,
         gti=gti,
     )
+
+
+def make_dynamical_power_spectrum(lightcurve, segment_size, norm, gti):
+    """Create a dynamical power spectrum behind DAVE's adapter boundary."""
+    return _DynamicalPowerspectrum(lc=lightcurve, segment_size=segment_size, norm=norm, gti=gti)
 
 
 def get_gti_from_extension(hdulist, gtistring):

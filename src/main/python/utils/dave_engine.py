@@ -12,7 +12,7 @@ import utils.dataset_cache as DsCache
 import model.dataset as DataSet
 from stingray.events import EventList
 from stingray.lightcurve import Lightcurve
-from stingray import Powerspectrum, AveragedPowerspectrum, DynamicalPowerspectrum
+from stingray import Powerspectrum, AveragedPowerspectrum
 from stingray import Covariancespectrum
 from stingray.varenergyspectrum import LagEnergySpectrum
 from stingray.utils import excess_variance
@@ -29,6 +29,7 @@ from utils.stingray_compat import (
     find_best_pulse_peaks,
     make_averaged_cross_spectrum,
     make_cross_spectrum,
+    make_dynamical_power_spectrum,
 )
 from config import CONFIG
 import sys
@@ -681,7 +682,7 @@ def get_dynamical_spectrum(src_destination, bck_destination, gti_destination,
         # Creates the power density spectrum
         logging.debug("Create dynamical spectrum")
 
-        pds = DynamicalPowerspectrum(lc=lc, segment_size=segm_size, norm=norm, gti=gti)
+        pds = make_dynamical_power_spectrum(lc, segment_size=segm_size, norm=norm, gti=gti)
 
         if pds:
 
