@@ -88,6 +88,30 @@ NO_REQUEST_FIELD_ENDPOINTS = {
 }
 
 
+REQUEST_VALIDATION_ERROR_CONTRACTS = {
+    "expected_json_body": {
+        "status": 400,
+        "location": "body",
+    },
+    "expected_json_object": {
+        "status": 400,
+        "location": "body",
+    },
+    "missing_json_field": {
+        "status": 400,
+        "location": "json",
+    },
+    "missing_query_parameter": {
+        "status": 400,
+        "location": "query",
+    },
+    "invalid_numeric_field": {
+        "status": 400,
+        "location": "json",
+    },
+}
+
+
 SUCCESS_RESPONSE_CONTRACTS = {
     "upload": {
         "kind": "filename-list",

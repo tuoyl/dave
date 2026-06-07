@@ -17,7 +17,13 @@ import utils.gevent_helper as GeHelper
 import random
 from utils.np_encoder import NPEncoder
 from utils.endpoint_contracts import JSON_REQUIRED_FIELDS, QUERY_REQUIRED_FIELDS
-from utils.request_validation import require_json_keys, require_query_args, parse_float, parse_int
+from utils.request_validation import (
+    RequestValidationError,
+    require_json_keys,
+    require_query_args,
+    parse_float,
+    parse_int,
+)
 from config import CONFIG
 
 APP_ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -411,6 +417,8 @@ def shutdown_server():
 def http_error_handler(error):
     try:
         logging.error('ERROR: http_error_handler ' + str(error))
+        if isinstance(error, RequestValidationError):
+            return json_response(error.to_payload(), error.code)
         status = error.code if isinstance(error, HTTPException) else 500
         message = error.description if isinstance(error, HTTPException) else str(error)
         return json_response(dict(error=message), status)

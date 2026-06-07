@@ -809,7 +809,12 @@ def test_get_dataset_schema_requires_filename_query_parameter():
     payload = response.get_json()
 
     assert response.status_code == 400
-    assert payload == {"error": "Missing query parameter(s): filename"}
+    assert payload == {
+        "error": "Missing query parameter(s): filename",
+        "code": "missing_query_parameter",
+        "location": "query",
+        "fields": ["filename"],
+    }
 
 
 def test_get_plot_data_requires_json_body():
@@ -819,7 +824,27 @@ def test_get_plot_data_requires_json_body():
     payload = response.get_json()
 
     assert response.status_code == 400
-    assert payload == {"error": "Expected JSON request body"}
+    assert payload == {
+        "error": "Expected JSON request body",
+        "code": "expected_json_body",
+        "location": "body",
+        "fields": [],
+    }
+
+
+def test_get_plot_data_requires_json_object_body():
+    client = get_test_client()
+
+    response = client.post("/get_plot_data", json=[])
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {
+        "error": "Expected JSON object request body",
+        "code": "expected_json_object",
+        "location": "body",
+        "fields": [],
+    }
 
 
 def test_get_plot_data_reports_missing_json_fields():
@@ -830,8 +855,12 @@ def test_get_plot_data_reports_missing_json_fields():
 
     assert response.status_code == 400
     assert payload["error"].startswith("Missing JSON field(s):")
+    assert payload["code"] == "missing_json_field"
+    assert payload["location"] == "json"
     assert "bck_filename" in payload["error"]
     assert "axis" in payload["error"]
+    assert "bck_filename" in payload["fields"]
+    assert "axis" in payload["fields"]
 
 
 def test_get_lightcurve_reports_invalid_numeric_field():
@@ -851,7 +880,13 @@ def test_get_lightcurve_reports_invalid_numeric_field():
     body = response.get_json()
 
     assert response.status_code == 400
-    assert body == {"error": "Invalid numeric field 'dt': expected float"}
+    assert body == {
+        "error": "Invalid numeric field 'dt': expected float",
+        "code": "invalid_numeric_field",
+        "location": "json",
+        "fields": ["dt"],
+        "expected_type": "float",
+    }
 
 
 def test_get_lightcurve_casts_payload_before_endpoint_call(monkeypatch):

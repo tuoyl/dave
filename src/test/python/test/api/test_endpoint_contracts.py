@@ -6,6 +6,7 @@ from utils.endpoint_contracts import (
     JSON_REQUIRED_FIELDS,
     OPTIONAL_JSON_FIELDS,
     QUERY_REQUIRED_FIELDS,
+    REQUEST_VALIDATION_ERROR_CONTRACTS,
     SUCCESS_RESPONSE_CONTRACTS,
 )
 
@@ -19,7 +20,10 @@ def test_query_contracts_reject_missing_required_fields(endpoint, required_field
 
     assert response.status_code == 400
     assert payload == {
-        "error": "Missing query parameter(s): %s" % ", ".join(required_fields)
+        "error": "Missing query parameter(s): %s" % ", ".join(required_fields),
+        "code": "missing_query_parameter",
+        "location": "query",
+        "fields": list(required_fields),
     }
 
 
@@ -32,8 +36,26 @@ def test_json_contracts_reject_missing_required_fields(endpoint, required_fields
 
     assert response.status_code == 400
     assert payload == {
-        "error": "Missing JSON field(s): %s" % ", ".join(required_fields)
+        "error": "Missing JSON field(s): %s" % ", ".join(required_fields),
+        "code": "missing_json_field",
+        "location": "json",
+        "fields": list(required_fields),
     }
+
+
+def test_request_validation_error_contracts_are_structured():
+    expected_codes = {
+        "expected_json_body",
+        "expected_json_object",
+        "missing_json_field",
+        "missing_query_parameter",
+        "invalid_numeric_field",
+    }
+
+    assert set(REQUEST_VALIDATION_ERROR_CONTRACTS) == expected_codes
+    for contract in REQUEST_VALIDATION_ERROR_CONTRACTS.values():
+        assert contract["status"] == 400
+        assert contract["location"] in {"body", "json", "query"}
 
 
 def test_optional_json_fields_belong_to_json_contracts():
