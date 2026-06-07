@@ -17,6 +17,7 @@ from utils.stingray_compat import (
     make_cross_spectrum,
     make_dynamical_power_spectrum,
     make_event_list,
+    make_lag_energy_spectrum,
     make_lightcurve,
 )
 
@@ -24,10 +25,11 @@ from utils.stingray_compat import (
 def test_make_event_list_preserves_time_pi_and_gti():
     gti = np.array([[0.0, 2.0]])
 
-    event_list = make_event_list([0.5, 1.5], gti=gti, pi=[10, 20])
+    event_list = make_event_list([0.5, 1.5], gti=gti, pi=[10, 20], energy=[1.0, 2.0])
 
     assert event_list.time.tolist() == [0.5, 1.5]
     assert event_list.pi.tolist() == [10, 20]
+    assert event_list.energy.tolist() == [1.0, 2.0]
     assert event_list.gti.tolist() == [[0.0, 2.0]]
 
 
@@ -225,3 +227,26 @@ def test_make_covariance_spectrum_returns_covariance_arrays():
     assert len(spectrum.covar_error) == len(band_interest)
     assert np.all(np.isfinite(spectrum.covar))
     assert np.all(np.isfinite(spectrum.covar_error))
+
+
+@pytest.mark.filterwarnings("ignore:invalid value encountered in sqrt:RuntimeWarning")
+def test_make_lag_energy_spectrum_returns_energy_bins():
+    rng = np.random.default_rng(3)
+    event_list = make_event_list(
+        time=np.sort(rng.uniform(0.0, 1024.0, 2000)),
+        energy=rng.uniform(0.0, 8.0, 2000),
+        gti=np.array([[0.0, 1024.0]]),
+    )
+
+    spectrum = make_lag_energy_spectrum(
+        event_list,
+        [0.01, 0.1],
+        (0.0, 8.0, 4, "lin"),
+        [0.0, 8.0],
+        bin_time=8,
+        segment_size=128,
+    )
+
+    assert spectrum.energy_intervals == [(0.0, 2.0), (2.0, 4.0), (4.0, 6.0), (6.0, 8.0)]
+    assert len(spectrum.spectrum) == 4
+    assert len(spectrum.spectrum_error) == 4

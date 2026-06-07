@@ -13,7 +13,6 @@ import model.dataset as DataSet
 from stingray.events import EventList
 from stingray.lightcurve import Lightcurve
 from stingray import Powerspectrum, AveragedPowerspectrum
-from stingray.varenergyspectrum import LagEnergySpectrum
 from stingray.utils import excess_variance
 from stingray.modeling import PSDLogLikelihood, PSDPosterior, PSDParEst
 from stingray.simulator import simulator
@@ -30,6 +29,8 @@ from utils.stingray_compat import (
     make_covariance_spectrum,
     make_cross_spectrum,
     make_dynamical_power_spectrum,
+    make_event_list,
+    make_lag_energy_spectrum,
 )
 from config import CONFIG
 import sys
@@ -1031,7 +1032,7 @@ def get_phase_lag_spectrum(src_destination, bck_destination, gti_destination,
                             warnmsg = ["@WARN@Overriden Bin Size: " + str(lc.dt)]
 
                         #Preapares the eventlist with energies and gtis
-                        event_list = EventList(
+                        event_list = make_event_list(
                             time=np.array(events_table.columns[CONFIG.TIME_COLUMN].values),
                             energy=np.array(events_table.columns["E"].values),
                             gti=gti,
@@ -1066,10 +1067,14 @@ def get_phase_lag_spectrum(src_destination, bck_destination, gti_destination,
                         ref_band = [min_energy, max_energy]
 
                         # Calculates the Phase Lag Spectrum
-                        les = LagEnergySpectrum(event_list, freq_min_max,
-                                                energy_spec, ref_band,
-                                                bin_time=dt,
-                                                segment_size=segm_size)
+                        les = make_lag_energy_spectrum(
+                            event_list,
+                            freq_min_max,
+                            energy_spec,
+                            ref_band,
+                            bin_time=dt,
+                            segment_size=segm_size,
+                        )
 
                         energy_arr = np.array([(ei[0] + ei[1])/2 for ei in les.energy_intervals])
                         lag_arr = les.spectrum

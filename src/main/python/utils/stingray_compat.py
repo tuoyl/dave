@@ -12,6 +12,7 @@ from stingray import DynamicalPowerspectrum as _DynamicalPowerspectrum
 from stingray.events import EventList as _EventList
 from stingray.gti import cross_two_gtis as _cross_two_gtis
 from stingray.gti import join_gtis as _join_gtis
+from stingray.varenergyspectrum import LagEnergySpectrum as _LagEnergySpectrum
 from stingray.pulse.search import (
     epoch_folding_search as _epoch_folding_search,
     phaseogram as _phaseogram,
@@ -45,11 +46,14 @@ except ImportError:  # Modern HENDRICS exposes load_events instead.
     _hendrics_load_events_and_gtis = None
 
 
-def make_event_list(time, gti=None, pi=None):
+def make_event_list(time, gti=None, pi=None, energy=None):
     """Create a Stingray EventList behind DAVE's adapter boundary."""
-    if gti is None:
-        return _EventList(time=time, pi=pi)
-    return _EventList(time=time, gti=gti, pi=pi)
+    kwargs = {"time": time, "pi": pi}
+    if gti is not None:
+        kwargs["gti"] = gti
+    if energy is not None:
+        kwargs["energy"] = energy
+    return _EventList(**kwargs)
 
 
 def make_lightcurve(time, counts, err=None, input_counts=True, gti=None):
@@ -169,6 +173,19 @@ def make_covariance_spectrum(events, dt, band_interest, ref_band_interest, std):
         band_interest=band_interest,
         ref_band_interest=ref_band_interest,
         std=std,
+    )
+
+
+def make_lag_energy_spectrum(events, frequency_interval, energy_spec, ref_band,
+                             bin_time, segment_size):
+    """Create a lag-energy spectrum behind DAVE's adapter boundary."""
+    return _LagEnergySpectrum(
+        events,
+        frequency_interval,
+        energy_spec,
+        ref_band,
+        bin_time=bin_time,
+        segment_size=segment_size,
     )
 
 
