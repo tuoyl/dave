@@ -32,6 +32,38 @@ def test_query_contracts_reject_missing_required_fields(endpoint, required_field
 
 
 @pytest.mark.parametrize("endpoint, required_fields", sorted(JSON_REQUIRED_FIELDS.items()))
+def test_json_contracts_reject_missing_body(endpoint, required_fields):
+    client = get_test_client()
+
+    response = client.post("/" + endpoint)
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {
+        "error": "Expected JSON request body",
+        "code": "expected_json_body",
+        "location": "body",
+        "fields": [],
+    }
+
+
+@pytest.mark.parametrize("endpoint, required_fields", sorted(JSON_REQUIRED_FIELDS.items()))
+def test_json_contracts_reject_non_object_body(endpoint, required_fields):
+    client = get_test_client()
+
+    response = client.post("/" + endpoint, json=[])
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {
+        "error": "Expected JSON object request body",
+        "code": "expected_json_object",
+        "location": "body",
+        "fields": [],
+    }
+
+
+@pytest.mark.parametrize("endpoint, required_fields", sorted(JSON_REQUIRED_FIELDS.items()))
 def test_json_contracts_reject_missing_required_fields(endpoint, required_fields):
     client = get_test_client()
 
