@@ -88,6 +88,8 @@ def require_json_field_types(payload, field_types):
     for type_name, field_names in field_types.items():
         expected_type = expected_types[type_name]
         for field_name in field_names:
+            if field_name not in payload:
+                continue
             if not isinstance(payload[field_name], expected_type):
                 raise RequestValidationError(
                     "Invalid JSON field '%s': expected %s" % (field_name, type_name),
@@ -107,10 +109,14 @@ def require_json_field_schemas(payload, field_schemas):
         "model_list": _validate_model_list,
         "numeric_list": _validate_numeric_list,
         "numeric_pair": _validate_numeric_pair,
+        "prior_list": _validate_prior_list,
+        "sampling_params": _validate_sampling_params,
     }
     for schema_name, field_names in field_schemas.items():
         validator = validators[schema_name]
         for field_name in field_names:
+            if field_name not in payload:
+                continue
             validator(payload[field_name], field_name)
     return payload
 
@@ -223,6 +229,54 @@ def _validate_model_list(value, field_name):
                     _raise_invalid_json_field_schema(fixed_param_path, "string")
                 if fixed_param not in model_params:
                     _raise_invalid_json_field_schema(fixed_param_path, "model_param")
+
+
+def _validate_prior_list(value, field_name):
+    required_prior_fields = {
+        "uniform": ("min", "max"),
+        "normal": ("mean", "sigma"),
+        "lognormal": ("mean", "sigma"),
+    }
+
+    for model_index, model_priors in enumerate(value):
+        model_path = "%s[%s]" % (field_name, model_index)
+        if not isinstance(model_priors, dict):
+            _raise_invalid_json_field_schema(model_path, "object")
+
+        for param_name, prior in model_priors.items():
+            param_path = "%s.%s" % (model_path, param_name)
+            if not isinstance(prior, dict):
+                _raise_invalid_json_field_schema(param_path, "object")
+
+            type_path = "%s.type" % param_path
+            if "type" not in prior:
+                _raise_invalid_json_field_schema(type_path, "prior_item")
+            if not isinstance(prior["type"], str) or not prior["type"]:
+                _raise_invalid_json_field_schema(type_path, "string")
+
+            required_fields = required_prior_fields.get(prior["type"])
+            if required_fields is None:
+                _raise_invalid_json_field_schema(type_path, "prior_type")
+
+            for required_field in required_fields:
+                required_path = "%s.%s" % (param_path, required_field)
+                if required_field not in prior:
+                    _raise_invalid_json_field_schema(required_path, "prior_item")
+                try:
+                    float(prior[required_field])
+                except (TypeError, ValueError):
+                    _raise_invalid_json_field_schema(required_path, "float")
+
+
+def _validate_sampling_params(value, field_name):
+    for param_name in ("nwalkers", "niter", "burnin", "threads", "nsamples"):
+        param_path = "%s.%s" % (field_name, param_name)
+        if param_name not in value:
+            _raise_invalid_json_field_schema(param_path, "sampling_param")
+        try:
+            int(value[param_name])
+        except (TypeError, ValueError):
+            _raise_invalid_json_field_schema(param_path, "integer")
 
 
 def _raise_invalid_json_field_schema(field_path, expected_type):

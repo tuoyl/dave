@@ -186,7 +186,8 @@ JSON_FIELD_TYPES = {
         "list": ("models", "x_values"),
     },
     "get_fit_powerspectrum_result": {
-        "list": ("filters", "axis", "models"),
+        "list": ("filters", "axis", "models", "priors"),
+        "object": ("sampling_params",),
     },
     "get_bootstrap_results": {
         "list": ("filters", "axis", "models"),
@@ -201,7 +202,8 @@ JSON_FIELD_TYPES = {
         "list": ("filters", "axis", "freq_range"),
     },
     "get_fit_lomb_scargle_result": {
-        "list": ("filters", "axis", "freq_range", "models"),
+        "list": ("filters", "axis", "freq_range", "models", "priors"),
+        "object": ("sampling_params",),
     },
     "get_pulse_search": {
         "list": ("filters", "axis", "freq_range"),
@@ -269,6 +271,8 @@ JSON_FIELD_SCHEMAS = {
         "axis_pair": ("axis",),
         "filter_list": ("filters",),
         "model_list": ("models",),
+        "prior_list": ("priors",),
+        "sampling_params": ("sampling_params",),
     },
     "get_bootstrap_results": {
         "axis_pair": ("axis",),
@@ -285,6 +289,8 @@ JSON_FIELD_SCHEMAS = {
         "filter_list": ("filters",),
         "model_list": ("models",),
         "numeric_pair": ("freq_range",),
+        "prior_list": ("priors",),
+        "sampling_params": ("sampling_params",),
     },
     "get_pulse_search": {
         "axis_pair": ("axis",),

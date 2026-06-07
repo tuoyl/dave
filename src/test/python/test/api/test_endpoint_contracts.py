@@ -93,6 +93,10 @@ def numeric_json_field_cases():
                 yield endpoint, field, expected_type
 
 
+def declared_json_fields(endpoint):
+    return set(JSON_REQUIRED_FIELDS[endpoint]) | set(OPTIONAL_JSON_FIELDS.get(endpoint, ()))
+
+
 def json_field_type_cases():
     for endpoint, fields_by_type in sorted(JSON_FIELD_TYPES.items()):
         for expected_type, fields in sorted(fields_by_type.items()):
@@ -137,6 +141,18 @@ def model_field_schema_cases():
             yield endpoint, field, expected_schema
 
 
+def prior_field_schema_cases():
+    for endpoint, field, expected_schema in json_field_schema_cases():
+        if expected_schema == "prior_list":
+            yield endpoint, field, expected_schema
+
+
+def sampling_params_field_schema_cases():
+    for endpoint, field, expected_schema in json_field_schema_cases():
+        if expected_schema == "sampling_params":
+            yield endpoint, field, expected_schema
+
+
 def invalid_schema_value(field, expected_schema):
     if expected_schema == "axis_pair":
         return [{"table": "EVENTS", "column": "TIME"}], field, expected_schema
@@ -150,6 +166,10 @@ def invalid_schema_value(field, expected_schema):
         return [0, "not-a-number"], "%s[1]" % field, "float"
     if expected_schema == "numeric_pair":
         return [], field, expected_schema
+    if expected_schema == "prior_list":
+        return [None], "%s[0]" % field, "object"
+    if expected_schema == "sampling_params":
+        return {"nwalkers": 1}, "%s.niter" % field, "sampling_param"
     raise AssertionError("Unsupported schema: %s" % expected_schema)
 
 
@@ -478,6 +498,92 @@ def test_json_contracts_reject_invalid_fixed_model_params(endpoint, field, expec
     }
 
 
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(prior_field_schema_cases()))
+def test_json_contracts_reject_unknown_prior_types(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [{"amplitude": {"type": "unsupported", "min": 0, "max": 1}}]
+    field_path = "%s[0].amplitude.type" % field
+
+    response = client.post("/" + endpoint, json=payload)
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {
+        "error": "Invalid JSON field '%s': expected prior_type" % field_path,
+        "code": "invalid_json_field_schema",
+        "location": "json",
+        "fields": [field_path],
+        "expected_type": "prior_type",
+    }
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(prior_field_schema_cases()))
+def test_json_contracts_reject_priors_without_required_params(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [{"amplitude": {"type": "uniform", "min": 0}}]
+    field_path = "%s[0].amplitude.max" % field
+
+    response = client.post("/" + endpoint, json=payload)
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {
+        "error": "Invalid JSON field '%s': expected prior_item" % field_path,
+        "code": "invalid_json_field_schema",
+        "location": "json",
+        "fields": [field_path],
+        "expected_type": "prior_item",
+    }
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(prior_field_schema_cases()))
+def test_json_contracts_reject_invalid_prior_numeric_params(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [{"amplitude": {"type": "normal", "mean": 1, "sigma": "not-a-number"}}]
+    field_path = "%s[0].amplitude.sigma" % field
+
+    response = client.post("/" + endpoint, json=payload)
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {
+        "error": "Invalid JSON field '%s': expected float" % field_path,
+        "code": "invalid_json_field_schema",
+        "location": "json",
+        "fields": [field_path],
+        "expected_type": "float",
+    }
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(sampling_params_field_schema_cases()))
+def test_json_contracts_reject_invalid_sampling_param_values(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = {
+        "nwalkers": 250,
+        "niter": "not-an-integer",
+        "burnin": 50,
+        "threads": 1,
+        "nsamples": 500,
+    }
+    field_path = "%s.niter" % field
+
+    response = client.post("/" + endpoint, json=payload)
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {
+        "error": "Invalid JSON field '%s': expected integer" % field_path,
+        "code": "invalid_json_field_schema",
+        "location": "json",
+        "fields": [field_path],
+        "expected_type": "integer",
+    }
+
+
 def test_request_validation_error_contracts_are_structured():
     expected_codes = {
         "expected_json_body",
@@ -529,17 +635,19 @@ def test_json_field_types_belong_to_json_contracts():
     assert set(JSON_FIELD_TYPES) == set(JSON_FIELD_TYPE_PAYLOAD_FACTORIES)
     for endpoint, fields_by_type in JSON_FIELD_TYPES.items():
         for fields in fields_by_type.values():
-            assert set(fields).issubset(JSON_REQUIRED_FIELDS[endpoint])
+            assert set(fields).issubset(declared_json_fields(endpoint))
 
 
 def test_json_field_schemas_belong_to_json_contracts():
     assert set(JSON_FIELD_SCHEMAS).issubset(JSON_REQUIRED_FIELDS)
     assert set(JSON_FIELD_SCHEMAS).issubset(JSON_FIELD_TYPE_PAYLOAD_FACTORIES)
     for endpoint, fields_by_schema in JSON_FIELD_SCHEMAS.items():
-        typed_list_fields = set(JSON_FIELD_TYPES[endpoint]["list"])
+        typed_fields = set()
+        for fields in JSON_FIELD_TYPES[endpoint].values():
+            typed_fields.update(fields)
         for fields in fields_by_schema.values():
-            assert set(fields).issubset(JSON_REQUIRED_FIELDS[endpoint])
-            assert set(fields).issubset(typed_list_fields)
+            assert set(fields).issubset(declared_json_fields(endpoint))
+            assert set(fields).issubset(typed_fields)
 
 
 def test_success_response_contracts_belong_to_declared_endpoints():
