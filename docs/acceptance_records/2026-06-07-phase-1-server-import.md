@@ -9,6 +9,9 @@ environment and adds an initial `create_app()` entry point for tests. It also
 updates Flask error handler registration to the modern API and stops parsing
 runtime `sys.argv` values during module import.
 
+It adds initial API contract coverage for `/clear_cache` and
+`/get_dataset_schema`.
+
 ## Commands
 
 ```bash
@@ -22,8 +25,8 @@ Results:
 - server import succeeded;
 - `create_app().name` returned `dave_srv`;
 - app template folder resolved to `src/main/resources/templates`;
-- API smoke tests passed: 2 passed;
-- full Python suite passed: 43 passed, 10 warnings.
+- API smoke/contract tests passed: 4 passed;
+- full Python suite passed: 45 passed, 11 warnings.
 
 ## Scientific Coverage
 
@@ -34,5 +37,8 @@ No scientific workflow changed in this step.
 - `create_app()` currently returns the existing global Flask app. A full server
   factory that constructs isolated app instances remains future Phase 1 work.
 - Most routes still parse request JSON inline and lack structured validation.
+- `/get_dataset_schema` still returns HTTP 200 for invalid files with a JSON
+  `error` payload. This is legacy-compatible behavior, not the final structured
+  error model.
 - Existing warnings remain from optional `numba`, HENDRICS NetCDF fallback,
   sorted event times, deprecated Stingray `lcN` arguments, and unclosed files.
