@@ -6,6 +6,7 @@ import pytest
 import server
 import utils.dataset_cache as DsCache
 from test.api.api_fixture import (
+    append_file_payload,
     cross_spectrum_payload,
     divided_lightcurve_dataset_payload,
     dynamical_spectrum_payload,
@@ -182,6 +183,21 @@ def test_get_plot_data_for_local_events_file():
     assert body[0]["values"][0] == 0.0
     assert isinstance(body[1]["values"][0], int)
     assert body[2]["values"][0] < body[3]["values"][0]
+
+
+def test_append_file_to_dataset_returns_cached_dataset_key():
+    client = get_test_client()
+    DsCache.clear()
+
+    response = client.post("/append_file_to_dataset", json=append_file_payload())
+    cache_key = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert isinstance(cache_key, str)
+    assert cache_key
+    assert DsCache.contains(cache_key)
+
+    DsCache.remove(cache_key)
 
 
 def test_get_plot_data_reports_invalid_source_file():

@@ -65,6 +65,7 @@ def test_success_response_contracts_match_current_api_success_tests():
         "get_dataset_schema",
         "get_dataset_header",
         "get_plot_data",
+        "append_file_to_dataset",
         "get_lightcurve",
         "get_power_density_spectrum",
         "get_dynamical_spectrum",

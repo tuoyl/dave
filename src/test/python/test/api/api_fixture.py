@@ -42,6 +42,15 @@ def plot_data_payload(filename=None, plot_type="scatter"):
     }
 
 
+def append_file_payload(filename=None, nextfile=None):
+    source = filename if filename is not None else local_event_file()
+    next_source = nextfile if nextfile is not None else local_event_file()
+    return {
+        "filename": source,
+        "nextfile": next_source,
+    }
+
+
 def lightcurve_payload(filename=None, dt="16"):
     baseline_opts = {"niter": 10, "lam": 1000, "p": 0.01}
     meanflux_opts = {"niter": 10, "lam": 1000, "p": 0.01}

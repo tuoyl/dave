@@ -119,6 +119,9 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "kind": "series-list",
         "series": ("x", "y", "gti_start", "gti_stop", "amplitude"),
     },
+    "append_file_to_dataset": {
+        "kind": "cache-key-string",
+    },
     "get_lightcurve": {
         "kind": "series-list",
         "series": (
