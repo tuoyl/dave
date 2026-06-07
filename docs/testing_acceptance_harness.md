@@ -125,6 +125,7 @@ Current Phase 4 helper checks:
 node --check src/main/js/electron/main.js
 npm --prefix src/main/js/electron test
 python -m pytest src/test/python/test/api/test_frontend_contract.py -q
+npm --prefix src/main/js/electron run check-electron-runtime
 npm --prefix src/main/js/electron run smoke-preload
 ```
 
@@ -132,11 +133,17 @@ Current `npm test` coverage:
 
 - Electron configuration loading and normalization;
 - preload script syntax for the renderer bridge;
+- Electron runtime diagnostics for smoke-test readiness;
 - Python server startup plan construction;
 - built-in HTTP client success and non-2xx behavior;
 - port availability and port-conflict detection.
 
 These helper checks do not replace a full GUI smoke test.
+
+`check-electron-runtime` verifies that the local Electron binary exposes
+main-process APIs before window-based smoke tests run. It should fail fast with
+a diagnostic when the installed `electron` package resolves to a Node-like
+runtime or only exports a binary path.
 
 `smoke-preload` starts a hidden Electron window and requires a working Electron
 binary. If the installed `electron` package exposes only a Node-like runtime,
