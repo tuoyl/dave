@@ -153,7 +153,7 @@ JSON_FIELD_TYPES = {
     },
     "get_lightcurve": {
         "list": ("filters", "axis"),
-        "object": ("baseline_opts", "meanflux_opts"),
+        "object": ("baseline_opts", "meanflux_opts", "variance_opts"),
     },
     "get_joined_lightcurves": {
         "list": ("filters", "axis"),
@@ -226,6 +226,8 @@ JSON_FIELD_SCHEMAS = {
     "get_lightcurve": {
         "axis_pair": ("axis",),
         "filter_list": ("filters",),
+        "lightcurve_stat_options": ("baseline_opts", "meanflux_opts"),
+        "lightcurve_variance_options": ("variance_opts",),
     },
     "get_joined_lightcurves": {
         "axis_pair": ("axis",),

@@ -123,6 +123,18 @@ def numeric_pair_field_schema_cases():
             yield endpoint, field, expected_schema
 
 
+def lightcurve_stat_options_field_schema_cases():
+    for endpoint, field, expected_schema in json_field_schema_cases():
+        if expected_schema == "lightcurve_stat_options":
+            yield endpoint, field, expected_schema
+
+
+def lightcurve_variance_options_field_schema_cases():
+    for endpoint, field, expected_schema in json_field_schema_cases():
+        if expected_schema == "lightcurve_variance_options":
+            yield endpoint, field, expected_schema
+
+
 def numeric_triple_field_schema_cases():
     for endpoint, field, expected_schema in json_field_schema_cases():
         if expected_schema == "numeric_triple":
@@ -178,6 +190,10 @@ def invalid_schema_value(field, expected_schema):
         return [], field, expected_schema
     if expected_schema == "filter_list":
         return [None], "%s[0]" % field, "object"
+    if expected_schema == "lightcurve_stat_options":
+        return {}, "%s.niter" % field, "option_item"
+    if expected_schema == "lightcurve_variance_options":
+        return {"min_counts": 10}, "%s.min_bins" % field, "option_item"
     if expected_schema == "model_list":
         return [None], "%s[0]" % field, "object"
     if expected_schema == "non_empty_string":
@@ -463,6 +479,70 @@ def test_json_contracts_reject_invalid_filter_numeric_items(endpoint, field, exp
         "location": "json",
         "fields": [field_path],
         "expected_type": "float",
+    }
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(lightcurve_stat_options_field_schema_cases()))
+def test_json_contracts_reject_lightcurve_stat_options_without_active_params(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = {"niter": 10, "lam": 1000}
+    field_path = "%s.p" % field
+
+    response = client.post("/" + endpoint, json=payload)
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {
+        "error": "Invalid JSON field '%s': expected option_item" % field_path,
+        "code": "invalid_json_field_schema",
+        "location": "json",
+        "fields": [field_path],
+        "expected_type": "option_item",
+    }
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(lightcurve_stat_options_field_schema_cases()))
+def test_json_contracts_reject_invalid_lightcurve_stat_option_values(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = {"niter": "not-an-integer"}
+    field_path = "%s.niter" % field
+
+    response = client.post("/" + endpoint, json=payload)
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {
+        "error": "Invalid JSON field '%s': expected integer" % field_path,
+        "code": "invalid_json_field_schema",
+        "location": "json",
+        "fields": [field_path],
+        "expected_type": "integer",
+    }
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(lightcurve_variance_options_field_schema_cases()))
+def test_json_contracts_reject_invalid_lightcurve_variance_option_values(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = {
+        "min_counts": 10,
+        "min_bins": 20,
+        "mean_count": "not-an-integer",
+    }
+    field_path = "%s.mean_count" % field
+
+    response = client.post("/" + endpoint, json=payload)
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {
+        "error": "Invalid JSON field '%s': expected integer" % field_path,
+        "code": "invalid_json_field_schema",
+        "location": "json",
+        "fields": [field_path],
+        "expected_type": "integer",
     }
 
 

@@ -107,6 +107,8 @@ def require_json_field_schemas(payload, field_schemas):
         "axis_list": _validate_axis_list,
         "axis_pair": _validate_axis_pair,
         "filter_list": _validate_filter_list,
+        "lightcurve_stat_options": _validate_lightcurve_stat_options,
+        "lightcurve_variance_options": _validate_lightcurve_variance_options,
         "model_list": _validate_model_list,
         "non_empty_string": _validate_non_empty_string,
         "numeric_list": _validate_numeric_list,
@@ -283,6 +285,53 @@ def _validate_model_list(value, field_name):
                     _raise_invalid_json_field_schema(fixed_param_path, "string")
                 if fixed_param not in model_params:
                     _raise_invalid_json_field_schema(fixed_param_path, "model_param")
+
+
+def _validate_lightcurve_stat_options(value, field_name):
+    niter_path = "%s.niter" % field_name
+    if "niter" not in value:
+        _raise_invalid_json_field_schema(niter_path, "option_item")
+    try:
+        niter = int(value["niter"])
+    except (TypeError, ValueError):
+        _raise_invalid_json_field_schema(niter_path, "integer")
+
+    if niter <= 0:
+        return
+
+    for param_name in ("lam", "p"):
+        param_path = "%s.%s" % (field_name, param_name)
+        if param_name not in value:
+            _raise_invalid_json_field_schema(param_path, "option_item")
+        try:
+            float(value[param_name])
+        except (TypeError, ValueError):
+            _raise_invalid_json_field_schema(param_path, "float")
+
+
+def _validate_lightcurve_variance_options(value, field_name):
+    if not value:
+        return
+
+    min_counts_path = "%s.min_counts" % field_name
+    if "min_counts" not in value:
+        _raise_invalid_json_field_schema(min_counts_path, "option_item")
+    try:
+        min_counts = int(value["min_counts"])
+    except (TypeError, ValueError):
+        _raise_invalid_json_field_schema(min_counts_path, "integer")
+
+    if min_counts <= 0:
+        return
+
+    for param_name in ("min_bins", "mean_count"):
+        param_path = "%s.%s" % (field_name, param_name)
+        if param_name not in value:
+            _raise_invalid_json_field_schema(param_path, "option_item")
+        try:
+            int(value[param_name])
+        except (TypeError, ValueError):
+            _raise_invalid_json_field_schema(param_path, "integer")
 
 
 def _validate_prior_list(value, field_name):
