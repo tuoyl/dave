@@ -65,7 +65,7 @@ ipcMain.on('onBrowserReady', function(){
 });
 
 function loadConfig(){
-  return ElectronConfig.loadConfig(__dirname + '/config.js', __dirname);
+  return ElectronConfig.loadConfig(ElectronConfig.getConfigPath(__dirname + '/config.js', process.env), __dirname);
 }
 
 function launchPythonServer(config, callback) {

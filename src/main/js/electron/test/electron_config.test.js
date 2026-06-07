@@ -41,6 +41,20 @@ function testNormalizeConfig() {
 }
 
 
+function testGetConfigPath() {
+  assert.strictEqual(
+    ElectronConfig.getConfigPath('/opt/dave/config.js', {}),
+    '/opt/dave/config.js'
+  );
+  assert.strictEqual(
+    ElectronConfig.getConfigPath('/opt/dave/config.js', {
+      DAVE_ELECTRON_CONFIG_PATH: '/tmp/dave-smoke-config.js',
+    }),
+    '/tmp/dave-smoke-config.js'
+  );
+}
+
+
 function testLoadConfigFromCurrentFile() {
   var baseDir = path.resolve(__dirname, '..');
   var config = ElectronConfig.loadConfig(path.join(baseDir, 'config.js'), baseDir);
@@ -63,6 +77,7 @@ function testLoadConfigReturnsErrorForMissingFile() {
 
 testBooleanConversion();
 testNormalizeConfig();
+testGetConfigPath();
 testLoadConfigFromCurrentFile();
 testLoadConfigReturnsErrorForMissingFile();
 

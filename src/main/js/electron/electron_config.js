@@ -24,6 +24,15 @@ function loadRawConfig(configPath) {
 }
 
 
+function getConfigPath(defaultConfigPath, env) {
+  var source = env || process.env;
+  if (source.DAVE_ELECTRON_CONFIG_PATH) {
+    return source.DAVE_ELECTRON_CONFIG_PATH;
+  }
+  return defaultConfigPath;
+}
+
+
 function normalizeConfig(rawConfig, baseDir) {
   return {
     error: null,
@@ -49,6 +58,7 @@ function loadConfig(configPath, baseDir) {
 
 
 module.exports = {
+  getConfigPath: getConfigPath,
   loadConfig: loadConfig,
   normalizeConfig: normalizeConfig,
   toBoolean: toBoolean,
