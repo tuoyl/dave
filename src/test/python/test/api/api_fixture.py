@@ -140,6 +140,13 @@ def phase_lag_spectrum_payload(filename=None, dt="16"):
     }
 
 
+def rms_spectrum_payload(filename=None, dt="16"):
+    payload = phase_lag_spectrum_payload(filename=filename, dt=dt)
+    payload["norm"] = "frac"
+    payload["white_noise"] = "0"
+    return payload
+
+
 def dynamical_spectrum_payload(filename=None, dt="16"):
     return {
         "filename": filename if filename is not None else local_event_file(),

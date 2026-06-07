@@ -197,6 +197,10 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "kind": "series-list",
         "series": ("energy", "phase_lag", "duration", "warnings", "frequency_range"),
     },
+    "get_rms_spectrum": {
+        "kind": "series-list",
+        "series": ("energy", "rms", "duration", "warnings", "frequency_range", "auto_white_noise"),
+    },
     "get_joined_lightcurves": {
         "kind": "series-list",
         "series": ("lightcurve_0", "lightcurve_1"),
