@@ -22,6 +22,9 @@ let mainWindow,
           preload: __dirname + "/preload.js"
         }
     };
+if (process.env.DAVE_ELECTRON_HIDE_WINDOW === '1') {
+  windowParams.show = false;
+}
 var retryInterval = 0.5 * 1000;
 var retries = 0;
 var connected = false;
