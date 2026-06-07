@@ -158,6 +158,10 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "kind": "series-list",
         "series": ("frequency", "power_by_time", "time", "duration", "warnings"),
     },
+    "get_lomb_scargle_results": {
+        "kind": "series-list",
+        "series": ("frequency", "power", "duration", "warnings"),
+    },
     "get_cross_spectrum": {
         "kind": "series-list",
         "series": ("frequency", "power", "time_lag", "coherence", "duration", "warnings"),

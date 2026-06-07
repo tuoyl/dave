@@ -71,6 +71,7 @@ def test_success_response_contracts_match_current_api_success_tests():
         "get_lightcurve",
         "get_power_density_spectrum",
         "get_dynamical_spectrum",
+        "get_lomb_scargle_results",
         "get_cross_spectrum",
         "get_joined_lightcurves",
         "get_plot_data_from_models",

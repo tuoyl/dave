@@ -15,6 +15,7 @@ from test.api.api_fixture import (
     joined_lightcurves_payload,
     lightcurve_payload,
     local_event_file,
+    lomb_scargle_payload,
     plot_data_payload,
     plot_data_from_models_payload,
     power_density_spectrum_payload,
@@ -356,6 +357,29 @@ def test_get_cross_spectrum_reports_invalid_source_file_2():
 
     assert response.status_code == 200
     assert body == {"error": "Invalid file or cache key for source data 2"}
+
+
+def test_get_lomb_scargle_results_for_local_events_file():
+    client = get_test_client()
+
+    response = client.post("/get_lomb_scargle_results", json=lomb_scargle_payload())
+    body = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert len(body) == 4
+    assert [sorted(item.keys()) for item in body] == [
+        ["values"],
+        ["error_values", "values"],
+        ["values"],
+        ["values"],
+    ]
+    assert len(body[0]["values"]) == 20
+    assert len(body[1]["values"]) == 20
+    assert body[1]["error_values"] == []
+    assert body[0]["values"][:5] == [0.001, 0.001992, 0.002984, 0.003976, 0.004968]
+    assert body[1]["values"][:5] == [0.002348, 0.078206, 0.029882, 0.003212, 0.01129]
+    assert body[2]["values"] == [1024.0]
+    assert body[3]["values"] == [""]
 
 
 def test_get_plot_data_from_models_for_const_model():
