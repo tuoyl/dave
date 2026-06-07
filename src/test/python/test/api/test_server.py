@@ -10,6 +10,7 @@ from test.api.api_fixture import (
     lightcurve_payload,
     local_event_file,
     plot_data_payload,
+    plot_data_from_models_payload,
     power_density_spectrum_payload,
     server_config_payload,
 )
@@ -316,6 +317,19 @@ def test_get_cross_spectrum_reports_invalid_source_file_2():
 
     assert response.status_code == 200
     assert body == {"error": "Invalid file or cache key for source data 2"}
+
+
+def test_get_plot_data_from_models_for_const_model():
+    client = get_test_client()
+
+    response = client.post("/get_plot_data_from_models", json=plot_data_from_models_payload())
+    body = json.loads(response.get_data(as_text=True))
+
+    assert response.status_code == 200
+    assert len(body) == 2
+    assert [sorted(item.keys()) for item in body] == [["values"], ["values"]]
+    assert body[0]["values"] == [2.5, 2.5, 2.5]
+    assert body[1]["values"] == [2.5, 2.5, 2.5]
 
 
 def test_get_dataset_schema_requires_filename_query_parameter():

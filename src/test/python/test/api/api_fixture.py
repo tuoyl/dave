@@ -115,3 +115,14 @@ def server_config_payload(**overrides):
     }
     config.update(overrides)
     return {"CONFIG": config}
+
+
+def plot_data_from_models_payload(models=None, x_values=None):
+    if models is None:
+        models = [{"type": "Const", "amplitude": 2.5}]
+    if x_values is None:
+        x_values = [0.0, 1.0, 2.0]
+    return {
+        "models": models,
+        "x_values": x_values,
+    }
