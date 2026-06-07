@@ -162,6 +162,8 @@ def invalid_schema_value(field, expected_schema):
         return [None], "%s[0]" % field, "object"
     if expected_schema == "model_list":
         return [None], "%s[0]" % field, "object"
+    if expected_schema == "non_empty_string":
+        return "", field, expected_schema
     if expected_schema == "numeric_list":
         return [0, "not-a-number"], "%s[1]" % field, "float"
     if expected_schema == "numeric_pair":
@@ -170,6 +172,8 @@ def invalid_schema_value(field, expected_schema):
         return [None], "%s[0]" % field, "object"
     if expected_schema == "sampling_params":
         return {"nwalkers": 1}, "%s.niter" % field, "sampling_param"
+    if expected_schema == "string_list":
+        return [None], "%s[0]" % field, "string"
     raise AssertionError("Unsupported schema: %s" % expected_schema)
 
 

@@ -84,6 +84,7 @@ def require_json_field_types(payload, field_types):
     expected_types = {
         "list": list,
         "object": dict,
+        "string": str,
     }
     for type_name, field_names in field_types.items():
         expected_type = expected_types[type_name]
@@ -107,10 +108,12 @@ def require_json_field_schemas(payload, field_schemas):
         "axis_pair": _validate_axis_pair,
         "filter_list": _validate_filter_list,
         "model_list": _validate_model_list,
+        "non_empty_string": _validate_non_empty_string,
         "numeric_list": _validate_numeric_list,
         "numeric_pair": _validate_numeric_pair,
         "prior_list": _validate_prior_list,
         "sampling_params": _validate_sampling_params,
+        "string_list": _validate_string_list,
     }
     for schema_name, field_names in field_schemas.items():
         validator = validators[schema_name]
@@ -161,6 +164,17 @@ def _validate_numeric_list(value, field_name):
             float(item)
         except (TypeError, ValueError):
             _raise_invalid_json_field_schema("%s[%s]" % (field_name, index), "float")
+
+
+def _validate_string_list(value, field_name):
+    for index, item in enumerate(value):
+        if not isinstance(item, str) or not item:
+            _raise_invalid_json_field_schema("%s[%s]" % (field_name, index), "string")
+
+
+def _validate_non_empty_string(value, field_name):
+    if not value:
+        _raise_invalid_json_field_schema(field_name, "non_empty_string")
 
 
 def _validate_filter_list(value, field_name):

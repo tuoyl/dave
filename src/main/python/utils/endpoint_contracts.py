@@ -197,6 +197,7 @@ JSON_FIELD_TYPES = {
     },
     "bulk_analisys": {
         "list": ("filenames", "plotConfigs"),
+        "string": ("outdir",),
     },
     "get_lomb_scargle_results": {
         "list": ("filters", "axis", "freq_range"),
@@ -278,6 +279,13 @@ JSON_FIELD_SCHEMAS = {
         "axis_pair": ("axis",),
         "filter_list": ("filters",),
         "model_list": ("models",),
+    },
+    "get_intermediate_files": {
+        "string_list": ("filepaths",),
+    },
+    "bulk_analisys": {
+        "non_empty_string": ("outdir",),
+        "string_list": ("filenames",),
     },
     "get_lomb_scargle_results": {
         "axis_pair": ("axis",),
