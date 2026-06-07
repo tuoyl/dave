@@ -810,9 +810,9 @@ def get_cross_spectrum(src_destination1, bck_destination1, gti_destination1, fil
         logging.debug("Create cross spectrum")
 
         if xds_type == 'Sng':
-            xs = Crossspectrum(lc1=lc1, lc2=lc2, norm=norm, gti=gti)
+            xs = Crossspectrum(data1=lc1, data2=lc2, norm=norm, gti=gti)
         else:
-            xs = AveragedCrossspectrum(lc1=lc1, lc2=lc2, segment_size=segm_size, norm=norm, gti=gti)
+            xs = AveragedCrossspectrum(data1=lc1, data2=lc2, segment_size=segm_size, norm=norm, gti=gti)
 
         if xs:
 
