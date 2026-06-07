@@ -85,11 +85,46 @@ function testBuildDisabledLaunchPlan() {
 }
 
 
+function testSplitProcessOutputMessages() {
+  assert.deepStrictEqual(
+    Runtime.splitProcessOutputMessages('first\nsecond\\nthird\r\n'),
+    ['first', 'second', 'third']
+  );
+  assert.deepStrictEqual(Runtime.splitProcessOutputMessages('\n\n'), []);
+}
+
+
+function testParseProcessOutput() {
+  var events = Runtime.parseProcessOutput(
+    'server ready\n@PROGRESS@|35|Installing miniconda|\\n@ERROR@|Missing file|',
+    'Python'
+  );
+
+  assert.deepStrictEqual(events, [
+    {
+      type: 'log',
+      message: 'Python: server ready',
+    },
+    {
+      type: 'progress',
+      progress: 35,
+      message: 'Installing miniconda',
+    },
+    {
+      type: 'error',
+      message: 'Missing file|',
+    },
+  ]);
+}
+
+
 testGetPythonServerPort();
 testExpandHomePath();
 testGetLogDirectory();
 testBuildPythonLaunchPlan();
 testBuildEnvironmentLaunchPlan();
 testBuildDisabledLaunchPlan();
+testSplitProcessOutputMessages();
+testParseProcessOutput();
 
 console.log('server_runtime tests passed');

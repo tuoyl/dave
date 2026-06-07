@@ -103,22 +103,15 @@ function launchProcess(process, argument, processName) {
     processRunning = true;
 
     subpy.stdout.on('data', (data) => {
-      data = "" + data;
-      var logMsgs = data.replace(/\r?\n/g, "#")
-                        .replace(/\\n/g, "#").split("#");
-      for (i in logMsgs) {
-        if (logMsgs[i] != "") {
-          if (logMsgs[i].startsWith("@PROGRESS@")) {
-            var strArr = logMsgs[i].split("|");
-            sendProgress(strArr[2], parseInt(strArr[1]));
-          } else if (logMsgs[i].startsWith("@ERROR@")) {
-            var strArr = logMsgs[i].split("|");
-            sendErrorToWindow(strArr[1] + "|");
-          } else {
-            log(processName + ': ' + logMsgs[i]);
-          }
+      ServerRuntime.parseProcessOutput(data, processName).forEach(function(event) {
+        if (event.type === "progress") {
+          sendProgress(event.message, event.progress);
+        } else if (event.type === "error") {
+          sendErrorToWindow(event.message);
+        } else {
+          log(event.message);
         }
-      }
+      });
     });
 
     subpy.stderr.on('data', (data) => {

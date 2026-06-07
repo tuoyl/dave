@@ -69,9 +69,48 @@ function buildServerLaunchPlan(config, options) {
 }
 
 
+function splitProcessOutputMessages(data) {
+  return String(data)
+    .replace(/\r?\n/g, "#")
+    .replace(/\\n/g, "#")
+    .split("#")
+    .filter(function(message) {
+      return message !== "";
+    });
+}
+
+
+function parseProcessOutput(data, processName) {
+  return splitProcessOutputMessages(data).map(function(message) {
+    var parts;
+    if (message.indexOf("@PROGRESS@") === 0) {
+      parts = message.split("|");
+      return {
+        type: "progress",
+        progress: parseInt(parts[1], 10),
+        message: parts[2],
+      };
+    }
+    if (message.indexOf("@ERROR@") === 0) {
+      parts = message.split("|");
+      return {
+        type: "error",
+        message: parts[1] + "|",
+      };
+    }
+    return {
+      type: "log",
+      message: processName + ": " + message,
+    };
+  });
+}
+
+
 module.exports = {
   buildServerLaunchPlan: buildServerLaunchPlan,
   expandHomePath: expandHomePath,
   getLogDirectory: getLogDirectory,
   getPythonServerPort: getPythonServerPort,
+  parseProcessOutput: parseProcessOutput,
+  splitProcessOutputMessages: splitProcessOutputMessages,
 };
