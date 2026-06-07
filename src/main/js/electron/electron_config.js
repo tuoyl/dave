@@ -49,9 +49,70 @@ function normalizeConfig(rawConfig, baseDir) {
 }
 
 
-function loadConfig(configPath, baseDir) {
+function copyConfig(config) {
+  return {
+    error: config.error,
+    envEnabled: config.envEnabled,
+    envScriptPath: config.envScriptPath,
+    pythonEnabled: config.pythonEnabled,
+    pythonCommand: config.pythonCommand,
+    pythonPath: config.pythonPath,
+    pythonUrl: config.pythonUrl,
+    logDebugMode: config.logDebugMode,
+    splash_path: config.splash_path,
+    logsPath: config.logsPath,
+  };
+}
+
+
+function hasValue(value) {
+  return typeof value === 'string' && value.length > 0;
+}
+
+
+function applyEnvironmentOverrides(config, env, baseDir) {
+  var source = env || {};
+  var updated = copyConfig(config);
+
+  if (hasValue(source.DAVE_ELECTRON_ENV_ENABLED)) {
+    updated.envEnabled = toBoolean(source.DAVE_ELECTRON_ENV_ENABLED);
+  }
+  if (hasValue(source.DAVE_ELECTRON_ENV_SCRIPT_PATH)) {
+    updated.envScriptPath = resolveFromBase(baseDir, source.DAVE_ELECTRON_ENV_SCRIPT_PATH);
+  }
+  if (hasValue(source.DAVE_ELECTRON_PYTHON_ENABLED)) {
+    updated.pythonEnabled = toBoolean(source.DAVE_ELECTRON_PYTHON_ENABLED);
+  }
+  if (hasValue(source.DAVE_PYTHON_COMMAND)) {
+    updated.pythonCommand = source.DAVE_PYTHON_COMMAND;
+  }
+  if (hasValue(source.DAVE_ELECTRON_PYTHON_COMMAND)) {
+    updated.pythonCommand = source.DAVE_ELECTRON_PYTHON_COMMAND;
+  }
+  if (hasValue(source.DAVE_ELECTRON_PYTHON_PATH)) {
+    updated.pythonPath = resolveFromBase(baseDir, source.DAVE_ELECTRON_PYTHON_PATH);
+  }
+  if (hasValue(source.DAVE_ELECTRON_PYTHON_URL)) {
+    updated.pythonUrl = source.DAVE_ELECTRON_PYTHON_URL;
+  }
+  if (hasValue(source.DAVE_ELECTRON_LOG_DEBUG_MODE)) {
+    updated.logDebugMode = toBoolean(source.DAVE_ELECTRON_LOG_DEBUG_MODE);
+  }
+  if (hasValue(source.DAVE_ELECTRON_LOG_PATH)) {
+    updated.logsPath = source.DAVE_ELECTRON_LOG_PATH;
+  }
+
+  return updated;
+}
+
+
+function loadConfig(configPath, baseDir, env) {
   try {
-    return normalizeConfig(loadRawConfig(configPath), baseDir);
+    return applyEnvironmentOverrides(
+      normalizeConfig(loadRawConfig(configPath), baseDir),
+      env || process.env,
+      baseDir
+    );
   } catch (ex) {
     return { error: ex };
   }
@@ -59,6 +120,7 @@ function loadConfig(configPath, baseDir) {
 
 
 module.exports = {
+  applyEnvironmentOverrides: applyEnvironmentOverrides,
   getConfigPath: getConfigPath,
   loadConfig: loadConfig,
   normalizeConfig: normalizeConfig,

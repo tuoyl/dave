@@ -57,9 +57,77 @@ function testGetConfigPath() {
 }
 
 
+function testApplyEnvironmentOverrides() {
+  var baseDir = '/opt/dave/electron';
+  var config = ElectronConfig.normalizeConfig({
+    environment: {
+      enabled: 'true',
+      path: '../../resources/bash/activate_and_launch_dev.bash',
+    },
+    python: {
+      enabled: 'false',
+      command: '/opt/conda/envs/dave/bin/python',
+      path: '../../python/server.py',
+      url: 'http://localhost:5000',
+    },
+    logDebugMode: 'true',
+    logsPath: '$HOME/dave/flaskserver.log',
+    splash_path: '/../../resources/templates/splash_page.html',
+  }, baseDir);
+
+  var updated = ElectronConfig.applyEnvironmentOverrides(config, {
+    DAVE_ELECTRON_ENV_ENABLED: 'false',
+    DAVE_ELECTRON_ENV_SCRIPT_PATH: '../env/launch.bash',
+    DAVE_ELECTRON_PYTHON_ENABLED: 'true',
+    DAVE_PYTHON_COMMAND: '/legacy/python',
+    DAVE_ELECTRON_PYTHON_COMMAND: '/modern/python',
+    DAVE_ELECTRON_PYTHON_PATH: '../server.py',
+    DAVE_ELECTRON_PYTHON_URL: 'http://127.0.0.1:6111',
+    DAVE_ELECTRON_LOG_DEBUG_MODE: 'false',
+    DAVE_ELECTRON_LOG_PATH: '/tmp/dave-custom.log',
+  }, baseDir);
+
+  assert.strictEqual(updated.envEnabled, false);
+  assert.strictEqual(updated.envScriptPath, path.join(baseDir, '../env/launch.bash'));
+  assert.strictEqual(updated.pythonEnabled, true);
+  assert.strictEqual(updated.pythonCommand, '/modern/python');
+  assert.strictEqual(updated.pythonPath, path.join(baseDir, '../server.py'));
+  assert.strictEqual(updated.pythonUrl, 'http://127.0.0.1:6111');
+  assert.strictEqual(updated.logDebugMode, false);
+  assert.strictEqual(updated.logsPath, '/tmp/dave-custom.log');
+  assert.strictEqual(config.envEnabled, true);
+  assert.strictEqual(config.pythonCommand, '/opt/conda/envs/dave/bin/python');
+}
+
+
+function testLegacyPythonCommandOverride() {
+  var config = ElectronConfig.normalizeConfig({
+    environment: {
+      enabled: 'false',
+      path: '',
+    },
+    python: {
+      enabled: 'true',
+      command: '/opt/conda/envs/dave/bin/python',
+      path: '../../python/server.py',
+      url: 'http://localhost:5000',
+    },
+    logDebugMode: 'true',
+    logsPath: '/tmp/flaskserver.log',
+    splash_path: '/../../resources/templates/splash_page.html',
+  }, '/opt/dave/electron');
+
+  var updated = ElectronConfig.applyEnvironmentOverrides(config, {
+    DAVE_PYTHON_COMMAND: '/legacy/python',
+  }, '/opt/dave/electron');
+
+  assert.strictEqual(updated.pythonCommand, '/legacy/python');
+}
+
+
 function testLoadConfigFromCurrentFile() {
   var baseDir = path.resolve(__dirname, '..');
-  var config = ElectronConfig.loadConfig(path.join(baseDir, 'config.js'), baseDir);
+  var config = ElectronConfig.loadConfig(path.join(baseDir, 'config.js'), baseDir, {});
 
   assert.strictEqual(config.error, null);
   assert.strictEqual(config.envEnabled, true);
@@ -80,6 +148,8 @@ function testLoadConfigReturnsErrorForMissingFile() {
 testBooleanConversion();
 testNormalizeConfig();
 testGetConfigPath();
+testApplyEnvironmentOverrides();
+testLegacyPythonCommandOverride();
 testLoadConfigFromCurrentFile();
 testLoadConfigReturnsErrorForMissingFile();
 

@@ -64,6 +64,16 @@ stable releases. It is expected to fail in the legacy Node 7/npm 4 environment
 and should pass only after activating a modern Node/npm runtime for the Electron
 upgrade slice.
 
+For development runs that need to avoid editing `config.js`, the Electron shell
+accepts environment overrides such as:
+
+```bash
+DAVE_ELECTRON_PYTHON_COMMAND=/path/to/python \
+DAVE_ELECTRON_PYTHON_URL=http://127.0.0.1:5001 \
+DAVE_ELECTRON_LOG_PATH=/tmp/dave-flaskserver.log \
+npm --prefix src/main/js/electron start
+```
+
 ## Project Facts To Preserve
 
 DAVE currently has three major surfaces:
