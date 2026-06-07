@@ -93,6 +93,7 @@ Target direction:
 Target direction:
 
 - modernize Electron separately from backend behavior;
+- define and check the supported Node/npm runtime before dependency upgrades;
 - replace deprecated APIs and unsafe renderer integration;
 - make server startup command configurable and observable;
 - test that startup, connection, shutdown, and port-conflict flows work.

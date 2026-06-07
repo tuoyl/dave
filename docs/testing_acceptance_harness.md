@@ -132,6 +132,12 @@ npm --prefix src/main/js/electron run smoke-port-conflict
 DAVE_PYTHON_COMMAND=/path/to/dave-python npm --prefix src/main/js/electron run smoke-python-server
 ```
 
+Electron dependency upgrade precondition:
+
+```bash
+npm --prefix src/main/js/electron run check-node-runtime
+```
+
 Current `npm test` coverage:
 
 - Electron configuration loading and normalization;
@@ -139,6 +145,7 @@ Current `npm test` coverage:
 - preload script syntax for the renderer bridge;
 - preload bridge contextBridge/fallback API installation;
 - Electron runtime diagnostics for smoke-test readiness;
+- Electron Node/npm runtime target parsing and upgrade gate diagnostics;
 - Electron child-process environment cleanup for smoke runners;
 - Python server startup plan construction;
 - built-in HTTP client success and non-2xx behavior;
@@ -191,6 +198,13 @@ Current Phase 4 Electron dependency baseline:
   local npm baseline does not generate `package-lock.json`;
 - dependency changes must happen in dedicated slices and rerun the runtime and
   preload smoke commands.
+
+`check-node-runtime` is a precondition for the dedicated Electron dependency
+upgrade slice. It currently targets Node `>=24.15.0` and npm `>=11.0.0`,
+matching the Node line embedded by the supported Electron stable releases as of
+2026-06-07. It is expected to fail in the legacy local Node 7/npm 4 environment;
+do not add it to default `npm test` until the project has moved off the legacy
+Electron dependency baseline.
 
 Acceptance:
 
@@ -308,6 +322,7 @@ python -m pytest src/test/python --collect-only -q
 python -m pytest src/test/python -q
 node --version
 npm --prefix src/main/js/electron --version
+npm --prefix src/main/js/electron run check-node-runtime
 ```
 
 If a command is not expected to pass yet, document:

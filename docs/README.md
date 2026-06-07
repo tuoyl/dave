@@ -49,6 +49,21 @@ it from conda if you need accelerated Stingray paths:
 conda install -c conda-forge numba
 ```
 
+## Electron Upgrade Runtime
+
+The checked-in Electron package is still the locked legacy baseline. Before a
+dedicated Electron dependency upgrade changes `package.json` or lock metadata,
+run the Node/npm gate from the repo root:
+
+```bash
+npm --prefix src/main/js/electron run check-node-runtime
+```
+
+This gate targets the Node.js line embedded by the current supported Electron
+stable releases. It is expected to fail in the legacy Node 7/npm 4 environment
+and should pass only after activating a modern Node/npm runtime for the Electron
+upgrade slice.
+
 ## Project Facts To Preserve
 
 DAVE currently has three major surfaces:
@@ -65,7 +80,7 @@ The historical environment is very old:
   Astropy 1.2.1.
 - `setup/setup.bash` checks out a 2017 Stingray commit and copies built
   packages into `src/main/python`.
-- `src/main/js/electron/package.json` pins Electron 1.7.10.
+- `src/main/js/electron/package.json` pins Electron 1.8.8.
 
 The local sibling Stingray repository currently requires Python `>=3.8`.
 Modernization must account for this before DAVE can track current Stingray.
