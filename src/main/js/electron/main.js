@@ -128,23 +128,17 @@ function launchProcess(process, argument, processName) {
       subpy = null;
       retries = 0;
 
-      if (code == 0) {
-        log(processName + ' server stopped!');
-        if (hadConnection) {
-          connectionLost();
-        }
-      } else {
-
+      var closeAction = ServerRuntime.classifyProcessClose(code, hadConnection, processName);
+      if (closeAction.tailLog) {
         getTailFromLogFile(LOGS_PATH);
-        if (parseInt(code) == 10){
-          sendErrorToWindow("Error creating Python Environment|");
-        } else if (!hadConnection) {
-          sendErrorToWindow("Error launching Python Server|");
-        } else {
-          connectionLost();
-        }
-        log(processName + ' server stopped with code: ' + code);
       }
+      if (closeAction.errorMessage != null) {
+        sendErrorToWindow(closeAction.errorMessage);
+      }
+      if (closeAction.connectionLost) {
+        connectionLost();
+      }
+      log(closeAction.logMessage);
     });
 
   } catch (ex) {

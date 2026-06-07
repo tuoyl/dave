@@ -118,6 +118,56 @@ function testParseProcessOutput() {
 }
 
 
+function testClassifyCleanProcessCloseWithoutConnection() {
+  assert.deepStrictEqual(Runtime.classifyProcessClose(0, false, 'Python'), {
+    tailLog: false,
+    errorMessage: null,
+    connectionLost: false,
+    logMessage: 'Python server stopped!',
+  });
+}
+
+
+function testClassifyCleanProcessCloseAfterConnection() {
+  assert.deepStrictEqual(Runtime.classifyProcessClose(0, true, 'Python'), {
+    tailLog: false,
+    errorMessage: null,
+    connectionLost: true,
+    logMessage: 'Python server stopped!',
+  });
+}
+
+
+function testClassifyEnvironmentCreationFailure() {
+  assert.deepStrictEqual(Runtime.classifyProcessClose(10, false, 'E&P'), {
+    tailLog: true,
+    errorMessage: 'Error creating Python Environment|',
+    connectionLost: false,
+    logMessage: 'E&P server stopped with code: 10',
+  });
+}
+
+
+function testClassifyLaunchFailureBeforeConnection() {
+  assert.deepStrictEqual(Runtime.classifyProcessClose(1, false, 'Python'), {
+    tailLog: true,
+    errorMessage: 'Error launching Python Server|',
+    connectionLost: false,
+    logMessage: 'Python server stopped with code: 1',
+  });
+}
+
+
+function testClassifyConnectionLossAfterStartup() {
+  assert.deepStrictEqual(Runtime.classifyProcessClose(1, true, 'Python'), {
+    tailLog: true,
+    errorMessage: null,
+    connectionLost: true,
+    logMessage: 'Python server stopped with code: 1',
+  });
+}
+
+
 testGetPythonServerPort();
 testExpandHomePath();
 testGetLogDirectory();
@@ -126,5 +176,10 @@ testBuildEnvironmentLaunchPlan();
 testBuildDisabledLaunchPlan();
 testSplitProcessOutputMessages();
 testParseProcessOutput();
+testClassifyCleanProcessCloseWithoutConnection();
+testClassifyCleanProcessCloseAfterConnection();
+testClassifyEnvironmentCreationFailure();
+testClassifyLaunchFailureBeforeConnection();
+testClassifyConnectionLossAfterStartup();
 
 console.log('server_runtime tests passed');

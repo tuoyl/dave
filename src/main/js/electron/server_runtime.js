@@ -106,8 +106,38 @@ function parseProcessOutput(data, processName) {
 }
 
 
+function classifyProcessClose(code, hadConnection, processName) {
+  if (code == 0) {
+    return {
+      tailLog: false,
+      errorMessage: null,
+      connectionLost: Boolean(hadConnection),
+      logMessage: processName + " server stopped!",
+    };
+  }
+
+  var errorMessage = null;
+  var connectionLost = false;
+  if (parseInt(code, 10) === 10) {
+    errorMessage = "Error creating Python Environment|";
+  } else if (!hadConnection) {
+    errorMessage = "Error launching Python Server|";
+  } else {
+    connectionLost = true;
+  }
+
+  return {
+    tailLog: true,
+    errorMessage: errorMessage,
+    connectionLost: connectionLost,
+    logMessage: processName + " server stopped with code: " + code,
+  };
+}
+
+
 module.exports = {
   buildServerLaunchPlan: buildServerLaunchPlan,
+  classifyProcessClose: classifyProcessClose,
   expandHomePath: expandHomePath,
   getLogDirectory: getLogDirectory,
   getPythonServerPort: getPythonServerPort,
