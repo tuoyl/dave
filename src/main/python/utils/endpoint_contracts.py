@@ -222,6 +222,7 @@ JSON_FIELD_SCHEMAS = {
     "get_plot_data": {
         "axis_list": ("axis",),
         "filter_list": ("filters",),
+        "plot_style": ("styles",),
     },
     "get_lightcurve": {
         "axis_pair": ("axis",),

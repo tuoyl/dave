@@ -183,6 +183,12 @@ def plot_config_field_schema_cases():
             yield endpoint, field, expected_schema
 
 
+def plot_style_field_schema_cases():
+    for endpoint, field, expected_schema in json_field_schema_cases():
+        if expected_schema == "plot_style":
+            yield endpoint, field, expected_schema
+
+
 def invalid_schema_value(field, expected_schema):
     if expected_schema == "axis_pair":
         return [{"table": "EVENTS", "column": "TIME"}], field, expected_schema
@@ -206,6 +212,8 @@ def invalid_schema_value(field, expected_schema):
         return [0, 1], field, expected_schema
     if expected_schema == "plot_config_list":
         return [None], "%s[0]" % field, "object"
+    if expected_schema == "plot_style":
+        return {}, "%s.type" % field, "style_item"
     if expected_schema == "prior_list":
         return [None], "%s[0]" % field, "object"
     if expected_schema == "sampling_params":
@@ -609,6 +617,26 @@ def test_json_contracts_reject_invalid_plot_config_filters(endpoint, field, expe
         "location": "json",
         "fields": [field_path],
         "expected_type": "object",
+    }
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(plot_style_field_schema_cases()))
+def test_json_contracts_reject_invalid_plot_style_types(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = {"type": None}
+    field_path = "%s.type" % field
+
+    response = client.post("/" + endpoint, json=payload)
+    payload = response.get_json()
+
+    assert response.status_code == 400
+    assert payload == {
+        "error": "Invalid JSON field '%s': expected string" % field_path,
+        "code": "invalid_json_field_schema",
+        "location": "json",
+        "fields": [field_path],
+        "expected_type": "string",
     }
 
 

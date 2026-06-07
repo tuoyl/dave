@@ -114,6 +114,7 @@ def require_json_field_schemas(payload, field_schemas):
         "numeric_list": _validate_numeric_list,
         "numeric_pair": _validate_numeric_pair,
         "numeric_triple": _validate_numeric_triple,
+        "plot_style": _validate_plot_style,
         "plot_config_list": _validate_plot_config_list,
         "prior_list": _validate_prior_list,
         "sampling_params": _validate_sampling_params,
@@ -245,6 +246,14 @@ def _validate_plot_config_list(value, field_name):
         if not isinstance(plot_config["filters"], list):
             _raise_invalid_json_field_schema("%s.filters" % item_path, "list")
         _validate_filter_list(plot_config["filters"], "%s.filters" % item_path)
+
+
+def _validate_plot_style(value, field_name):
+    type_path = "%s.type" % field_name
+    if "type" not in value:
+        _raise_invalid_json_field_schema(type_path, "style_item")
+    if not isinstance(value["type"], str) or not value["type"]:
+        _raise_invalid_json_field_schema(type_path, "string")
 
 
 def _validate_model_list(value, field_name):
