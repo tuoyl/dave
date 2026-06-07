@@ -15,6 +15,7 @@ from stingray.events import EventList as _EventList
 from stingray.gti import cross_two_gtis as _cross_two_gtis
 from stingray.gti import join_gtis as _join_gtis
 from stingray.varenergyspectrum import LagEnergySpectrum as _LagEnergySpectrum
+from stingray.utils import excess_variance as _excess_variance
 from stingray.pulse.search import (
     epoch_folding_search as _epoch_folding_search,
     phaseogram as _phaseogram,
@@ -101,6 +102,11 @@ def calculate_z2_detection_level(n, epsilon, ntrial):
 def calculate_poisson_confidence_interval(values, interval, sigma):
     """Return Poisson confidence bounds using Astropy's statistics API."""
     return _poisson_conf_interval(values, interval=interval, sigma=sigma)
+
+
+def calculate_excess_variance(lightcurve, normalization):
+    """Return excess variance metrics using the selected Stingray API."""
+    return _excess_variance(lightcurve, normalization=normalization)
 
 
 def calculate_z_n_search(times, frequencies, nbin, nharm, segment_size, weights):

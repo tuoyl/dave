@@ -11,11 +11,11 @@ import utils.dave_logger as logging
 import utils.dataset_cache as DsCache
 import model.dataset as DataSet
 from stingray.lightcurve import Lightcurve
-from stingray.utils import excess_variance
 from stingray.modeling import PSDLogLikelihood, PSDPosterior, PSDParEst
 from stingray.simulator import simulator
 from utils.stingray_compat import (
     calculate_epoch_folding_search,
+    calculate_excess_variance,
     calculate_lomb_scargle_periodogram,
     calculate_phaseogram,
     calculate_poisson_confidence_interval,
@@ -2588,10 +2588,10 @@ def lightcurve_meancount(lc):
     return lc.meancounts, np.std(lc.counts)
 
 def lightcurve_excvar(lc):
-    return excess_variance(lc, normalization='none')
+    return calculate_excess_variance(lc, normalization='none')
 
 def lightcurve_fractional_rms(lc):
-    return excess_variance(lc, normalization='fvar')
+    return calculate_excess_variance(lc, normalization='fvar')
 
 def get_means_from_array(array, elements_per_mean):
     split = np.array_split(array, math.floor(len(array) / elements_per_mean))

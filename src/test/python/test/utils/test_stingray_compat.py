@@ -3,6 +3,7 @@ import pytest
 
 from utils.stingray_compat import (
     calculate_epoch_folding_search,
+    calculate_excess_variance,
     calculate_lomb_scargle_periodogram,
     calculate_phaseogram,
     calculate_poisson_confidence_interval,
@@ -105,6 +106,23 @@ def test_calculate_poisson_confidence_interval():
     assert np.isfinite(err_low)
     assert np.isfinite(err_high)
     assert err_low < 4.0 < err_high
+
+
+def test_calculate_excess_variance_returns_metric_and_error():
+    counts = np.array([5, 20, 4, 22, 6, 19, 5, 21, 4, 20, 6, 23, 5, 19, 4, 22])
+    lightcurve = make_lightcurve(
+        np.arange(0.5, 16.5),
+        counts,
+        err=np.sqrt(counts),
+    )
+
+    absolute_value, absolute_error = calculate_excess_variance(lightcurve, normalization="none")
+    fractional_value, fractional_error = calculate_excess_variance(lightcurve, normalization="fvar")
+
+    assert np.isfinite(absolute_value)
+    assert np.isfinite(absolute_error)
+    assert np.isfinite(fractional_value)
+    assert np.isfinite(fractional_error)
 
 
 def test_pulse_search_adapters_preserve_frequency_grid():
