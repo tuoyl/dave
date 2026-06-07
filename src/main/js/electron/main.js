@@ -244,6 +244,10 @@ function sendErrorToWindow (msg){
     if (!errorShown) {
       errorShown = true;
       executeRendererFunction("showError", [msg]);
+      if (process.env.DAVE_ELECTRON_SMOKE_EXIT_ON_ERROR === '1') {
+        console.log('DAVE smoke observed error: ' + msg);
+        app.quit();
+      }
     } else {
       log(msg);
     }

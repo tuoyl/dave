@@ -2,7 +2,8 @@ var net = require('net');
 
 
 function checkPortInUse(port, callback) {
-  var server = net.createServer();
+  var hosts = ['127.0.0.1', null];
+  var index = 0;
   var finished = false;
 
   function finish(inUse, error) {
@@ -13,21 +14,36 @@ function checkPortInUse(port, callback) {
     callback(inUse, error || null);
   }
 
-  server.once('error', function(error) {
-    if (error.code === 'EADDRINUSE') {
-      finish(true, null);
-    } else {
-      finish(false, error);
-    }
-  });
-
-  server.once('listening', function() {
-    server.close(function() {
+  function checkNextHost() {
+    if (index >= hosts.length) {
       finish(false, null);
-    });
-  });
+      return;
+    }
 
-  server.listen(port);
+    var host = hosts[index];
+    index += 1;
+    var server = net.createServer();
+
+    server.once('error', function(error) {
+      if (error.code === 'EADDRINUSE') {
+        finish(true, null);
+      } else {
+        finish(false, error);
+      }
+    });
+
+    server.once('listening', function() {
+      server.close(checkNextHost);
+    });
+
+    if (host == null) {
+      server.listen(port);
+    } else {
+      server.listen(port, host);
+    }
+  }
+
+  checkNextHost();
 }
 
 

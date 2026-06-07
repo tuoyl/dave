@@ -44,8 +44,30 @@ function testPortInUse() {
 }
 
 
+function testLoopbackPortInUse() {
+  var server = net.createServer();
+
+  return new Promise(function(resolve, reject) {
+    server.listen(0, '127.0.0.1', function() {
+      var port = server.address().port;
+      checkPort(port)
+        .then(function(inUse) {
+          assert.strictEqual(inUse, true);
+          server.close(resolve);
+        })
+        .catch(function(error) {
+          server.close(function() {
+            reject(error);
+          });
+        });
+    });
+  });
+}
+
+
 testAvailablePort()
   .then(testPortInUse)
+  .then(testLoopbackPortInUse)
   .then(function() {
     console.log('port_checker tests passed');
   })

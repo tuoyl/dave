@@ -128,6 +128,7 @@ python -m pytest src/test/python/test/api/test_frontend_contract.py -q
 npm --prefix src/main/js/electron run check-electron-runtime
 npm --prefix src/main/js/electron run smoke-preload
 npm --prefix src/main/js/electron run smoke-app-startup
+npm --prefix src/main/js/electron run smoke-port-conflict
 DAVE_PYTHON_COMMAND=/path/to/dave-python npm --prefix src/main/js/electron run smoke-python-server
 ```
 
@@ -162,6 +163,11 @@ silently passing.
 `smoke-app-startup` starts the real Electron app entry point with a temporary
 configuration that connects to a controlled local HTTP server. It verifies the
 splash-triggered readiness probe and the subsequent main-window server load.
+
+`smoke-port-conflict` starts the real Electron app entry point while a temporary
+listener occupies the configured Python server port. It verifies that the
+Electron main process reports the port conflict through the same error path used
+by the splash UI.
 
 `smoke-python-server` starts the real Electron app entry point with a temporary
 configuration that launches the Python server process, waits for the main window
