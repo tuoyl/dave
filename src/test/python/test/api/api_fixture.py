@@ -44,3 +44,19 @@ def lightcurve_payload(filename=None, dt="16"):
         "baseline_opts": baseline_opts,
         "meanflux_opts": meanflux_opts,
     }
+
+
+def power_density_spectrum_payload(filename=None, dt="16"):
+    return {
+        "filename": filename if filename is not None else local_event_file(),
+        "bck_filename": "",
+        "gti_filename": "",
+        "filters": [],
+        "axis": event_axis(),
+        "dt": dt,
+        "nsegm": "1",
+        "segment_size": "0",
+        "norm": "leahy",
+        "type": "Sng",
+        "df": "0",
+    }
