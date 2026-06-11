@@ -12,6 +12,7 @@ def completed(returncode):
 def test_api_contract_checks_include_expected_phases():
     assert [check.name for check in API_CONTRACT_CHECKS] == [
         "compile-api-contracts",
+        "api-contract-runner-tests",
         "contract-assertions",
         "endpoint-contracts",
         "frontend-contracts",

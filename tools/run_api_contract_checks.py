@@ -22,13 +22,19 @@ API_CONTRACT_CHECKS: Tuple[Check, ...] = (
         (
             "-m",
             "py_compile",
+            "tools/run_api_contract_checks.py",
             "src/main/python/utils/endpoint_contracts.py",
             "src/test/python/test/api/contract_assertions.py",
             "src/test/python/test/api/test_contract_assertions.py",
             "src/test/python/test/api/test_endpoint_contracts.py",
             "src/test/python/test/api/test_frontend_contract.py",
             "src/test/python/test/api/test_server.py",
+            "src/test/python/test/tools/test_run_api_contract_checks.py",
         ),
+    ),
+    Check(
+        "api-contract-runner-tests",
+        ("-m", "pytest", "src/test/python/test/tools/test_run_api_contract_checks.py", "-q"),
     ),
     Check(
         "contract-assertions",
