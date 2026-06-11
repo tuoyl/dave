@@ -54,6 +54,17 @@ def get_frontend_service_methods():
     return re.findall(r'this\.([A-Za-z0-9_]+)\s*=\s*function', service_source)
 
 
+def get_service_method_body(service_source, method):
+    method_pattern = (
+        r'this\.%s\s*=\s*function[\s\S]*?'
+        r'(?=\n\s*this\.[A-Za-z0-9_]+\s*=\s*function|\n\s*log\("Service ready!"\);)'
+    ) % re.escape(method)
+    match = re.search(method_pattern, service_source)
+
+    assert match, "Service method not found: %s" % method
+    return match.group(0)
+
+
 def get_renderer_node_api_usages():
     usages = []
     roots = [
@@ -113,6 +124,41 @@ def assert_service_method_transport(service_source, method, endpoint, transport)
         raise AssertionError("Unsupported service transport: %s" % transport)
 
 
+def assert_object_fields_are_forwarded(method_body, fields):
+    for field in fields:
+        assert re.search(r'\b%s\s*:\s*%s\b' % (re.escape(field), re.escape(field)), method_body)
+
+
+def assert_service_method_request_payload(service_source, method, endpoint, payload_contract):
+    method_body = get_service_method_body(service_source, method)
+    payload_kind = payload_contract["kind"]
+
+    if payload_kind == "form-data-argument":
+        argument = payload_contract["argument"]
+        assert re.search(r'\bdata\s*:\s*%s\b' % re.escape(argument), method_body)
+        assert re.search(r'\bcontentType\s*:\s*false\b', method_body)
+        assert re.search(r'\bprocessData\s*:\s*false\b', method_body)
+    elif payload_kind == "query-object":
+        assert_object_fields_are_forwarded(method_body, payload_contract["fields"])
+    elif payload_kind == "json-object-wrapper":
+        assert re.search(r'make_ajax_call\("%s"' % re.escape(endpoint), method_body)
+        assert_object_fields_are_forwarded(method_body, payload_contract["fields"])
+    elif payload_kind == "json-argument":
+        argument = payload_contract["argument"]
+        pattern = r'make_ajax_call\("%s",\s*%s\s*,' % (re.escape(endpoint), re.escape(argument))
+        assert re.search(pattern, method_body)
+    elif payload_kind == "json-null":
+        assert re.search(r'make_ajax_call\("%s",\s*null\s*,' % re.escape(endpoint), method_body)
+    elif payload_kind == "internal-json-helper":
+        argument = payload_contract["argument"]
+        assert re.search(r'\bdata\s*:\s*JSON\.stringify\(%s\b' % re.escape(argument), method_body)
+        assert "application/json" in method_body
+    elif payload_kind == "sse-none":
+        assert re.search(r'new EventSource\("\/%s"\)' % re.escape(endpoint), method_body)
+    else:
+        raise AssertionError("Unsupported service request payload kind: %s" % payload_kind)
+
+
 def test_frontend_service_method_names_are_unique():
     method_counts = Counter(get_frontend_service_methods())
     duplicates = sorted(method for method, count in method_counts.items() if count > 1)
@@ -142,6 +188,38 @@ def test_frontend_service_method_endpoints_have_success_response_contracts():
         assert endpoint in SUCCESS_RESPONSE_CONTRACTS, method
 
 
+def test_frontend_service_method_payload_contracts_are_supported_and_consistent():
+    supported_kinds = {
+        "form-data-argument",
+        "internal-json-helper",
+        "json-argument",
+        "json-null",
+        "json-object-wrapper",
+        "query-object",
+        "sse-none",
+    }
+
+    for method, contract in FRONTEND_SERVICE_METHOD_CONTRACTS.items():
+        endpoint = contract["endpoint"]
+        payload_contract = contract["request_payload"]
+        payload_kind = payload_contract["kind"]
+
+        assert payload_kind in supported_kinds, method
+
+        if payload_kind == "form-data-argument":
+            assert tuple(payload_contract.get("fields", FORM_REQUIRED_FIELDS[endpoint])) == FORM_REQUIRED_FIELDS[endpoint]
+        elif payload_kind == "query-object":
+            assert tuple(payload_contract["fields"]) == QUERY_REQUIRED_FIELDS[endpoint]
+        elif payload_kind == "json-object-wrapper":
+            assert set(payload_contract["fields"]).issubset(JSON_REQUIRED_FIELDS[endpoint])
+        elif payload_kind == "json-argument":
+            assert endpoint in JSON_REQUIRED_FIELDS
+        elif payload_kind in {"json-null", "sse-none"}:
+            assert endpoint in NO_REQUEST_FIELD_ENDPOINTS
+        elif payload_kind == "internal-json-helper":
+            assert endpoint is None
+
+
 def test_frontend_service_methods_route_to_declared_endpoints():
     service_source = get_service_source()
 
@@ -151,6 +229,18 @@ def test_frontend_service_methods_route_to_declared_endpoints():
             method,
             contract["endpoint"],
             contract["transport"],
+        )
+
+
+def test_frontend_service_methods_forward_declared_request_payloads():
+    service_source = get_service_source()
+
+    for method, contract in FRONTEND_SERVICE_METHOD_CONTRACTS.items():
+        assert_service_method_request_payload(
+            service_source,
+            method,
+            contract["endpoint"],
+            contract["request_payload"],
         )
 
 

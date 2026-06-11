@@ -6,122 +6,240 @@ FORM_REQUIRED_FIELDS = {
 FRONTEND_SERVICE_METHOD_CONTRACTS = {
     "upload_form_data": {
         "endpoint": "upload",
+        "request_payload": {
+            "argument": "formData",
+            "kind": "form-data-argument",
+        },
         "transport": "ajax-form",
     },
     "get_dataset_schema": {
         "endpoint": "get_dataset_schema",
+        "request_payload": {
+            "fields": ("filename",),
+            "kind": "query-object",
+        },
         "transport": "jquery-get",
     },
     "get_dataset_header": {
         "endpoint": "get_dataset_header",
+        "request_payload": {
+            "fields": ("filename",),
+            "kind": "query-object",
+        },
         "transport": "jquery-get",
     },
     "append_file_to_dataset": {
         "endpoint": "append_file_to_dataset",
+        "request_payload": {
+            "fields": ("filename", "nextfile"),
+            "kind": "json-object-wrapper",
+        },
         "transport": "ajax-json",
     },
     "apply_rmf_file_to_dataset": {
         "endpoint": "apply_rmf_file_to_dataset",
+        "request_payload": {
+            "fields": ("filename", "rmf_filename", "column"),
+            "kind": "query-object",
+        },
         "transport": "jquery-get",
     },
     "make_ajax_call": {
         "endpoint": None,
+        "request_payload": {
+            "argument": "data",
+            "kind": "internal-json-helper",
+        },
         "transport": "internal-json-helper",
     },
     "request_plot_data": {
         "endpoint": "get_plot_data",
+        "request_payload": {
+            "argument": "data",
+            "kind": "json-argument",
+        },
         "transport": "ajax-json",
     },
     "request_lightcurve": {
         "endpoint": "get_lightcurve",
+        "request_payload": {
+            "argument": "data",
+            "kind": "json-argument",
+        },
         "transport": "ajax-json",
     },
     "request_divided_lightcurves_from_colors": {
         "endpoint": "get_divided_lightcurves_from_colors",
+        "request_payload": {
+            "argument": "data",
+            "kind": "json-argument",
+        },
         "transport": "ajax-json",
     },
     "request_joined_lightcurves": {
         "endpoint": "get_joined_lightcurves",
+        "request_payload": {
+            "argument": "data",
+            "kind": "json-argument",
+        },
         "transport": "ajax-json",
     },
     "request_divided_lightcurve_ds": {
         "endpoint": "get_divided_lightcurve_ds",
+        "request_payload": {
+            "argument": "data",
+            "kind": "json-argument",
+        },
         "transport": "ajax-json",
     },
     "request_power_density_spectrum": {
         "endpoint": "get_power_density_spectrum",
+        "request_payload": {
+            "argument": "data",
+            "kind": "json-argument",
+        },
         "transport": "ajax-json",
     },
     "request_dynamical_spectrum": {
         "endpoint": "get_dynamical_spectrum",
+        "request_payload": {
+            "argument": "data",
+            "kind": "json-argument",
+        },
         "transport": "ajax-json",
     },
     "request_cross_spectrum": {
         "endpoint": "get_cross_spectrum",
+        "request_payload": {
+            "argument": "data",
+            "kind": "json-argument",
+        },
         "transport": "ajax-json",
     },
     "request_covariance_spectrum": {
         "endpoint": "get_covariance_spectrum",
+        "request_payload": {
+            "argument": "data",
+            "kind": "json-argument",
+        },
         "transport": "ajax-json",
     },
     "request_phase_lag_spectrum": {
         "endpoint": "get_phase_lag_spectrum",
+        "request_payload": {
+            "argument": "data",
+            "kind": "json-argument",
+        },
         "transport": "ajax-json",
     },
     "request_rms_spectrum": {
         "endpoint": "get_rms_spectrum",
+        "request_payload": {
+            "argument": "data",
+            "kind": "json-argument",
+        },
         "transport": "ajax-json",
     },
     "request_rms_vs_countrate": {
         "endpoint": "get_rms_vs_countrate",
+        "request_payload": {
+            "argument": "data",
+            "kind": "json-argument",
+        },
         "transport": "ajax-json",
     },
     "request_plot_data_from_models": {
         "endpoint": "get_plot_data_from_models",
+        "request_payload": {
+            "argument": "data",
+            "kind": "json-argument",
+        },
         "transport": "ajax-json",
     },
     "request_fit_powerspectrum_result": {
         "endpoint": "get_fit_powerspectrum_result",
+        "request_payload": {
+            "argument": "data",
+            "kind": "json-argument",
+        },
         "transport": "ajax-json",
     },
     "request_bootstrap_results": {
         "endpoint": "get_bootstrap_results",
+        "request_payload": {
+            "argument": "data",
+            "kind": "json-argument",
+        },
         "transport": "ajax-json",
     },
     "request_intermediate_files": {
         "endpoint": "get_intermediate_files",
+        "request_payload": {
+            "fields": ("filepaths",),
+            "kind": "json-object-wrapper",
+        },
         "transport": "ajax-json",
     },
     "request_bulk_analisys": {
         "endpoint": "bulk_analisys",
+        "request_payload": {
+            "argument": "data",
+            "kind": "json-argument",
+        },
         "transport": "ajax-json",
     },
     "set_config": {
         "endpoint": "set_config",
+        "request_payload": {
+            "argument": "config",
+            "kind": "json-argument",
+        },
         "transport": "ajax-json",
     },
     "clear_cache": {
         "endpoint": "clear_cache",
+        "request_payload": {
+            "kind": "json-null",
+        },
         "transport": "ajax-json",
     },
     "request_lomb_scargle_results": {
         "endpoint": "get_lomb_scargle_results",
+        "request_payload": {
+            "argument": "data",
+            "kind": "json-argument",
+        },
         "transport": "ajax-json",
     },
     "request_fit_lomb_scargle_result": {
         "endpoint": "get_fit_lomb_scargle_result",
+        "request_payload": {
+            "argument": "data",
+            "kind": "json-argument",
+        },
         "transport": "ajax-json",
     },
     "request_pulse_search": {
         "endpoint": "get_pulse_search",
+        "request_payload": {
+            "argument": "data",
+            "kind": "json-argument",
+        },
         "transport": "ajax-json",
     },
     "request_phaseogram": {
         "endpoint": "get_phaseogram",
+        "request_payload": {
+            "argument": "data",
+            "kind": "json-argument",
+        },
         "transport": "ajax-json",
     },
     "subscribe_to_server_messages": {
         "endpoint": "subscribe",
+        "request_payload": {
+            "kind": "sse-none",
+        },
         "transport": "sse",
     },
 }
