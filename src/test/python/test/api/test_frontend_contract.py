@@ -26,6 +26,8 @@ FIT_TAB_PANEL_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/resources/static/scripts/tabPanels/fitTabpanel.js"))
 PH_TAB_PANEL_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/resources/static/scripts/tabPanels/phTabpanel.js"))
+AGN_TAB_PANEL_JS = os.path.abspath(os.path.join(
+    APP_ROOT, "../../../main/resources/static/scripts/tabPanels/agnTabpanel.js"))
 ELECTRON_MAIN_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/js/electron/main.js"))
 RESOURCES_ROOT = os.path.abspath(os.path.join(APP_ROOT, "../../../main/resources"))
@@ -298,6 +300,49 @@ EXPECTED_PHASEOGRAM_CONTROL_PAYLOAD_METHODS = {
     ),
 }
 
+EXPECTED_AGN_PLOT_FACTORY_TOKENS = (
+    "this.agnPlot = new AgnPlot(",
+    "$.extend(true, {}, plotConfig)",
+    "this.getAGNDataFromServer",
+    "this.addPlot(this.agnPlot, false);",
+    "this.exVarConfPlot = new ConfidencePlot(",
+    "this.addPlot(this.exVarConfPlot, false);",
+    "this.fvarConfPlot = new ConfidencePlot(",
+    "this.addPlot(this.fvarConfPlot, false);",
+    "this.absRMSPlot = new Plot(",
+    "this.addPlot(this.absRMSPlot, false);",
+    "this.fracRMSPlot = new Plot(",
+    "this.addPlot(this.fracRMSPlot, false);",
+    "this.onVarianceValuesChanged();",
+)
+
+EXPECTED_AGN_DATA_REQUEST_TOKENS = (
+    "currentObj.currentRequest.abort();",
+    "currentObj.outputPanel.setPlotsReadyState(false);",
+    "currentObj.currentRequest = currentObj.service.request_lightcurve(paramsData, function( jsdata )",
+    "currentObj.agnPlot.setData(data);",
+    "currentObj.exVarConfPlot.setData([ data[7],",
+    "currentObj.fvarConfPlot.setData([ data[7],",
+    "currentObj.absRMSPlot.setData([ { values: data[9].values, error_values: data[10].values },",
+    "currentObj.fracRMSPlot.setData([ { values: data[9].values, error_values: data[10].values },",
+)
+
+EXPECTED_AGN_VARIANCE_PAYLOAD_TOKENS = (
+    "currentObj.agnPlot.plotConfig.variance_opts.min_counts = getInputIntValueCropped("
+    "currentObj.toolPanel.$html.find(\".inputMinPhotons\"),"
+    " currentObj.agnPlot.plotConfig.variance_opts.min_counts,"
+    " currentObj.variance_opts.min_counts.min, currentObj.variance_opts.min_counts.max);",
+    "currentObj.agnPlot.plotConfig.variance_opts.min_bins = getInputIntValueCropped("
+    "currentObj.toolPanel.$html.find(\".inputMinBins\"),"
+    " currentObj.agnPlot.plotConfig.variance_opts.min_bins,"
+    " currentObj.variance_opts.min_bins.min, currentObj.variance_opts.min_bins.max);",
+    "currentObj.agnPlot.plotConfig.variance_opts.mean_count = getInputIntValueCropped("
+    "currentObj.toolPanel.$html.find(\".inputMeanCount\"),"
+    " currentObj.agnPlot.plotConfig.variance_opts.mean_count,"
+    " currentObj.variance_opts.mean_count.min, currentObj.variance_opts.mean_count.max);",
+    "currentObj.agnPlot.onDatasetValuesChanged(currentObj.outputPanel.getFilters());",
+)
+
 EXPECTED_RENDERER_NODE_API_USAGES = []
 
 
@@ -324,6 +369,11 @@ def get_fit_tab_panel_source():
 def get_ph_tab_panel_source():
     with open(PH_TAB_PANEL_JS) as ph_tab_panel_file:
         return ph_tab_panel_file.read()
+
+
+def get_agn_tab_panel_source():
+    with open(AGN_TAB_PANEL_JS) as agn_tab_panel_file:
+        return agn_tab_panel_file.read()
 
 
 def get_plot_method_body(method):
@@ -371,6 +421,18 @@ def get_ph_tab_panel_method_body(method):
     match = re.search(method_pattern, ph_tab_panel_source)
 
     assert match, "PHTabPanel method not found: %s" % method
+    return match.group(0)
+
+
+def get_agn_tab_panel_method_body(method):
+    agn_tab_panel_source = get_agn_tab_panel_source()
+    method_pattern = (
+        r'this\.%s\s*=\s*function[\s\S]*?'
+        r'(?=\n\s*this\.[A-Za-z0-9_]+\s*=\s*function|\n\s*log\("AGNTabPanel ready! id: ")'
+    ) % re.escape(method)
+    match = re.search(method_pattern, agn_tab_panel_source)
+
+    assert match, "AGNTabPanel method not found: %s" % method
     return match.group(0)
 
 
@@ -679,6 +741,27 @@ def test_ph_panel_controls_update_phaseogram_payload_fields():
 
         for token in tokens:
             assert_js_contains(method_body, token)
+
+
+def test_agn_panel_plot_factories_bind_lightcurve_payload_source():
+    method_body = get_agn_tab_panel_method_body("createPlots")
+
+    for token in EXPECTED_AGN_PLOT_FACTORY_TOKENS:
+        assert_js_contains(method_body, token)
+
+
+def test_agn_panel_data_request_uses_current_payload_and_populates_derived_plots():
+    method_body = get_agn_tab_panel_method_body("getAGNDataFromServer")
+
+    for token in EXPECTED_AGN_DATA_REQUEST_TOKENS:
+        assert_js_contains(method_body, token)
+
+
+def test_agn_panel_variance_controls_update_request_payload():
+    method_body = get_agn_tab_panel_method_body("onVarianceValuesChanged")
+
+    for token in EXPECTED_AGN_VARIANCE_PAYLOAD_TOKENS:
+        assert_js_contains(method_body, token)
 
 
 def test_frontend_service_methods_match_declared_contracts():
