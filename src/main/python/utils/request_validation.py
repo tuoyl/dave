@@ -15,8 +15,14 @@ class RequestValidationError(BadRequest):
         super().__init__(description=message)
         self.error_code = error_code
         self.location = location
-        self.fields = list(fields) if fields else []
-        self.expected_type = expected_type
+        self.fields = [
+            field.strip()
+            for field in fields or []
+            if isinstance(field, str) and field.strip()
+        ]
+        if isinstance(expected_type, str):
+            expected_type = expected_type.strip()
+        self.expected_type = expected_type or None
 
     def to_payload(self):
         payload = {

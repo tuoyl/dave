@@ -45,6 +45,7 @@ from utils.endpoint_contracts import (
     REQUEST_VALIDATION_ERROR_CONTRACTS,
     SUCCESS_RESPONSE_CONTRACTS,
 )
+from utils.request_validation import RequestValidationError
 
 
 NUMERIC_PAYLOAD_FACTORIES = {
@@ -788,6 +789,24 @@ def test_request_validation_error_contracts_are_structured():
     for contract in REQUEST_VALIDATION_ERROR_CONTRACTS.values():
         assert contract["status"] == 400
         assert contract["location"] in {"body", "form", "json", "query"}
+
+
+def test_request_validation_error_payload_discards_blank_contract_strings():
+    error = RequestValidationError(
+        "Invalid numeric field 'dt': expected float",
+        "invalid_numeric_field",
+        "json",
+        fields=[" dt ", "   ", ""],
+        expected_type=" float ",
+    )
+
+    assert error.to_payload() == {
+        "error": "Invalid numeric field 'dt': expected float",
+        "code": "invalid_numeric_field",
+        "location": "json",
+        "fields": ["dt"],
+        "expected_type": "float",
+    }
 
 
 def test_endpoint_error_contracts_are_structured():
