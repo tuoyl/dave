@@ -128,6 +128,12 @@ Current Phase 4 helper checks:
 node --check src/main/js/electron/main.js
 npm --prefix src/main/js/electron test
 python -m pytest src/test/python/test/api/test_frontend_contract.py -q
+DAVE_PYTHON_COMMAND=/path/to/dave-python npm --prefix src/main/js/electron run smoke-phase4
+```
+
+Individual Phase 4 smoke checks for targeted diagnosis:
+
+```bash
 npm --prefix src/main/js/electron run check-electron-runtime
 npm --prefix src/main/js/electron run smoke-preload
 npm --prefix src/main/js/electron run smoke-app-startup
@@ -204,6 +210,10 @@ one timing/lightcurve request against the launched server, runs the existing
 Electron shutdown path, and verifies that the server port no longer responds.
 Set `DAVE_PYTHON_COMMAND` to the Python executable for the DAVE development
 environment.
+
+`smoke-phase4` runs the Electron runtime check and every current Phase 4 smoke
+runner in sequence. It requires `DAVE_PYTHON_COMMAND` or `PYTHON` to point at
+the DAVE development Python because it includes `smoke-python-server`.
 
 The frontend contract test also verifies that first-party renderer code no
 longer imports Electron APIs directly, and that the BrowserWindow is configured
