@@ -7,6 +7,7 @@ import re
 from utils.endpoint_contracts import (
     declared_contract_endpoints,
     FORM_REQUIRED_FIELDS,
+    FRONTEND_SERVICE_METHOD_CONTRACTS,
     JSON_REQUIRED_FIELDS,
     NO_REQUEST_FIELD_ENDPOINTS,
     QUERY_REQUIRED_FIELDS,
@@ -24,10 +25,14 @@ RESOURCES_ROOT = os.path.abspath(os.path.join(APP_ROOT, "../../../main/resources
 EXPECTED_RENDERER_NODE_API_USAGES = []
 
 
+def get_service_source():
+    with open(SERVICE_JS) as service_file:
+        return service_file.read()
+
+
 def get_frontend_service_endpoints():
     frontend_endpoints = set()
-    with open(SERVICE_JS) as service_file:
-        service_source = service_file.read()
+    service_source = get_service_source()
 
     frontend_endpoints.update(re.findall(r'make_ajax_call\("([^"]+)"', service_source))
     frontend_endpoints.update(re.findall(
@@ -44,8 +49,7 @@ def get_frontend_service_endpoints():
 
 
 def get_frontend_service_methods():
-    with open(SERVICE_JS) as service_file:
-        service_source = service_file.read()
+    service_source = get_service_source()
     return re.findall(r'this\.([A-Za-z0-9_]+)\s*=\s*function', service_source)
 
 
@@ -79,11 +83,66 @@ def get_flask_routes():
     return {rule.rule.lstrip("/") for rule in app.url_map.iter_rules()}
 
 
+def assert_service_method_transport(service_source, method, endpoint, transport):
+    method_prefix = r'this\.%s\s*=\s*function' % re.escape(method)
+
+    if transport == "internal-json-helper":
+        assert re.search(method_prefix, service_source)
+    elif transport == "ajax-json":
+        pattern = method_prefix + r'[\s\S]*?make_ajax_call\("%s"' % re.escape(endpoint)
+        assert re.search(pattern, service_source)
+    elif transport == "jquery-get":
+        pattern = (
+            method_prefix
+            + r'[\s\S]*?\$\.get\(\s*thisService\.base_url\s*\+\s*"\/%s"'
+            % re.escape(endpoint)
+        )
+        assert re.search(pattern, service_source)
+    elif transport == "ajax-form":
+        pattern = (
+            method_prefix
+            + r'[\s\S]*?url:\s*thisService\.base_url\s*\+\s*"\/%s"'
+            % re.escape(endpoint)
+        )
+        assert re.search(pattern, service_source)
+    elif transport == "sse":
+        pattern = method_prefix + r'[\s\S]*?new EventSource\("\/%s"\)' % re.escape(endpoint)
+        assert re.search(pattern, service_source)
+    else:
+        raise AssertionError("Unsupported service transport: %s" % transport)
+
+
 def test_frontend_service_method_names_are_unique():
     method_counts = Counter(get_frontend_service_methods())
     duplicates = sorted(method for method, count in method_counts.items() if count > 1)
 
     assert not duplicates
+
+
+def test_frontend_service_methods_match_declared_contracts():
+    assert set(get_frontend_service_methods()) == set(FRONTEND_SERVICE_METHOD_CONTRACTS)
+
+
+def test_frontend_service_method_endpoints_have_request_contracts():
+    declared_endpoints = declared_contract_endpoints()
+
+    for method, contract in FRONTEND_SERVICE_METHOD_CONTRACTS.items():
+        endpoint = contract["endpoint"]
+        if endpoint is None:
+            continue
+        assert endpoint in declared_endpoints, method
+
+
+def test_frontend_service_methods_route_to_declared_endpoints():
+    service_source = get_service_source()
+
+    for method, contract in FRONTEND_SERVICE_METHOD_CONTRACTS.items():
+        assert_service_method_transport(
+            service_source,
+            method,
+            contract["endpoint"],
+            contract["transport"],
+        )
 
 
 def test_renderer_node_api_usage_is_explicitly_inventoried():
