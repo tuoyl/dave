@@ -164,6 +164,31 @@ EXPECTED_SPECIALIZED_WORKFLOW_PLOT_FACTORY_CONTRACTS = {
     },
 }
 
+EXPECTED_RMF_WORKFLOW_PLOT_REGISTRATIONS = (
+    ("covarianceSpectrumPlot", "covariance"),
+    ("rmsEnergyPlot", "rmsEnergy"),
+    ("rmsCountRatePlot", "rmsCountRate"),
+    ("phaseLagPlot", "phaseLag"),
+)
+
+EXPECTED_RMF_WORKFLOW_ORCHESTRATION_TOKENS = (
+    "new CovariancePlot(",
+    "selectorKey: \"SRC\"",
+    "filename: projectConfig.filename",
+    "bck_filename: projectConfig.bckFilename",
+    "gti_filename: projectConfig.gtiFilename",
+    "this.service.request_covariance_spectrum",
+    "this.getRMSPlot ( projectConfig, projectConfig.filename, projectConfig.bckFilename,"
+    " projectConfig.gtiFilename, \"EVENTS\", \"PHA\", \"fullWidth\","
+    " \"RMS vs Energy\", null, \"energy\")",
+    "this.getRMSPlot ( projectConfig, projectConfig.filename, projectConfig.bckFilename,"
+    " projectConfig.gtiFilename, \"EVENTS\", \"PHA\", \"fullWidth\","
+    " \"RMS vs Count Rate\", null, \"countrate\")",
+    "this.getPhaseLagPlot ( projectConfig, projectConfig.filename, projectConfig.bckFilename,"
+    " projectConfig.gtiFilename, \"EVENTS\", \"PHA\", \"fullWidth\", \"Phase lag vs Energy\")",
+    "this.waitingPlotType = null;",
+)
+
 EXPECTED_RENDERER_NODE_API_USAGES = []
 
 
@@ -451,6 +476,22 @@ def test_specialized_workflow_plot_factories_bind_service_methods_to_payload_con
 
         for token in contract["payload_tokens"]:
             assert_js_contains(method_body, token)
+
+
+def test_rmf_workflow_orchestration_registers_expected_plots():
+    method_body = get_wf_output_panel_method_body("addRmfPlots")
+
+    for token in EXPECTED_RMF_WORKFLOW_ORCHESTRATION_TOKENS:
+        assert_js_contains(method_body, token)
+
+    for plot_variable, waiting_plot_type in EXPECTED_RMF_WORKFLOW_PLOT_REGISTRATIONS:
+        assert_js_contains(method_body, "this.plots.push(%s);" % plot_variable)
+        assert_js_contains(method_body, 'projectConfig.addPlotId(%s.id, "RMF");' % plot_variable)
+        assert_js_contains(method_body, 'if (this.waitingPlotType != "%s") { %s.hide(); }' % (
+            waiting_plot_type,
+            plot_variable,
+        ))
+        assert_js_contains(method_body, "this.appendPlot(%s, true);" % plot_variable)
 
 
 def test_frontend_service_methods_match_declared_contracts():
