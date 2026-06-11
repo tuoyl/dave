@@ -79,6 +79,18 @@ def test_series_list_contract_rejects_non_numeric_declared_numeric_values():
         assert_success_response_contract("get_power_density_spectrum", payload)
 
 
+def test_series_list_contract_rejects_non_finite_declared_numeric_values():
+    payload = [
+        {"values": [float("nan")]},
+        {"values": []},
+        {"values": []},
+        {"values": [""]},
+    ]
+
+    with pytest.raises(AssertionError, match="values must be finite"):
+        assert_success_response_contract("get_power_density_spectrum", payload)
+
+
 def test_series_list_contract_rejects_non_numeric_declared_numeric_error_values():
     payload = [
         {"values": []},
@@ -88,6 +100,18 @@ def test_series_list_contract_rejects_non_numeric_declared_numeric_error_values(
     ]
 
     with pytest.raises(AssertionError, match="error_values must be numeric"):
+        assert_success_response_contract("get_power_density_spectrum", payload)
+
+
+def test_series_list_contract_rejects_non_finite_declared_numeric_error_values():
+    payload = [
+        {"values": []},
+        {"values": [1.0], "error_values": [float("inf")]},
+        {"values": []},
+        {"values": [""]},
+    ]
+
+    with pytest.raises(AssertionError, match="error_values must be finite"):
         assert_success_response_contract("get_power_density_spectrum", payload)
 
 
@@ -117,6 +141,20 @@ def test_series_list_contract_rejects_non_numeric_declared_numeric_matrix_values
         assert_success_response_contract("get_cross_spectrum", payload)
 
 
+def test_series_list_contract_rejects_non_finite_declared_numeric_matrix_values():
+    payload = [
+        {"values": []},
+        {"values": []},
+        {"values": [[1.0], [float("nan")]]},
+        {"values": [[1.0], []]},
+        {"values": []},
+        {"values": [""]},
+    ]
+
+    with pytest.raises(AssertionError, match="values must be a finite numeric matrix"):
+        assert_success_response_contract("get_cross_spectrum", payload)
+
+
 def test_series_list_contract_rejects_non_numeric_declared_numeric_value_objects():
     payload = [
         {"values": []},
@@ -130,6 +168,19 @@ def test_series_list_contract_rejects_non_numeric_declared_numeric_value_objects
         assert_success_response_contract("get_dynamical_spectrum", payload)
 
 
+def test_series_list_contract_rejects_non_finite_declared_numeric_value_objects():
+    payload = [
+        {"values": []},
+        {"values": [{"values": [1.0]}, {"values": [float("inf")]}]},
+        {"values": []},
+        {"values": []},
+        {"values": [""]},
+    ]
+
+    with pytest.raises(AssertionError, match="values must be finite numeric value objects"):
+        assert_success_response_contract("get_dynamical_spectrum", payload)
+
+
 def test_series_list_contract_rejects_invalid_parameter_error_objects():
     payload = [
         {"values": [{"index": 0, "name": "amplitude", "err": ["not-numeric"]}]},
@@ -139,6 +190,31 @@ def test_series_list_contract_rejects_invalid_parameter_error_objects():
 
     with pytest.raises(AssertionError, match="values must be parameter error objects"):
         assert_success_response_contract("get_bootstrap_results", payload)
+
+
+def test_series_list_contract_rejects_non_finite_parameter_error_objects():
+    payload = [
+        {"values": [{"index": 0, "name": "amplitude", "err": [float("nan")]}]},
+        {"values": []},
+        {"values": []},
+    ]
+
+    with pytest.raises(AssertionError, match="values must be finite parameter error objects"):
+        assert_success_response_contract("get_bootstrap_results", payload)
+
+
+def test_series_list_contract_rejects_non_finite_declared_scalar_series():
+    payload = [
+        {"values": []},
+        {"values": []},
+        {"values": []},
+        {"values": []},
+        {"values": []},
+        {"values": float("inf")},
+    ]
+
+    with pytest.raises(AssertionError, match="values must be finite"):
+        assert_success_response_contract("get_rms_spectrum", payload)
 
 
 def test_fit_result_contract_allows_statistics_object():

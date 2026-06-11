@@ -30,6 +30,15 @@ ERROR_RESPONSE_CONTRACTS.update(ENDPOINT_ERROR_CONTRACTS)
 ERROR_RESPONSE_CONTRACTS.update(ENGINE_ERROR_CONTRACTS)
 
 
+def _is_finite_number(value):
+    if not isinstance(value, Number):
+        return False
+    try:
+        return isfinite(value)
+    except TypeError:
+        return False
+
+
 def _assert_series_payload(endpoint, payload, contract):
     series = contract["series"]
     scalar_series = set(contract.get("scalar_series", ()))
@@ -53,6 +62,9 @@ def _assert_series_payload(endpoint, payload, contract):
             assert isinstance(item["values"], Number), (
                 "%s series %s values must be a scalar number" % (endpoint, index)
             )
+            assert _is_finite_number(item["values"]), (
+                "%s series %s values must be finite" % (endpoint, index)
+            )
         else:
             assert isinstance(item["values"], list), (
                 "%s series %s values must be a list" % (endpoint, index)
@@ -61,12 +73,20 @@ def _assert_series_payload(endpoint, payload, contract):
                 assert all(isinstance(value, Number) for value in item["values"]), (
                     "%s series %s values must be numeric" % (endpoint, index)
                 )
+                assert all(_is_finite_number(value) for value in item["values"]), (
+                    "%s series %s values must be finite" % (endpoint, index)
+                )
             if series_name in numeric_matrix_series:
                 assert all(
                     isinstance(row, list)
                     and all(isinstance(value, Number) for value in row)
                     for row in item["values"]
                 ), "%s series %s values must be a numeric matrix" % (endpoint, index)
+                assert all(
+                    isinstance(row, list)
+                    and all(_is_finite_number(value) for value in row)
+                    for row in item["values"]
+                ), "%s series %s values must be a finite numeric matrix" % (endpoint, index)
             if series_name in numeric_value_object_series:
                 assert all(
                     isinstance(row, dict)
@@ -75,6 +95,13 @@ def _assert_series_payload(endpoint, payload, contract):
                     and all(isinstance(value, Number) for value in row["values"])
                     for row in item["values"]
                 ), "%s series %s values must be numeric value objects" % (endpoint, index)
+                assert all(
+                    isinstance(row, dict)
+                    and set(row) == {"values"}
+                    and isinstance(row["values"], list)
+                    and all(_is_finite_number(value) for value in row["values"])
+                    for row in item["values"]
+                ), "%s series %s values must be finite numeric value objects" % (endpoint, index)
             if series_name in parameter_error_object_series:
                 assert all(
                     isinstance(row, dict)
@@ -85,6 +112,11 @@ def _assert_series_payload(endpoint, payload, contract):
                     and all(isinstance(value, Number) for value in row["err"])
                     for row in item["values"]
                 ), "%s series %s values must be parameter error objects" % (endpoint, index)
+                assert all(
+                    _is_finite_number(row["index"])
+                    and all(_is_finite_number(value) for value in row["err"])
+                    for row in item["values"]
+                ), "%s series %s values must be finite parameter error objects" % (endpoint, index)
             if series_name in string_series:
                 assert all(isinstance(value, str) for value in item["values"]), (
                     "%s series %s values must be strings" % (endpoint, index)
@@ -103,6 +135,9 @@ def _assert_series_payload(endpoint, payload, contract):
                 if series_name in numeric_series:
                     assert all(isinstance(value, Number) for value in item["error_values"]), (
                         "%s series %s error_values must be numeric" % (endpoint, index)
+                    )
+                    assert all(_is_finite_number(value) for value in item["error_values"]), (
+                        "%s series %s error_values must be finite" % (endpoint, index)
                     )
 
 
