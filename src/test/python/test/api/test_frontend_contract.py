@@ -101,6 +101,69 @@ EXPECTED_WORKFLOW_PLOT_FACTORY_CONTRACTS = {
     },
 }
 
+EXPECTED_SPECIALIZED_WORKFLOW_PLOT_FACTORY_CONTRACTS = {
+    "getJoinedLightCurvesPlot": {
+        "plot_constructor": "new Plot(",
+        "service_tokens": ("this.service.request_joined_lightcurves",),
+        "payload_tokens": (
+            "lc0_filename: lc0_filename",
+            "lc1_filename: lc1_filename",
+            "lc0_bck_filename: lc0_bck_filename",
+            "lc1_bck_filename: lc1_bck_filename",
+            "axis: [ { table: \"RATE\", column:CONFIG.TIME_COLUMN },"
+            " { table: \"RATE\", column:\"PHA\" } ]",
+        ),
+    },
+    "getJoinedLightCurvesFromColorsPlot": {
+        "plot_constructor": "new Plot(",
+        "service_tokens": (
+            "this.service.request_divided_lightcurves_from_colors",
+            "this.getDividedLightCurvesFromColorsDataFromServer",
+        ),
+        "payload_tokens": (
+            "id: id",
+            "selectorKey: selectorKey",
+            "filename: filename",
+            "bck_filename: bck_filename",
+            "gti_filename: gti_filename",
+            "axis: [ { table: tableName, column:CONFIG.TIME_COLUMN },"
+            " { table: tableName, column:\"PHA\" } ]",
+            "mandatoryFilters: mandatoryFilters",
+            "linkedPlotId: (isNull(linkedPlot)) ? null : linkedPlot.id",
+        ),
+    },
+    "getPhaseLagPlot": {
+        "plot_constructor": "new PhaseLagPlot(",
+        "service_tokens": ("this.service.request_phase_lag_spectrum",),
+        "payload_tokens": (
+            "selectorKey: \"SRC\"",
+            "filename: filename",
+            "bck_filename: bck_filename",
+            "gti_filename: gti_filename",
+            "axis: [ { table: tableName, column:CONFIG.TIME_COLUMN },"
+            " { table: tableName, column:columnName } ]",
+            "mandatoryFilters: mandatoryFilters",
+        ),
+    },
+    "getRMSPlot": {
+        "plot_constructor": "new RmsPlot(",
+        "service_tokens": (
+            "this.service.request_rms_spectrum",
+            "this.service.request_rms_vs_countrate",
+        ),
+        "payload_tokens": (
+            "selectorKey: \"SRC\"",
+            "filename: filename",
+            "bck_filename: bck_filename",
+            "gti_filename: gti_filename",
+            "axis: [ { table: tableName, column:CONFIG.TIME_COLUMN },"
+            " { table: tableName, column:columnName } ]",
+            "mandatoryFilters: mandatoryFilters",
+            "x_axis_type: x_axis_type",
+        ),
+    },
+}
+
 EXPECTED_RENDERER_NODE_API_USAGES = []
 
 
@@ -372,6 +435,19 @@ def test_workflow_plot_factories_bind_service_methods_to_payload_configs():
 
         assert contract["plot_constructor"] in method_body
         assert "this.service.%s" % contract["service_method"] in method_body
+
+        for token in contract["payload_tokens"]:
+            assert_js_contains(method_body, token)
+
+
+def test_specialized_workflow_plot_factories_bind_service_methods_to_payload_configs():
+    for method, contract in EXPECTED_SPECIALIZED_WORKFLOW_PLOT_FACTORY_CONTRACTS.items():
+        method_body = get_wf_output_panel_method_body(method)
+
+        assert contract["plot_constructor"] in method_body
+
+        for service_token in contract["service_tokens"]:
+            assert service_token in method_body
 
         for token in contract["payload_tokens"]:
             assert_js_contains(method_body, token)
