@@ -13,6 +13,17 @@ function getPythonServerPort(pythonUrl) {
 }
 
 
+function buildServerUrl(baseUrl, endpointPath) {
+  if (typeof baseUrl !== "string" || baseUrl.length === 0) {
+    throw new Error("Invalid Python server URL: " + baseUrl);
+  }
+  if (typeof endpointPath !== "string" || endpointPath.length === 0) {
+    return baseUrl;
+  }
+  return baseUrl.replace(/\/+$/, "") + "/" + endpointPath.replace(/^\/+/, "");
+}
+
+
 function expandHomePath(value, homeDir) {
   if (typeof value !== "string") {
     return value;
@@ -185,6 +196,7 @@ function buildRendererFunctionCall(functionName, args) {
 
 module.exports = {
   buildRendererFunctionCall: buildRendererFunctionCall,
+  buildServerUrl: buildServerUrl,
   buildServerLaunchPlan: buildServerLaunchPlan,
   classifyProcessClose: classifyProcessClose,
   expandHomePath: expandHomePath,

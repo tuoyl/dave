@@ -12,6 +12,29 @@ function testGetPythonServerPort() {
 }
 
 
+function testBuildServerUrl() {
+  assert.strictEqual(
+    Runtime.buildServerUrl('http://localhost:5000', '/shutdown'),
+    'http://localhost:5000/shutdown'
+  );
+  assert.strictEqual(
+    Runtime.buildServerUrl('http://localhost:5000/', '/shutdown'),
+    'http://localhost:5000/shutdown'
+  );
+  assert.strictEqual(
+    Runtime.buildServerUrl('http://localhost:5000/api/', 'shutdown'),
+    'http://localhost:5000/api/shutdown'
+  );
+  assert.strictEqual(
+    Runtime.buildServerUrl('http://localhost:5000', ''),
+    'http://localhost:5000'
+  );
+  assert.throws(function () {
+    Runtime.buildServerUrl('', '/shutdown');
+  }, /Invalid Python server URL/);
+}
+
+
 function testExpandHomePath() {
   assert.strictEqual(Runtime.expandHomePath('$HOME/dave.log', '/home/tester'), '/home/tester/dave.log');
   assert.strictEqual(Runtime.expandHomePath('/tmp/dave.log', '/home/tester'), '/tmp/dave.log');
@@ -219,6 +242,7 @@ function testBuildRendererFunctionCallRejectsInvalidFunctionName() {
 
 
 testGetPythonServerPort();
+testBuildServerUrl();
 testExpandHomePath();
 testGetLogDirectory();
 testBuildPythonLaunchPlan();

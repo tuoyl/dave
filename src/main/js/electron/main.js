@@ -333,7 +333,7 @@ function stop (){
 function sendkillToServer (){
   connected = false;
   try {
-    HttpClient.get(PYTHON_URL + '/shutdown', function (error, response, body) {
+    HttpClient.get(ServerRuntime.buildServerUrl(PYTHON_URL, '/shutdown'), function (error, response, body) {
       setTimeout (function(){
                     killServer();
                     delayedQuit();
