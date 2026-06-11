@@ -20,6 +20,8 @@ SERVICE_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/resources/static/scripts/service.js"))
 PLOT_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/resources/static/scripts/plots/plot.js"))
+WF_OUTPUT_PANEL_JS = os.path.abspath(os.path.join(
+    APP_ROOT, "../../../main/resources/static/scripts/outputPanels/wfOutputPanel.js"))
 ELECTRON_MAIN_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/js/electron/main.js"))
 RESOURCES_ROOT = os.path.abspath(os.path.join(APP_ROOT, "../../../main/resources"))
@@ -57,6 +59,48 @@ EXPECTED_FRONTEND_SERVICE_METHOD_USAGE_COUNTS = Counter({
     "upload_form_data": 13,
 })
 
+EXPECTED_WORKFLOW_PLOT_FACTORY_CONTRACTS = {
+    "getLightCurvePlot": {
+        "plot_constructor": "new LcPlot(",
+        "service_method": "request_lightcurve",
+        "payload_tokens": (
+            "selectorKey: selectorKey",
+            "filename: filename",
+            "bck_filename: bck_filename",
+            "gti_filename: gti_filename",
+            "axis: [ { table: tableName, column:CONFIG.TIME_COLUMN },"
+            " { table: tableName, column:\"PHA\" } ]",
+            "mandatoryFilters: mandatoryFilters",
+        ),
+    },
+    "getPDSPlot": {
+        "plot_constructor": "new PDSPlot(",
+        "service_method": "request_power_density_spectrum",
+        "payload_tokens": (
+            "selectorKey: selectorKey",
+            "filename: filename",
+            "bck_filename: bck_filename",
+            "gti_filename: gti_filename",
+            "axis: [ { table: tableName, column:CONFIG.TIME_COLUMN },"
+            " { table: tableName, column:columnName } ]",
+            "mandatoryFilters: mandatoryFilters",
+        ),
+    },
+    "getDynamicalSpectrumPlot": {
+        "plot_constructor": "new DynSpPlot(",
+        "service_method": "request_dynamical_spectrum",
+        "payload_tokens": (
+            "selectorKey: selectorKey",
+            "filename: filename",
+            "bck_filename: bck_filename",
+            "gti_filename: gti_filename",
+            "axis: [ { table: tableName, column:CONFIG.TIME_COLUMN },"
+            " { table: tableName, column:columnName } ]",
+            "mandatoryFilters: mandatoryFilters",
+        ),
+    },
+}
+
 EXPECTED_RENDERER_NODE_API_USAGES = []
 
 
@@ -70,6 +114,11 @@ def get_plot_source():
         return plot_file.read()
 
 
+def get_wf_output_panel_source():
+    with open(WF_OUTPUT_PANEL_JS) as wf_output_panel_file:
+        return wf_output_panel_file.read()
+
+
 def get_plot_method_body(method):
     plot_source = get_plot_source()
     method_pattern = (
@@ -80,6 +129,26 @@ def get_plot_method_body(method):
 
     assert match, "Plot method not found: %s" % method
     return match.group(0)
+
+
+def get_wf_output_panel_method_body(method):
+    wf_output_panel_source = get_wf_output_panel_source()
+    method_pattern = (
+        r'this\.%s\s*=\s*function[\s\S]*?'
+        r'(?=\n\s*this\.[A-Za-z0-9_]+\s*=\s*function|\n\s*log \("Workflow Output panel ready!!"\);)'
+    ) % re.escape(method)
+    match = re.search(method_pattern, wf_output_panel_source)
+
+    assert match, "WfOutputPanel method not found: %s" % method
+    return match.group(0)
+
+
+def compact_js(source):
+    return re.sub(r"\s+", "", source)
+
+
+def assert_js_contains(source, token):
+    assert compact_js(token) in compact_js(source)
 
 
 def get_frontend_service_endpoints():
@@ -295,6 +364,17 @@ def test_plot_update_plot_config_writes_bin_size_to_request_payload():
 
     assert "var binSize = this.getBinSize();" in method_body
     assert "this.plotConfig.dt = binSize;" in method_body
+
+
+def test_workflow_plot_factories_bind_service_methods_to_payload_configs():
+    for method, contract in EXPECTED_WORKFLOW_PLOT_FACTORY_CONTRACTS.items():
+        method_body = get_wf_output_panel_method_body(method)
+
+        assert contract["plot_constructor"] in method_body
+        assert "this.service.%s" % contract["service_method"] in method_body
+
+        for token in contract["payload_tokens"]:
+            assert_js_contains(method_body, token)
 
 
 def test_frontend_service_methods_match_declared_contracts():
