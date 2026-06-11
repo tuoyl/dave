@@ -36,6 +36,8 @@ FILE_SELECTOR_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/resources/static/scripts/selectors/fileSelector.js"))
 ELECTRON_MAIN_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/js/electron/main.js"))
+ELECTRON_PRELOAD_BRIDGE_JS = os.path.abspath(os.path.join(
+    APP_ROOT, "../../../main/js/electron/preload_bridge.js"))
 ELECTRON_WINDOW_OPTIONS_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/js/electron/electron_window_options.js"))
 RESOURCES_ROOT = os.path.abspath(os.path.join(APP_ROOT, "../../../main/resources"))
@@ -678,6 +680,28 @@ def get_renderer_node_api_usages():
     return usages
 
 
+def get_renderer_electron_event_names():
+    event_names = set()
+    event_patterns = (
+        r"sendEventToElectron\(\s*['\"]([^'\"]+)['\"]\s*\)",
+        r"window\.daveElectron\.send\(\s*['\"]([^'\"]+)['\"]\s*\)",
+    )
+
+    for _, source in iter_first_party_frontend_sources():
+        for pattern in event_patterns:
+            event_names.update(re.findall(pattern, source))
+    return event_names
+
+
+def get_preload_allowed_ipc_event_names():
+    with open(ELECTRON_PRELOAD_BRIDGE_JS) as preload_bridge_file:
+        source = preload_bridge_file.read()
+
+    match = re.search(r"ALLOWED_IPC_EVENTS\s*=\s*\[([\s\S]*?)\];", source)
+    assert match
+    return set(re.findall(r"['\"]([^'\"]+)['\"]", match.group(1)))
+
+
 def get_flask_routes():
     app = create_app(testing=True)
     return {rule.rule.lstrip("/") for rule in app.url_map.iter_rules()}
@@ -1057,6 +1081,14 @@ def test_subscribe_service_method_preserves_message_handler():
 
 def test_renderer_node_api_usage_is_explicitly_inventoried():
     assert get_renderer_node_api_usages() == EXPECTED_RENDERER_NODE_API_USAGES
+
+
+def test_renderer_electron_events_are_allowed_by_preload_bridge():
+    renderer_events = get_renderer_electron_event_names()
+    allowed_events = get_preload_allowed_ipc_event_names()
+
+    assert renderer_events
+    assert not sorted(renderer_events - allowed_events)
 
 
 def test_electron_browser_window_uses_preload_bridge():

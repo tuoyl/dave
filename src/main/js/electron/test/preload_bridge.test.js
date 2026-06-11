@@ -39,6 +39,41 @@ function testCreateDaveElectronApi() {
 }
 
 
+function testAllowedIpcEventsIncludeRendererEvents() {
+  [
+    'connectedToServer',
+    'disableLogError',
+    'enableLogError',
+    'onBrowserReady',
+    'relaunchServer',
+  ].forEach(function(eventName) {
+    assert.strictEqual(PreloadBridge.isAllowedIpcEvent(eventName), true);
+  });
+}
+
+
+function testAllowedIpcEventsIncludePreloadSmokeEvents() {
+  [
+    'preload-smoke-fail-missing-bridge',
+    'preload-smoke-fail-require-available',
+    'preload-smoke-ok',
+  ].forEach(function(eventName) {
+    assert.strictEqual(PreloadBridge.isAllowedIpcEvent(eventName), true);
+  });
+}
+
+
+function testRejectsUnsupportedIpcEvent() {
+  var fake = createFakeElectron();
+  var api = PreloadBridge.createDaveElectronApi(fake.electron);
+
+  assert.throws(function() {
+    api.send('arbitraryEvent');
+  }, /Unsupported Electron IPC event/);
+  assert.deepStrictEqual(fake.calls.sentEvents, []);
+}
+
+
 function testInstallFallsBackToWindowApi() {
   var fake = createFakeElectron();
   var targetWindow = {};
@@ -69,6 +104,9 @@ function testInstallUsesContextBridgeWhenAvailable() {
 
 
 testCreateDaveElectronApi();
+testAllowedIpcEventsIncludeRendererEvents();
+testAllowedIpcEventsIncludePreloadSmokeEvents();
+testRejectsUnsupportedIpcEvent();
 testInstallFallsBackToWindowApi();
 testInstallUsesContextBridgeWhenAvailable();
 
