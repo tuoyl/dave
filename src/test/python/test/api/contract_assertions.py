@@ -221,6 +221,9 @@ def assert_success_response_contract(endpoint, payload):
         for hdu_name, columns in payload.items():
             assert isinstance(columns, dict), "%s.%s must be a column map" % (endpoint, hdu_name)
             for column_name, column_schema in columns.items():
+                assert isinstance(column_name, str), (
+                    "%s.%s column name must be a string" % (endpoint, hdu_name)
+                )
                 assert isinstance(column_schema, dict), (
                     "%s.%s.%s must be a schema object" % (endpoint, hdu_name, column_name)
                 )

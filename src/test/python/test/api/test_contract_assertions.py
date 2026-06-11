@@ -212,6 +212,17 @@ def test_bulk_analysis_contract_rejects_non_string_filenames():
         assert_success_response_contract("bulk_analisys", payload)
 
 
+def test_hdu_column_schema_contract_rejects_non_string_column_names():
+    payload = {
+        "EVENTS": {
+            1: {"type": "float"},
+        },
+    }
+
+    with pytest.raises(AssertionError, match="column name must be a string"):
+        assert_success_response_contract("get_dataset_schema", payload)
+
+
 def test_error_response_contract_accepts_structured_validation_errors():
     payload = {
         "error": "Invalid numeric field 'dt': expected float",
