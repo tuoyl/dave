@@ -226,9 +226,13 @@ def assert_error_response_contract(
     assert payload["location"] == contract["location"]
     assert isinstance(payload["error"], str)
     assert payload["error"], "%s error message must not be empty" % error_code
+    assert payload["error"].strip(), "%s error message must not be blank" % error_code
     assert isinstance(payload["fields"], list)
     assert all(isinstance(field, str) for field in payload["fields"]), (
         "%s error fields must be strings" % error_code
+    )
+    assert all(field.strip() for field in payload["fields"]), (
+        "%s error fields must not be blank" % error_code
     )
     assert set(payload).issubset({"error", "code", "location", "fields", "expected_type"})
 
@@ -236,13 +240,16 @@ def assert_error_response_contract(
         assert payload["error"] == expected_error
     if expected_fields is not None:
         assert payload["fields"] == list(expected_fields)
-    if expected_type is not None:
-        assert payload.get("expected_type") == expected_type
-    elif "expected_type" in payload:
+    if "expected_type" in payload:
         assert isinstance(payload["expected_type"], str), (
             "%s expected_type must be a string" % error_code
         )
+        assert payload["expected_type"].strip(), (
+            "%s expected_type must not be blank" % error_code
+        )
         assert error_code in {"invalid_numeric_field", "invalid_json_field_type", "invalid_json_field_schema"}
+    if expected_type is not None:
+        assert payload.get("expected_type") == expected_type
 
 
 def assert_success_response_contract(endpoint, payload):
