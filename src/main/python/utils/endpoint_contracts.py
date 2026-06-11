@@ -533,6 +533,7 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "kind": "series-list",
         "series": ("frequency", "power_by_time", "time", "duration", "warnings"),
         "numeric_series": ("frequency", "time", "duration"),
+        "numeric_value_object_series": ("power_by_time",),
         "string_series": ("warnings",),
     },
     "get_lomb_scargle_results": {
@@ -554,6 +555,7 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "kind": "series-list",
         "series": ("phaseogram", "phases", "times", "mean_phases", "profile", "error_dist"),
         "numeric_series": ("phases", "times", "mean_phases", "profile", "error_dist"),
+        "numeric_matrix_series": ("phaseogram",),
     },
     "get_divided_lightcurves_from_colors": {
         "kind": "series-list",
@@ -564,6 +566,7 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "kind": "series-list",
         "series": ("frequency", "power", "time_lag", "coherence", "duration", "warnings"),
         "numeric_series": ("frequency", "power", "duration"),
+        "numeric_matrix_series": ("time_lag", "coherence"),
         "string_series": ("warnings",),
     },
     "get_covariance_spectrum": {

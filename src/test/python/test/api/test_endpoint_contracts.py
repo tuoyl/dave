@@ -994,6 +994,10 @@ def test_success_response_contracts_belong_to_declared_endpoints():
                 assert set(contract["scalar_series"]).issubset(contract["series"])
             if "numeric_series" in contract:
                 assert set(contract["numeric_series"]).issubset(contract["series"])
+            if "numeric_matrix_series" in contract:
+                assert set(contract["numeric_matrix_series"]).issubset(contract["series"])
+            if "numeric_value_object_series" in contract:
+                assert set(contract["numeric_value_object_series"]).issubset(contract["series"])
             if "string_series" in contract:
                 assert set(contract["string_series"]).issubset(contract["series"])
         if "required_top_level" in contract:

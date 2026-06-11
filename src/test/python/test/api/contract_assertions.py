@@ -22,6 +22,8 @@ def _assert_series_payload(endpoint, payload, contract):
     series = contract["series"]
     scalar_series = set(contract.get("scalar_series", ()))
     numeric_series = set(contract.get("numeric_series", ()))
+    numeric_matrix_series = set(contract.get("numeric_matrix_series", ()))
+    numeric_value_object_series = set(contract.get("numeric_value_object_series", ()))
     string_series = set(contract.get("string_series", ()))
 
     assert isinstance(payload, list), "%s response must be a series list" % endpoint
@@ -46,6 +48,20 @@ def _assert_series_payload(endpoint, payload, contract):
                 assert all(isinstance(value, Number) for value in item["values"]), (
                     "%s series %s values must be numeric" % (endpoint, index)
                 )
+            if series_name in numeric_matrix_series:
+                assert all(
+                    isinstance(row, list)
+                    and all(isinstance(value, Number) for value in row)
+                    for row in item["values"]
+                ), "%s series %s values must be a numeric matrix" % (endpoint, index)
+            if series_name in numeric_value_object_series:
+                assert all(
+                    isinstance(row, dict)
+                    and set(row) == {"values"}
+                    and isinstance(row["values"], list)
+                    and all(isinstance(value, Number) for value in row["values"])
+                    for row in item["values"]
+                ), "%s series %s values must be numeric value objects" % (endpoint, index)
             if series_name in string_series:
                 assert all(isinstance(value, str) for value in item["values"]), (
                     "%s series %s values must be strings" % (endpoint, index)

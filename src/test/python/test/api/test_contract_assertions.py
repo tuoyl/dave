@@ -103,6 +103,33 @@ def test_series_list_contract_rejects_non_string_declared_string_values():
         assert_success_response_contract("get_power_density_spectrum", payload)
 
 
+def test_series_list_contract_rejects_non_numeric_declared_numeric_matrix_values():
+    payload = [
+        {"values": []},
+        {"values": []},
+        {"values": [[1.0], ["not-numeric"]]},
+        {"values": [[1.0], []]},
+        {"values": []},
+        {"values": [""]},
+    ]
+
+    with pytest.raises(AssertionError, match="values must be a numeric matrix"):
+        assert_success_response_contract("get_cross_spectrum", payload)
+
+
+def test_series_list_contract_rejects_non_numeric_declared_numeric_value_objects():
+    payload = [
+        {"values": []},
+        {"values": [{"values": [1.0]}, {"values": ["not-numeric"]}]},
+        {"values": []},
+        {"values": []},
+        {"values": [""]},
+    ]
+
+    with pytest.raises(AssertionError, match="values must be numeric value objects"):
+        assert_success_response_contract("get_dynamical_spectrum", payload)
+
+
 def test_fit_result_contract_allows_statistics_object():
     payload = [
         {"values": [{"name": "amplitude", "opt": 1.0}]},
