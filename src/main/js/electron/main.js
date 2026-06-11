@@ -199,7 +199,7 @@ function connectToServer (){
 function createWindow (splash_path){
   console.log('Creating splash: ' + splash_path);
   mainWindow = new BrowserWindow(windowParams);
-  mainWindow.loadURL("file://" + __dirname + splash_path);
+  mainWindow.loadURL(ServerRuntime.buildLocalFileUrl(__dirname, splash_path));
   mainWindow.on('closed', function() { stop(); });
   //mainWindow.webContents.openDevTools();
 }

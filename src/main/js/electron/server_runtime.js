@@ -24,6 +24,33 @@ function buildServerUrl(baseUrl, endpointPath) {
 }
 
 
+function encodeFileUrlPath(filePath) {
+  var normalized = filePath.replace(/\\/g, "/");
+  var encoded = normalized.split("/").map(function(part) {
+    return encodeURIComponent(part);
+  }).join("/");
+  return encoded.replace(/^\/?([A-Za-z])%3A\//, "/$1:/");
+}
+
+
+function buildLocalFileUrl(baseDir, relativePath) {
+  if (typeof baseDir !== "string" || baseDir.length === 0) {
+    throw new Error("Invalid base directory for file URL: " + baseDir);
+  }
+  if (typeof relativePath !== "string" || relativePath.length === 0) {
+    throw new Error("Invalid relative path for file URL: " + relativePath);
+  }
+
+  var relativePathFromBase = relativePath.replace(/\\/g, "/").replace(/^\/+/, "");
+  var filePath = path.resolve(baseDir, relativePathFromBase);
+  var encodedPath = encodeFileUrlPath(filePath);
+  if (encodedPath.charAt(0) !== "/") {
+    encodedPath = "/" + encodedPath;
+  }
+  return "file://" + encodedPath;
+}
+
+
 function expandHomePath(value, homeDir) {
   if (typeof value !== "string") {
     return value;
@@ -196,6 +223,7 @@ function buildRendererFunctionCall(functionName, args) {
 
 module.exports = {
   buildRendererFunctionCall: buildRendererFunctionCall,
+  buildLocalFileUrl: buildLocalFileUrl,
   buildServerUrl: buildServerUrl,
   buildServerLaunchPlan: buildServerLaunchPlan,
   classifyProcessClose: classifyProcessClose,

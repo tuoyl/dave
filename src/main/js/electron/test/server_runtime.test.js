@@ -35,6 +35,31 @@ function testBuildServerUrl() {
 }
 
 
+function testBuildLocalFileUrl() {
+  assert.strictEqual(
+    Runtime.buildLocalFileUrl(
+      '/opt/DAVE App/src/main/js/electron',
+      '/../../resources/templates/splash_page.html'
+    ),
+    'file:///opt/DAVE%20App/src/main/resources/templates/splash_page.html'
+  );
+  assert.strictEqual(
+    Runtime.buildLocalFileUrl('/opt/dave/electron', 'relative/splash page.html'),
+    'file:///opt/dave/electron/relative/splash%20page.html'
+  );
+  assert.strictEqual(
+    Runtime.buildLocalFileUrl('/opt/dave/electron', '\\..\\resources\\splash.html'),
+    'file:///opt/dave/resources/splash.html'
+  );
+  assert.throws(function () {
+    Runtime.buildLocalFileUrl('', '/splash.html');
+  }, /Invalid base directory/);
+  assert.throws(function () {
+    Runtime.buildLocalFileUrl('/opt/dave/electron', '');
+  }, /Invalid relative path/);
+}
+
+
 function testExpandHomePath() {
   assert.strictEqual(Runtime.expandHomePath('$HOME/dave.log', '/home/tester'), '/home/tester/dave.log');
   assert.strictEqual(Runtime.expandHomePath('/tmp/dave.log', '/home/tester'), '/tmp/dave.log');
@@ -243,6 +268,7 @@ function testBuildRendererFunctionCallRejectsInvalidFunctionName() {
 
 testGetPythonServerPort();
 testBuildServerUrl();
+testBuildLocalFileUrl();
 testExpandHomePath();
 testGetLogDirectory();
 testBuildPythonLaunchPlan();
