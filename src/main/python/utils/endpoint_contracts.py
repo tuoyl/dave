@@ -491,6 +491,8 @@ SUCCESS_RESPONSE_CONTRACTS = {
     "get_power_density_spectrum": {
         "kind": "series-list",
         "series": ("frequency", "power", "duration", "warnings"),
+        "numeric_series": ("frequency", "power", "duration"),
+        "string_series": ("warnings",),
     },
     "get_fit_powerspectrum_result": {
         "kind": "fit-result",
@@ -507,6 +509,8 @@ SUCCESS_RESPONSE_CONTRACTS = {
     "get_lomb_scargle_results": {
         "kind": "series-list",
         "series": ("frequency", "power", "duration", "warnings"),
+        "numeric_series": ("frequency", "power", "duration"),
+        "string_series": ("warnings",),
     },
     "get_fit_lomb_scargle_result": {
         "kind": "fit-result",

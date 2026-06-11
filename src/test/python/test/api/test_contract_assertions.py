@@ -67,6 +67,42 @@ def test_series_list_contract_rejects_undeclared_scalar_values():
         assert_success_response_contract("get_plot_data", payload)
 
 
+def test_series_list_contract_rejects_non_numeric_declared_numeric_values():
+    payload = [
+        {"values": ["not-numeric"]},
+        {"values": []},
+        {"values": []},
+        {"values": [""]},
+    ]
+
+    with pytest.raises(AssertionError, match="values must be numeric"):
+        assert_success_response_contract("get_power_density_spectrum", payload)
+
+
+def test_series_list_contract_rejects_non_numeric_declared_numeric_error_values():
+    payload = [
+        {"values": []},
+        {"values": [1.0], "error_values": ["not-numeric"]},
+        {"values": []},
+        {"values": [""]},
+    ]
+
+    with pytest.raises(AssertionError, match="error_values must be numeric"):
+        assert_success_response_contract("get_power_density_spectrum", payload)
+
+
+def test_series_list_contract_rejects_non_string_declared_string_values():
+    payload = [
+        {"values": []},
+        {"values": []},
+        {"values": []},
+        {"values": [1.0]},
+    ]
+
+    with pytest.raises(AssertionError, match="values must be strings"):
+        assert_success_response_contract("get_power_density_spectrum", payload)
+
+
 def test_fit_result_contract_allows_statistics_object():
     payload = [
         {"values": [{"name": "amplitude", "opt": 1.0}]},

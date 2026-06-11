@@ -21,6 +21,8 @@ SUPPORTED_SUCCESS_RESPONSE_KINDS = {
 def _assert_series_payload(endpoint, payload, contract):
     series = contract["series"]
     scalar_series = set(contract.get("scalar_series", ()))
+    numeric_series = set(contract.get("numeric_series", ()))
+    string_series = set(contract.get("string_series", ()))
 
     assert isinstance(payload, list), "%s response must be a series list" % endpoint
     assert len(payload) == len(series), (
@@ -40,6 +42,14 @@ def _assert_series_payload(endpoint, payload, contract):
             assert isinstance(item["values"], list), (
                 "%s series %s values must be a list" % (endpoint, index)
             )
+            if series_name in numeric_series:
+                assert all(isinstance(value, Number) for value in item["values"]), (
+                    "%s series %s values must be numeric" % (endpoint, index)
+                )
+            if series_name in string_series:
+                assert all(isinstance(value, str) for value in item["values"]), (
+                    "%s series %s values must be strings" % (endpoint, index)
+                )
         assert set(item).issubset({"values", "error_values"}), (
             "%s series %s has unexpected keys: %s" % (endpoint, index, sorted(item))
         )
@@ -51,6 +61,10 @@ def _assert_series_payload(endpoint, payload, contract):
                 assert len(item["error_values"]) == len(item["values"]), (
                     "%s series %s error_values length must match values length" % (endpoint, index)
                 )
+                if series_name in numeric_series:
+                    assert all(isinstance(value, Number) for value in item["error_values"]), (
+                        "%s series %s error_values must be numeric" % (endpoint, index)
+                    )
 
 
 def _assert_fit_result(endpoint, payload, series):
