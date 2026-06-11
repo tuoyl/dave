@@ -139,6 +139,37 @@ def series_shape_groups(contract):
     )
 
 
+SUCCESS_RESPONSE_ALLOWED_KEYS_BY_KIND = {
+    "bulk-analysis-result": {"kind"},
+    "cache-key-string": {"kind"},
+    "empty-text": {"kind"},
+    "energy-channel-map": {"kind"},
+    "filename-list": {"kind"},
+    "fit-result": {
+        "kind",
+        "numeric_parameter_fields",
+        "parameter_fields",
+        "series",
+        "statistics_fields",
+        "string_parameter_fields",
+    },
+    "hdu-column-schema": {"kind", "required_top_level"},
+    "hdu-header-map": {"kind", "required_top_level"},
+    "plain-text": {"contains", "kind"},
+    "series-list": {
+        "kind",
+        "numeric_matrix_series",
+        "numeric_series",
+        "numeric_value_object_series",
+        "parameter_error_object_series",
+        "scalar_series",
+        "series",
+        "string_series",
+    },
+    "sse-stream": {"initial_comment", "kind"},
+}
+
+
 def axis_field_schema_cases():
     for endpoint, field, expected_schema in json_field_schema_cases():
         if expected_schema in {"axis_list", "axis_pair"}:
@@ -877,6 +908,14 @@ def test_success_response_contract_kinds_are_supported_by_assertions():
     contract_kinds = {contract["kind"] for contract in SUCCESS_RESPONSE_CONTRACTS.values()}
 
     assert contract_kinds.issubset(SUPPORTED_SUCCESS_RESPONSE_KINDS)
+
+
+def test_success_response_contracts_only_declare_kind_supported_keys():
+    assert set(SUCCESS_RESPONSE_ALLOWED_KEYS_BY_KIND) == SUPPORTED_SUCCESS_RESPONSE_KINDS
+
+    for endpoint, contract in SUCCESS_RESPONSE_CONTRACTS.items():
+        allowed_keys = SUCCESS_RESPONSE_ALLOWED_KEYS_BY_KIND[contract["kind"]]
+        assert set(contract).issubset(allowed_keys), endpoint
 
 
 def test_success_response_contracts_match_current_api_success_tests():
