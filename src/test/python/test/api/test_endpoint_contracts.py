@@ -120,6 +120,14 @@ def json_field_schema_cases():
                 yield endpoint, field, expected_schema
 
 
+def error_contract_groups():
+    return (
+        REQUEST_VALIDATION_ERROR_CONTRACTS,
+        ENDPOINT_ERROR_CONTRACTS,
+        ENGINE_ERROR_CONTRACTS,
+    )
+
+
 def axis_field_schema_cases():
     for endpoint, field, expected_schema in json_field_schema_cases():
         if expected_schema in {"axis_list", "axis_pair"}:
@@ -752,6 +760,20 @@ def test_engine_error_contracts_are_structured():
     for contract in ENGINE_ERROR_CONTRACTS.values():
         assert contract["status"] == 200
         assert contract["location"] == "engine"
+
+
+def test_error_contract_codes_are_unique_across_groups():
+    all_error_codes = []
+    for contracts in error_contract_groups():
+        all_error_codes.extend(contracts)
+
+    assert len(all_error_codes) == len(set(all_error_codes))
+
+
+def test_error_contracts_only_declare_status_and_location():
+    for contracts in error_contract_groups():
+        for code, contract in contracts.items():
+            assert set(contract) == {"status", "location"}, code
 
 
 def test_optional_json_fields_belong_to_json_contracts():
