@@ -1,6 +1,8 @@
 var assert = require('assert');
+var fs = require('fs');
 var path = require('path');
 
+var Package = require('../package.json');
 var SmokeRunner = require('./electron_phase4_smoke_runner');
 
 
@@ -75,6 +77,34 @@ function testListSmokeChecksPrintsConfiguredCheckNames() {
 
   assert.strictEqual(status, 0);
   assert.strictEqual(stdout.text, 'first\nsecond\n');
+}
+
+
+function testDefaultChecksHaveUniqueNames() {
+  var names = SmokeRunner.checkNames();
+  var uniqueNames = {};
+  names.forEach(function(name) {
+    assert.strictEqual(uniqueNames[name], undefined, name);
+    uniqueNames[name] = true;
+  });
+}
+
+
+function testDefaultCheckScriptsExist() {
+  SmokeRunner.DEFAULT_CHECKS.forEach(function(check) {
+    assert.ok(fs.existsSync(path.join(__dirname, check.script)), check.script);
+  });
+}
+
+
+function testDefaultChecksMatchPackageSmokeScripts() {
+  SmokeRunner.DEFAULT_CHECKS.forEach(function(check) {
+    assert.strictEqual(
+      Package.scripts[check.name],
+      'node test/' + check.script,
+      check.name
+    );
+  });
 }
 
 
@@ -153,6 +183,9 @@ testBuildSmokeEnvRemovesPythonForNonPythonChecks();
 testBuildSmokeEnvKeepsPythonForPythonServerCheck();
 testCheckNamesReturnsConfiguredCheckNames();
 testListSmokeChecksPrintsConfiguredCheckNames();
+testDefaultChecksHaveUniqueNames();
+testDefaultCheckScriptsExist();
+testDefaultChecksMatchPackageSmokeScripts();
 testRunSmokeChecksFailsFastWithoutPython();
 testRunSmokeChecksUsesIsolatedEnvPerCheck();
 
