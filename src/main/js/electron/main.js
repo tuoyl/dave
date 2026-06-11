@@ -17,7 +17,6 @@ var retryInterval = 0.5 * 1000;
 var retries = 0;
 var connected = false;
 var subpy = null;
-var processRunning = false;
 var serverConnectionAllowed = false;
 var logEnabled = true;
 var logDebugMode = false;
@@ -98,7 +97,6 @@ function launchProcess(process, argument, processName) {
     }
 
     subpy = cp.spawn(process, argument);
-    processRunning = true;
     serverConnectionAllowed = true;
 
     subpy.stdout.on('data', (data) => {
@@ -121,7 +119,6 @@ function launchProcess(process, argument, processName) {
 
     subpy.on('close', (code) => {
 
-      processRunning = false;
       serverConnectionAllowed = false;
       var hadConnection = connected;
       connected = false;
@@ -306,14 +303,16 @@ ipcMain.on('disableLogError', function(){
 });
 
 function stop (){
-  if (mainWindow != null){
-    mainWindow = null;
-    if (subpy != null) {
-      console.log('Stopping server!');
-      sendkillToServer ();
-    } else {
-      app.quit();
-    }
+  var stopAction = ServerRuntime.buildStopAction(mainWindow != null, subpy != null);
+  if (stopAction === "ignore") {
+    return;
+  }
+  mainWindow = null;
+  if (stopAction === "shutdown-server") {
+    console.log('Stopping server!');
+    sendkillToServer ();
+  } else {
+    app.quit();
   }
 }
 

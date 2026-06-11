@@ -117,6 +117,17 @@ function shouldAttemptServerConnection(connected, serverConnectionAllowed) {
 }
 
 
+function buildStopAction(hasMainWindow, hasServerProcess) {
+  if (!hasMainWindow) {
+    return "ignore";
+  }
+  if (hasServerProcess) {
+    return "shutdown-server";
+  }
+  return "quit";
+}
+
+
 function splitProcessOutputMessages(data) {
   return String(data)
     .replace(/\r?\n/g, "#")
@@ -226,6 +237,7 @@ module.exports = {
   buildLocalFileUrl: buildLocalFileUrl,
   buildServerUrl: buildServerUrl,
   buildServerLaunchPlan: buildServerLaunchPlan,
+  buildStopAction: buildStopAction,
   classifyProcessClose: classifyProcessClose,
   expandHomePath: expandHomePath,
   getLogDirectory: getLogDirectory,

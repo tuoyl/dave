@@ -148,6 +148,14 @@ function testShouldAttemptServerConnection() {
 }
 
 
+function testBuildStopAction() {
+  assert.strictEqual(Runtime.buildStopAction(false, false), 'ignore');
+  assert.strictEqual(Runtime.buildStopAction(false, true), 'ignore');
+  assert.strictEqual(Runtime.buildStopAction(true, false), 'quit');
+  assert.strictEqual(Runtime.buildStopAction(true, true), 'shutdown-server');
+}
+
+
 function testSplitProcessOutputMessages() {
   assert.deepStrictEqual(
     Runtime.splitProcessOutputMessages('first\nsecond\\nthird\r\n'),
@@ -276,6 +284,7 @@ testBuildEnvironmentLaunchPlan();
 testBuildDisabledLaunchPlan();
 testShouldCheckPortBeforeLaunch();
 testShouldAttemptServerConnection();
+testBuildStopAction();
 testSplitProcessOutputMessages();
 testParseProcessOutput();
 testClassifyCleanProcessCloseWithoutConnection();
