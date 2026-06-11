@@ -281,6 +281,24 @@ def _validate_plot_style(value, field_name):
     if not _is_non_blank_string(value["type"]):
         _raise_invalid_json_field_schema(type_path, "string")
 
+    labels_path = "%s.labels" % field_name
+    if "labels" not in value:
+        _raise_invalid_json_field_schema(labels_path, "style_item")
+    if not isinstance(value["labels"], list):
+        _raise_invalid_json_field_schema(labels_path, "list")
+
+    minimum_labels = 3 if value["type"] in (
+        "3d",
+        "colors_ligthcurve",
+        "scatter_colored",
+    ) else 2
+    if len(value["labels"]) < minimum_labels:
+        _raise_invalid_json_field_schema(labels_path, "plot_style_labels")
+
+    for index, label in enumerate(value["labels"]):
+        if not _is_non_blank_string(label):
+            _raise_invalid_json_field_schema("%s[%s]" % (labels_path, index), "string")
+
 
 def _validate_model_list(value, field_name):
     for index, model_item in enumerate(value):

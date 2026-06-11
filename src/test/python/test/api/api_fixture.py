@@ -60,7 +60,11 @@ def plot_data_payload(filename=None, plot_type="scatter"):
         "bck_filename": "",
         "gti_filename": "",
         "filters": [],
-        "styles": {"type": plot_type},
+        "styles": {
+            "type": plot_type,
+            "labels": ["TIME", "PI", "ENERGY"],
+            "title": "Events",
+        },
         "axis": event_axis(),
     }
 

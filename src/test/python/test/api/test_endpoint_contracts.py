@@ -772,7 +772,7 @@ def test_json_contracts_reject_invalid_plot_config_filters(endpoint, field, expe
 def test_json_contracts_reject_invalid_plot_style_types(endpoint, field, expected_schema):
     client = get_test_client()
     payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
-    payload[field] = {"type": None}
+    payload[field] = {"type": None, "labels": ["TIME", "PI"]}
     field_path = "%s.type" % field
 
     response = client.post("/" + endpoint, json=payload)
@@ -784,12 +784,72 @@ def test_json_contracts_reject_invalid_plot_style_types(endpoint, field, expecte
 def test_json_contracts_reject_blank_plot_style_types(endpoint, field, expected_schema):
     client = get_test_client()
     payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
-    payload[field] = {"type": "   "}
+    payload[field] = {"type": "   ", "labels": ["TIME", "PI"]}
     field_path = "%s.type" % field
 
     response = client.post("/" + endpoint, json=payload)
 
     assert_invalid_json_schema(response, field_path, "string")
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(plot_style_field_schema_cases()))
+def test_json_contracts_reject_missing_plot_style_labels(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = {"type": "scatter"}
+    field_path = "%s.labels" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "style_item")
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(plot_style_field_schema_cases()))
+def test_json_contracts_reject_invalid_plot_style_labels_type(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = {"type": "scatter", "labels": "TIME"}
+    field_path = "%s.labels" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "list")
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(plot_style_field_schema_cases()))
+def test_json_contracts_reject_short_plot_style_labels(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = {"type": "scatter", "labels": ["TIME"]}
+    field_path = "%s.labels" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "plot_style_labels")
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(plot_style_field_schema_cases()))
+def test_json_contracts_reject_blank_plot_style_labels(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = {"type": "scatter", "labels": ["TIME", "   "]}
+    field_path = "%s.labels[1]" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "string")
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(plot_style_field_schema_cases()))
+def test_json_contracts_reject_missing_plot_style_z_label(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = {"type": "3d", "labels": ["TIME", "PI"]}
+    field_path = "%s.labels" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "plot_style_labels")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(model_field_schema_cases()))
