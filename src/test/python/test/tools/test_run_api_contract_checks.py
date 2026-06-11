@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import subprocess
 
-from tools.run_api_contract_checks import API_CONTRACT_CHECKS, Check, parse_args, run_checks
+from tools.run_api_contract_checks import API_CONTRACT_CHECKS, Check, main, parse_args, run_checks
 
 
 def completed(returncode):
@@ -24,6 +24,22 @@ def test_parse_args_accepts_python_override():
     args = parse_args(["--python", "/opt/dave/bin/python"])
 
     assert args.python == "/opt/dave/bin/python"
+    assert not args.list
+
+
+def test_parse_args_accepts_list_mode():
+    args = parse_args(["--list"])
+
+    assert args.list
+
+
+def test_main_lists_checks_without_running_them(capsys):
+    status = main(["--list"])
+
+    assert status == 0
+    assert capsys.readouterr().out.splitlines() == [
+        check.name for check in API_CONTRACT_CHECKS
+    ]
 
 
 def test_run_checks_runs_all_checks_in_order(capsys):

@@ -83,6 +83,12 @@ Target commands after Phase 1:
 python tools/run_api_contract_checks.py
 ```
 
+List the current aggregate phases without running them:
+
+```bash
+python tools/run_api_contract_checks.py --list
+```
+
 Direct pytest fallback:
 
 ```bash

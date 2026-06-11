@@ -74,6 +74,10 @@ def run_checks(
     return 0
 
 
+def check_names(checks: Iterable[Check]) -> Tuple[str, ...]:
+    return tuple(check.name for check in checks)
+
+
 def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -81,11 +85,20 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
         default=sys.executable,
         help="Python executable used to run py_compile and pytest checks.",
     )
+    parser.add_argument(
+        "--list",
+        action="store_true",
+        help="List the checks run by this harness without executing them.",
+    )
     return parser.parse_args(argv)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parse_args(sys.argv[1:] if argv is None else argv)
+    if args.list:
+        for name in check_names(API_CONTRACT_CHECKS):
+            print(name)
+        return 0
     return run_checks(API_CONTRACT_CHECKS, args.python)
 
 
