@@ -22,6 +22,8 @@ PLOT_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/resources/static/scripts/plots/plot.js"))
 WF_OUTPUT_PANEL_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/resources/static/scripts/outputPanels/wfOutputPanel.js"))
+FIT_TAB_PANEL_JS = os.path.abspath(os.path.join(
+    APP_ROOT, "../../../main/resources/static/scripts/tabPanels/fitTabpanel.js"))
 ELECTRON_MAIN_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/js/electron/main.js"))
 RESOURCES_ROOT = os.path.abspath(os.path.join(APP_ROOT, "../../../main/resources"))
@@ -189,6 +191,45 @@ EXPECTED_RMF_WORKFLOW_ORCHESTRATION_TOKENS = (
     "this.waitingPlotType = null;",
 )
 
+EXPECTED_FIT_PAYLOAD_METHOD_CONTRACTS = {
+    "onFitClicked": (
+        "var paramsData = $.extend(true, {}, currentObj.plot.plotConfig);",
+        "paramsData.models = currentObj.modelSelector.getModels(false);",
+        "currentObj.modelSelector.clearAllEstimationsAndErrors();",
+        "currentObj.fitCallFn(paramsData, function( jsdata )",
+    ),
+    "applyBootstrap": (
+        "var paramsData = $.extend(true, {}, currentObj.plot.plotConfig);",
+        "paramsData.models = currentObj.modelSelector.getModels(false);",
+        "paramsData.n_iter = 250;",
+        "paramsData.mean = 0;",
+        "paramsData.red_noise = 1;",
+        "paramsData.seed = -1;",
+        "currentObj.service.request_bootstrap_results( paramsData, function( jsdata )",
+    ),
+    "launchBayesianParEst": (
+        "var paramsData = $.extend(true, {}, currentObj.plot.plotConfig);",
+        "paramsData.models = currentObj.modelSelector.getModels(false);",
+        "paramsData.priors = currentObj.getPriors();",
+        "paramsData.sampling_params = currentObj.sampleParams;",
+        "currentObj.modelSelector.clearAllEstimationsAndErrors();",
+        "currentObj.fitCallFn(paramsData, function( jsdata )",
+    ),
+}
+
+EXPECTED_FIT_PLOT_FACTORY_TOKENS = (
+    "this.fitCallFn = this.service.request_fit_powerspectrum_result;",
+    "var dataCallFn = this.service.request_power_density_spectrum;",
+    "if (!isNull(plotConfig.ls_norm))",
+    "this.fitCallFn = this.service.request_fit_lomb_scargle_result;",
+    "dataCallFn = this.service.request_lomb_scargle_results;",
+    "new FitPlot(",
+    "$.extend(true, {}, plotConfig)",
+    "dataCallFn",
+    "this.service.request_plot_data_from_models",
+    "this.addPlot(this.plot, !isNull(plotConfig.autoRefresh) ? plotConfig.autoRefresh : true);",
+)
+
 EXPECTED_RENDERER_NODE_API_USAGES = []
 
 
@@ -205,6 +246,11 @@ def get_plot_source():
 def get_wf_output_panel_source():
     with open(WF_OUTPUT_PANEL_JS) as wf_output_panel_file:
         return wf_output_panel_file.read()
+
+
+def get_fit_tab_panel_source():
+    with open(FIT_TAB_PANEL_JS) as fit_tab_panel_file:
+        return fit_tab_panel_file.read()
 
 
 def get_plot_method_body(method):
@@ -228,6 +274,18 @@ def get_wf_output_panel_method_body(method):
     match = re.search(method_pattern, wf_output_panel_source)
 
     assert match, "WfOutputPanel method not found: %s" % method
+    return match.group(0)
+
+
+def get_fit_tab_panel_method_body(method):
+    fit_tab_panel_source = get_fit_tab_panel_source()
+    method_pattern = (
+        r'this\.%s\s*=\s*function[\s\S]*?'
+        r'(?=\n\s*this\.[A-Za-z0-9_]+\s*=\s*function|\n\s*log \("Fit Tab Panel ready!!"\);)'
+    ) % re.escape(method)
+    match = re.search(method_pattern, fit_tab_panel_source)
+
+    assert match, "FitTabPanel method not found: %s" % method
     return match.group(0)
 
 
@@ -492,6 +550,21 @@ def test_rmf_workflow_orchestration_registers_expected_plots():
             plot_variable,
         ))
         assert_js_contains(method_body, "this.appendPlot(%s, true);" % plot_variable)
+
+
+def test_fit_panel_payload_methods_extend_plot_config_before_service_calls():
+    for method, tokens in EXPECTED_FIT_PAYLOAD_METHOD_CONTRACTS.items():
+        method_body = get_fit_tab_panel_method_body(method)
+
+        for token in tokens:
+            assert_js_contains(method_body, token)
+
+
+def test_fit_plot_factory_selects_service_methods_by_plot_type():
+    method_body = get_fit_tab_panel_method_body("createFitPlot")
+
+    for token in EXPECTED_FIT_PLOT_FACTORY_TOKENS:
+        assert_js_contains(method_body, token)
 
 
 def test_frontend_service_methods_match_declared_contracts():
