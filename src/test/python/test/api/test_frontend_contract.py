@@ -23,6 +23,38 @@ ELECTRON_MAIN_JS = os.path.abspath(os.path.join(
 RESOURCES_ROOT = os.path.abspath(os.path.join(APP_ROOT, "../../../main/resources"))
 
 
+EXPECTED_FRONTEND_SERVICE_METHOD_USAGE_COUNTS = Counter({
+    "append_file_to_dataset": 1,
+    "apply_rmf_file_to_dataset": 1,
+    "clear_cache": 1,
+    "get_dataset_header": 1,
+    "get_dataset_schema": 6,
+    "request_bootstrap_results": 1,
+    "request_bulk_analisys": 1,
+    "request_covariance_spectrum": 1,
+    "request_cross_spectrum": 1,
+    "request_divided_lightcurve_ds": 1,
+    "request_divided_lightcurves_from_colors": 2,
+    "request_dynamical_spectrum": 1,
+    "request_fit_lomb_scargle_result": 1,
+    "request_fit_powerspectrum_result": 1,
+    "request_intermediate_files": 1,
+    "request_joined_lightcurves": 1,
+    "request_lightcurve": 3,
+    "request_lomb_scargle_results": 2,
+    "request_phase_lag_spectrum": 1,
+    "request_phaseogram": 1,
+    "request_plot_data": 1,
+    "request_plot_data_from_models": 1,
+    "request_power_density_spectrum": 3,
+    "request_pulse_search": 1,
+    "request_rms_spectrum": 1,
+    "request_rms_vs_countrate": 1,
+    "set_config": 1,
+    "subscribe_to_server_messages": 1,
+    "upload_form_data": 13,
+})
+
 EXPECTED_RENDERER_NODE_API_USAGES = []
 
 
@@ -215,6 +247,12 @@ def test_first_party_frontend_service_method_usages_are_declared():
     ]
 
     assert not undeclared_usages
+
+
+def test_first_party_frontend_service_method_usage_inventory_is_current():
+    usage_counts = Counter(method for _, _, method, _ in get_frontend_service_method_usages())
+
+    assert usage_counts == EXPECTED_FRONTEND_SERVICE_METHOD_USAGE_COUNTS
 
 
 def test_frontend_service_methods_match_declared_contracts():
