@@ -54,6 +54,30 @@ function testBuildSmokeEnvKeepsPythonForPythonServerCheck() {
 }
 
 
+function testCheckNamesReturnsConfiguredCheckNames() {
+  assert.deepStrictEqual(SmokeRunner.checkNames([
+    {name: 'first', script: 'first.js'},
+    {name: 'second', script: 'second.js'},
+  ]), ['first', 'second']);
+}
+
+
+function testListSmokeChecksPrintsConfiguredCheckNames() {
+  var stdout = makeWriter();
+
+  var status = SmokeRunner.listSmokeChecks({
+    checks: [
+      {name: 'first', script: 'first.js'},
+      {name: 'second', script: 'second.js'},
+    ],
+    stdout: stdout,
+  });
+
+  assert.strictEqual(status, 0);
+  assert.strictEqual(stdout.text, 'first\nsecond\n');
+}
+
+
 function testRunSmokeChecksFailsFastWithoutPython() {
   var stdout = makeWriter();
   var stderr = makeWriter();
@@ -127,6 +151,8 @@ function testRunSmokeChecksUsesIsolatedEnvPerCheck() {
 testHasPythonCommand();
 testBuildSmokeEnvRemovesPythonForNonPythonChecks();
 testBuildSmokeEnvKeepsPythonForPythonServerCheck();
+testCheckNamesReturnsConfiguredCheckNames();
+testListSmokeChecksPrintsConfiguredCheckNames();
 testRunSmokeChecksFailsFastWithoutPython();
 testRunSmokeChecksUsesIsolatedEnvPerCheck();
 

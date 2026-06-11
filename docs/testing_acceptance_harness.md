@@ -146,6 +146,12 @@ python -m pytest src/test/python/test/api/test_frontend_contract.py -q
 DAVE_PYTHON_COMMAND=/path/to/dave-python npm --prefix src/main/js/electron run smoke-phase4
 ```
 
+List the current Phase 4 smoke phases without running them:
+
+```bash
+npm --prefix src/main/js/electron run list-smoke-phase4
+```
+
 Individual Phase 4 smoke checks for targeted diagnosis:
 
 ```bash

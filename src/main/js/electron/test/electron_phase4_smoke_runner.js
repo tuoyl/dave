@@ -57,6 +57,24 @@ function buildSmokeEnv(baseEnv, check) {
 }
 
 
+function checkNames(checks) {
+  return (checks || DEFAULT_CHECKS).map(function(check) {
+    return check.name;
+  });
+}
+
+
+function listSmokeChecks(options) {
+  var opts = options || {};
+  var stdout = opts.stdout || process.stdout;
+  var checks = opts.checks || DEFAULT_CHECKS;
+  checkNames(checks).forEach(function(name) {
+    stdout.write(name + '\n');
+  });
+  return 0;
+}
+
+
 function runSmokeChecks(options) {
   var opts = options || {};
   var env = opts.env || process.env;
@@ -112,6 +130,8 @@ function runSmokeChecks(options) {
 module.exports = {
   DEFAULT_CHECKS: DEFAULT_CHECKS,
   buildSmokeEnv: buildSmokeEnv,
+  checkNames: checkNames,
   hasPythonCommand: hasPythonCommand,
+  listSmokeChecks: listSmokeChecks,
   runSmokeChecks: runSmokeChecks,
 };
