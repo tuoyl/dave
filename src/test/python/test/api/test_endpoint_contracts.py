@@ -990,6 +990,8 @@ def test_success_response_contracts_belong_to_declared_endpoints():
         assert contract["kind"]
         if "series" in contract:
             assert contract["series"]
+            if "scalar_series" in contract:
+                assert set(contract["scalar_series"]).issubset(contract["series"])
         if "required_top_level" in contract:
             assert contract["required_top_level"]
         if "contains" in contract:

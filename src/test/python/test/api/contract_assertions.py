@@ -18,7 +18,10 @@ SUPPORTED_SUCCESS_RESPONSE_KINDS = {
 }
 
 
-def _assert_series_payload(endpoint, payload, series):
+def _assert_series_payload(endpoint, payload, contract):
+    series = contract["series"]
+    scalar_series = set(contract.get("scalar_series", ()))
+
     assert isinstance(payload, list), "%s response must be a series list" % endpoint
     assert len(payload) == len(series), (
         "%s response series count changed: expected %s, got %s"
@@ -26,8 +29,17 @@ def _assert_series_payload(endpoint, payload, series):
     )
 
     for index, item in enumerate(payload):
+        series_name = series[index]
         assert isinstance(item, dict), "%s series %s must be an object" % (endpoint, index)
         assert "values" in item, "%s series %s is missing values" % (endpoint, index)
+        if series_name in scalar_series:
+            assert isinstance(item["values"], Number), (
+                "%s series %s values must be a scalar number" % (endpoint, index)
+            )
+        else:
+            assert isinstance(item["values"], list), (
+                "%s series %s values must be a list" % (endpoint, index)
+            )
         assert set(item).issubset({"values", "error_values"}), (
             "%s series %s has unexpected keys: %s" % (endpoint, index, sorted(item))
         )
@@ -35,11 +47,22 @@ def _assert_series_payload(endpoint, payload, series):
             assert isinstance(item["error_values"], list), (
                 "%s series %s error_values must be a list" % (endpoint, index)
             )
+            if item["error_values"]:
+                assert len(item["error_values"]) == len(item["values"]), (
+                    "%s series %s error_values length must match values length" % (endpoint, index)
+                )
 
 
 def _assert_fit_result(endpoint, payload, series):
-    _assert_series_payload(endpoint, payload, series)
+    assert isinstance(payload, list), "%s response must be a series list" % endpoint
+    assert len(payload) == len(series), (
+        "%s response series count changed: expected %s, got %s"
+        % (endpoint, len(series), len(payload))
+    )
     assert len(payload) == 2
+    for index, item in enumerate(payload):
+        assert isinstance(item, dict), "%s series %s must be an object" % (endpoint, index)
+        assert set(item) == {"values"}, "%s series %s must only contain values" % (endpoint, index)
     assert isinstance(payload[0]["values"], list)
     assert isinstance(payload[1]["values"], dict)
     assert payload[0]["values"], "%s fit parameters must not be empty" % endpoint
@@ -66,7 +89,7 @@ def assert_success_response_contract(endpoint, payload):
     assert kind in SUPPORTED_SUCCESS_RESPONSE_KINDS, "Unsupported contract kind: %s" % kind
 
     if kind == "series-list":
-        _assert_series_payload(endpoint, payload, contract["series"])
+        _assert_series_payload(endpoint, payload, contract)
     elif kind == "fit-result":
         _assert_fit_result(endpoint, payload, contract["series"])
     elif kind == "filename-list":
