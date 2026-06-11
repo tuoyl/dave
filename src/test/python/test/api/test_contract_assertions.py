@@ -132,8 +132,55 @@ def test_series_list_contract_rejects_non_numeric_declared_numeric_value_objects
 
 def test_fit_result_contract_allows_statistics_object():
     payload = [
-        {"values": [{"name": "amplitude", "opt": 1.0}]},
-        {"values": {"merit": 1.0, "dof": 1.0}},
+        {"values": [{"index": 0, "name": "amplitude", "opt": 1.0, "err": 0.1}]},
+        {
+            "values": {
+                "deviance": 1.0,
+                "aic": 1.0,
+                "bic": 1.0,
+                "merit": 1.0,
+                "dof": 1.0,
+                "dof_ratio": 1.0,
+            }
+        },
     ]
 
     assert_success_response_contract("get_fit_powerspectrum_result", payload)
+
+
+def test_fit_result_contract_rejects_missing_parameter_fields():
+    payload = [
+        {"values": [{"name": "amplitude", "opt": 1.0, "err": 0.1}]},
+        {
+            "values": {
+                "deviance": 1.0,
+                "aic": 1.0,
+                "bic": 1.0,
+                "merit": 1.0,
+                "dof": 1.0,
+                "dof_ratio": 1.0,
+            }
+        },
+    ]
+
+    with pytest.raises(AssertionError, match="missing required fields"):
+        assert_success_response_contract("get_fit_powerspectrum_result", payload)
+
+
+def test_fit_result_contract_rejects_non_numeric_statistics_fields():
+    payload = [
+        {"values": [{"index": 0, "name": "amplitude", "opt": 1.0, "err": 0.1}]},
+        {
+            "values": {
+                "deviance": "not-numeric",
+                "aic": 1.0,
+                "bic": 1.0,
+                "merit": 1.0,
+                "dof": 1.0,
+                "dof_ratio": 1.0,
+            }
+        },
+    ]
+
+    with pytest.raises(AssertionError, match="fit statistics .* must be numeric"):
+        assert_success_response_contract("get_fit_powerspectrum_result", payload)

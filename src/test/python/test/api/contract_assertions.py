@@ -83,7 +83,13 @@ def _assert_series_payload(endpoint, payload, contract):
                     )
 
 
-def _assert_fit_result(endpoint, payload, series):
+def _assert_fit_result(endpoint, payload, contract):
+    series = contract["series"]
+    parameter_fields = set(contract.get("parameter_fields", ()))
+    numeric_parameter_fields = set(contract.get("numeric_parameter_fields", ()))
+    string_parameter_fields = set(contract.get("string_parameter_fields", ()))
+    statistics_fields = set(contract.get("statistics_fields", ()))
+
     assert isinstance(payload, list), "%s response must be a series list" % endpoint
     assert len(payload) == len(series), (
         "%s response series count changed: expected %s, got %s"
@@ -97,6 +103,31 @@ def _assert_fit_result(endpoint, payload, series):
     assert isinstance(payload[1]["values"], dict)
     assert payload[0]["values"], "%s fit parameters must not be empty" % endpoint
     assert payload[1]["values"], "%s fit statistics must not be empty" % endpoint
+
+    for parameter_index, parameter in enumerate(payload[0]["values"]):
+        assert isinstance(parameter, dict), (
+            "%s fit parameter %s must be an object" % (endpoint, parameter_index)
+        )
+        assert parameter_fields.issubset(parameter), (
+            "%s fit parameter %s is missing required fields" % (endpoint, parameter_index)
+        )
+        for field in numeric_parameter_fields:
+            assert isinstance(parameter[field], Number), (
+                "%s fit parameter %s.%s must be numeric" % (endpoint, parameter_index, field)
+            )
+        for field in string_parameter_fields:
+            assert isinstance(parameter[field], str), (
+                "%s fit parameter %s.%s must be a string" % (endpoint, parameter_index, field)
+            )
+
+    statistics = payload[1]["values"]
+    assert statistics_fields.issubset(statistics), (
+        "%s fit statistics are missing required fields" % endpoint
+    )
+    for field in statistics_fields:
+        assert isinstance(statistics[field], Number), (
+            "%s fit statistics %s must be numeric" % (endpoint, field)
+        )
 
 
 def _assert_required_top_level_map(endpoint, payload, contract):
@@ -121,7 +152,7 @@ def assert_success_response_contract(endpoint, payload):
     if kind == "series-list":
         _assert_series_payload(endpoint, payload, contract)
     elif kind == "fit-result":
-        _assert_fit_result(endpoint, payload, contract["series"])
+        _assert_fit_result(endpoint, payload, contract)
     elif kind == "filename-list":
         assert isinstance(payload, list), "%s response must be a filename list" % endpoint
         assert all(isinstance(item, str) for item in payload)

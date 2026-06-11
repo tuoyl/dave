@@ -523,6 +523,10 @@ SUCCESS_RESPONSE_CONTRACTS = {
     "get_fit_powerspectrum_result": {
         "kind": "fit-result",
         "series": ("parameters", "statistics"),
+        "parameter_fields": ("index", "name", "opt", "err"),
+        "numeric_parameter_fields": ("index", "opt", "err"),
+        "string_parameter_fields": ("name",),
+        "statistics_fields": ("deviance", "aic", "bic", "merit", "dof", "dof_ratio"),
     },
     "get_bootstrap_results": {
         "kind": "series-list",
@@ -545,6 +549,20 @@ SUCCESS_RESPONSE_CONTRACTS = {
     "get_fit_lomb_scargle_result": {
         "kind": "fit-result",
         "series": ("parameters", "statistics"),
+        "parameter_fields": ("index", "name", "opt", "err"),
+        "numeric_parameter_fields": ("index", "opt", "err"),
+        "string_parameter_fields": ("name",),
+        "statistics_fields": (
+            "deviance",
+            "aic",
+            "bic",
+            "merit",
+            "dof",
+            "dof_ratio",
+            "sobs",
+            "sexp",
+            "ssd",
+        ),
     },
     "get_pulse_search": {
         "kind": "series-list",
