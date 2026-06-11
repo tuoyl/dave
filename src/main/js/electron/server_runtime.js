@@ -206,6 +206,14 @@ function classifyProcessClose(code, hadConnection, processName) {
 }
 
 
+function classifyProcessSpawnError(error, processName) {
+  return {
+    errorMessage: "Error creating Python Environment|",
+    logMessage: processName + " process spawn error: " + (error && error.message ? error.message : error),
+  };
+}
+
+
 function normalizeRendererMessage(text) {
   if (text == null || text.replace == null) {
     return text;
@@ -260,6 +268,7 @@ module.exports = {
   buildServerLaunchPlan: buildServerLaunchPlan,
   buildStopAction: buildStopAction,
   classifyProcessClose: classifyProcessClose,
+  classifyProcessSpawnError: classifyProcessSpawnError,
   expandHomePath: expandHomePath,
   getLogDirectory: getLogDirectory,
   getPythonServerPort: getPythonServerPort,

@@ -239,6 +239,18 @@ function testClassifyConnectionLossAfterStartup() {
 }
 
 
+function testClassifyProcessSpawnError() {
+  assert.deepStrictEqual(Runtime.classifyProcessSpawnError(new Error('ENOENT'), 'Python'), {
+    errorMessage: 'Error creating Python Environment|',
+    logMessage: 'Python process spawn error: ENOENT',
+  });
+  assert.deepStrictEqual(Runtime.classifyProcessSpawnError('missing executable', 'E&P'), {
+    errorMessage: 'Error creating Python Environment|',
+    logMessage: 'E&P process spawn error: missing executable',
+  });
+}
+
+
 function testNormalizeRendererMessage() {
   assert.strictEqual(Runtime.normalizeRendererMessage('line 1\nline 2\\nline 3'), 'line 1#line 2#line 3');
   assert.strictEqual(Runtime.normalizeRendererMessage(null), null);
@@ -306,6 +318,7 @@ testClassifyCleanProcessCloseAfterConnection();
 testClassifyEnvironmentCreationFailure();
 testClassifyLaunchFailureBeforeConnection();
 testClassifyConnectionLossAfterStartup();
+testClassifyProcessSpawnError();
 testNormalizeRendererMessage();
 testBuildRendererFunctionCall();
 testBuildRendererFunctionCallEscapesInjectedText();

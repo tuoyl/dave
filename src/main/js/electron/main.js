@@ -125,6 +125,13 @@ function launchProcess(process, argument, processName) {
       }
     });
 
+    subpy.on('error', (error) => {
+      serverConnectionAllowed = false;
+      var spawnErrorAction = ServerRuntime.classifyProcessSpawnError(error, processName);
+      sendErrorToWindow(spawnErrorAction.errorMessage);
+      log(spawnErrorAction.logMessage);
+    });
+
     subpy.on('close', (code) => {
 
       serverConnectionAllowed = false;

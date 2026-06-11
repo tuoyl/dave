@@ -133,6 +133,7 @@ npm --prefix src/main/js/electron run smoke-preload
 npm --prefix src/main/js/electron run smoke-app-startup
 npm --prefix src/main/js/electron run smoke-config-error
 npm --prefix src/main/js/electron run smoke-port-conflict
+npm --prefix src/main/js/electron run smoke-spawn-error
 DAVE_PYTHON_COMMAND=/path/to/dave-python npm --prefix src/main/js/electron run smoke-python-server
 ```
 
@@ -190,6 +191,11 @@ try to launch the Python server.
 listener occupies the configured Python server port. It verifies that the
 Electron main process reports the port conflict through the same error path used
 by the splash UI.
+
+`smoke-spawn-error` starts the real Electron app entry point with a Python
+command that cannot be spawned. It verifies that the Electron main process
+reports the launch failure through the splash UI instead of crashing on an
+unhandled child-process `error` event.
 
 `smoke-python-server` starts the real Electron app entry point with a temporary
 configuration that launches the Python server process, waits for the main window

@@ -15,6 +15,7 @@
     "smoke-port-conflict": "node test/electron_port_conflict_smoke.test.js",
     "smoke-preload": "node test/electron_preload_smoke.test.js",
     "smoke-python-server": "node test/electron_python_server_smoke.test.js",
+    "smoke-spawn-error": "node test/electron_spawn_error_smoke.test.js",
     "start": "electron .",
     "build-linux": "electron-packager . DAVEApp --platform=linux --arch=x64 --prune=true --icon ../../resources/static/img/icon/512x512.png --overwrite --out ../../../../build",
     "build-darwin": "electron-packager . DAVEApp --platform=darwin --arch=x64 --prune=true --icon ../../resources/static/img/icon.icns --overwrite --out ../../../../build"
