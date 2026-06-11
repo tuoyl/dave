@@ -214,6 +214,13 @@ function classifyProcessSpawnError(error, processName) {
 }
 
 
+function classifyProcessStderr(data, processName, logDebugMode) {
+  return {
+    logMessage: logDebugMode ? processName + " Error: " + String(data) : null,
+  };
+}
+
+
 function normalizeRendererMessage(text) {
   if (text == null || text.replace == null) {
     return text;
@@ -269,6 +276,7 @@ module.exports = {
   buildStopAction: buildStopAction,
   classifyProcessClose: classifyProcessClose,
   classifyProcessSpawnError: classifyProcessSpawnError,
+  classifyProcessStderr: classifyProcessStderr,
   expandHomePath: expandHomePath,
   getLogDirectory: getLogDirectory,
   getPythonServerPort: getPythonServerPort,

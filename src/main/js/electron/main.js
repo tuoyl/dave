@@ -120,8 +120,9 @@ function launchProcess(process, argument, processName) {
     });
 
     subpy.stderr.on('data', (data) => {
-      if (logDebugMode) {
-        log(processName + ' Error: ' + data);
+      var stderrAction = ServerRuntime.classifyProcessStderr(data, processName, logDebugMode);
+      if (stderrAction.logMessage) {
+        log(stderrAction.logMessage);
       }
     });
 

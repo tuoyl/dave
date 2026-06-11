@@ -251,6 +251,19 @@ function testClassifyProcessSpawnError() {
 }
 
 
+function testClassifyProcessStderr() {
+  assert.deepStrictEqual(Runtime.classifyProcessStderr('traceback', 'Python', true), {
+    logMessage: 'Python Error: traceback',
+  });
+  assert.deepStrictEqual(Runtime.classifyProcessStderr(Buffer.from('line'), 'E&P', true), {
+    logMessage: 'E&P Error: line',
+  });
+  assert.deepStrictEqual(Runtime.classifyProcessStderr('traceback', 'Python', false), {
+    logMessage: null,
+  });
+}
+
+
 function testNormalizeRendererMessage() {
   assert.strictEqual(Runtime.normalizeRendererMessage('line 1\nline 2\\nline 3'), 'line 1#line 2#line 3');
   assert.strictEqual(Runtime.normalizeRendererMessage(null), null);
@@ -319,6 +332,7 @@ testClassifyEnvironmentCreationFailure();
 testClassifyLaunchFailureBeforeConnection();
 testClassifyConnectionLossAfterStartup();
 testClassifyProcessSpawnError();
+testClassifyProcessStderr();
 testNormalizeRendererMessage();
 testBuildRendererFunctionCall();
 testBuildRendererFunctionCallEscapesInjectedText();
