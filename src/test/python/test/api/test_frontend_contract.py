@@ -11,6 +11,7 @@ from utils.endpoint_contracts import (
     JSON_REQUIRED_FIELDS,
     NO_REQUEST_FIELD_ENDPOINTS,
     QUERY_REQUIRED_FIELDS,
+    SUCCESS_RESPONSE_CONTRACTS,
 )
 from server import create_app
 
@@ -131,6 +132,14 @@ def test_frontend_service_method_endpoints_have_request_contracts():
         if endpoint is None:
             continue
         assert endpoint in declared_endpoints, method
+
+
+def test_frontend_service_method_endpoints_have_success_response_contracts():
+    for method, contract in FRONTEND_SERVICE_METHOD_CONTRACTS.items():
+        endpoint = contract["endpoint"]
+        if endpoint is None:
+            continue
+        assert endpoint in SUCCESS_RESPONSE_CONTRACTS, method
 
 
 def test_frontend_service_methods_route_to_declared_endpoints():
