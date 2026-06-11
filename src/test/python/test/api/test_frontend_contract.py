@@ -38,6 +38,8 @@ ELECTRON_MAIN_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/js/electron/main.js"))
 ELECTRON_PRELOAD_BRIDGE_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/js/electron/preload_bridge.js"))
+ELECTRON_SERVER_RUNTIME_JS = os.path.abspath(os.path.join(
+    APP_ROOT, "../../../main/js/electron/server_runtime.js"))
 ELECTRON_WINDOW_OPTIONS_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/js/electron/electron_window_options.js"))
 RESOURCES_ROOT = os.path.abspath(os.path.join(APP_ROOT, "../../../main/resources"))
@@ -702,6 +704,22 @@ def get_preload_allowed_ipc_event_names():
     return set(re.findall(r"['\"]([^'\"]+)['\"]", match.group(1)))
 
 
+def get_main_renderer_function_names():
+    with open(ELECTRON_MAIN_JS) as main_file:
+        source = main_file.read()
+
+    return set(re.findall(r"executeRendererFunction\(\s*['\"]([^'\"]+)['\"]", source))
+
+
+def get_allowed_renderer_function_names():
+    with open(ELECTRON_SERVER_RUNTIME_JS) as server_runtime_file:
+        source = server_runtime_file.read()
+
+    match = re.search(r"ALLOWED_RENDERER_FUNCTIONS\s*=\s*\[([\s\S]*?)\];", source)
+    assert match
+    return set(re.findall(r"['\"]([^'\"]+)['\"]", match.group(1)))
+
+
 def get_flask_routes():
     app = create_app(testing=True)
     return {rule.rule.lstrip("/") for rule in app.url_map.iter_rules()}
@@ -1089,6 +1107,14 @@ def test_renderer_electron_events_are_allowed_by_preload_bridge():
 
     assert renderer_events
     assert not sorted(renderer_events - allowed_events)
+
+
+def test_main_process_renderer_function_calls_are_allowed():
+    renderer_functions = get_main_renderer_function_names()
+    allowed_functions = get_allowed_renderer_function_names()
+
+    assert renderer_functions
+    assert not sorted(renderer_functions - allowed_functions)
 
 
 def test_electron_browser_window_uses_preload_bridge():

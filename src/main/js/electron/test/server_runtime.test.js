@@ -247,6 +247,8 @@ function testNormalizeRendererMessage() {
 
 
 function testBuildRendererFunctionCall() {
+  assert.strictEqual(Runtime.isAllowedRendererFunction('showError'), true);
+  assert.strictEqual(Runtime.isAllowedRendererFunction('arbitraryFunction'), false);
   assert.strictEqual(
     Runtime.buildRendererFunctionCall('showError', ['can\'t load\nfile']),
     'showError("can\'t load#file");'
@@ -256,6 +258,11 @@ function testBuildRendererFunctionCall() {
     'setProgress("Installing", 35);'
   );
   assert.strictEqual(Runtime.buildRendererFunctionCall('connectionLost', []), 'connectionLost();');
+  assert.strictEqual(Runtime.buildRendererFunctionCall('showAboutDialog', []), 'showAboutDialog();');
+  assert.strictEqual(Runtime.buildRendererFunctionCall('logInfo', ['ready']), 'logInfo("ready");');
+  assert.strictEqual(Runtime.buildRendererFunctionCall('logWarn', ['careful']), 'logWarn("careful");');
+  assert.strictEqual(Runtime.buildRendererFunctionCall('logDebug', ['details']), 'logDebug("details");');
+  assert.strictEqual(Runtime.buildRendererFunctionCall('logErr', ['failed']), 'logErr("failed");');
 }
 
 
@@ -271,6 +278,13 @@ function testBuildRendererFunctionCallRejectsInvalidFunctionName() {
   assert.throws(function() {
     Runtime.buildRendererFunctionCall('showError;alert', ['message']);
   }, /Invalid renderer function name/);
+}
+
+
+function testBuildRendererFunctionCallRejectsUnsupportedFunctionName() {
+  assert.throws(function() {
+    Runtime.buildRendererFunctionCall('arbitraryFunction', ['message']);
+  }, /Unsupported renderer function name/);
 }
 
 
@@ -296,5 +310,6 @@ testNormalizeRendererMessage();
 testBuildRendererFunctionCall();
 testBuildRendererFunctionCallEscapesInjectedText();
 testBuildRendererFunctionCallRejectsInvalidFunctionName();
+testBuildRendererFunctionCallRejectsUnsupportedFunctionName();
 
 console.log('server_runtime tests passed');

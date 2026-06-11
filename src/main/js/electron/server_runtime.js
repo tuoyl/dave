@@ -1,5 +1,17 @@
 var path = require('path');
 
+var ALLOWED_RENDERER_FUNCTIONS = [
+  "connectionLost",
+  "logDebug",
+  "logErr",
+  "logError",
+  "logInfo",
+  "logWarn",
+  "setProgress",
+  "showAboutDialog",
+  "showError",
+];
+
 
 function getPythonServerPort(pythonUrl) {
   var match = /^(https?):\/\/[^/:]+(?::([0-9]+))?/.exec(pythonUrl || "");
@@ -224,15 +236,24 @@ function toRendererLiteral(value) {
 }
 
 
+function isAllowedRendererFunction(functionName) {
+  return ALLOWED_RENDERER_FUNCTIONS.indexOf(functionName) !== -1;
+}
+
+
 function buildRendererFunctionCall(functionName, args) {
   if (!/^[A-Za-z_$][0-9A-Za-z_$]*$/.test(functionName)) {
     throw new Error("Invalid renderer function name: " + functionName);
+  }
+  if (!isAllowedRendererFunction(functionName)) {
+    throw new Error("Unsupported renderer function name: " + functionName);
   }
   return functionName + "(" + (args || []).map(toRendererLiteral).join(", ") + ");";
 }
 
 
 module.exports = {
+  ALLOWED_RENDERER_FUNCTIONS: ALLOWED_RENDERER_FUNCTIONS,
   buildRendererFunctionCall: buildRendererFunctionCall,
   buildLocalFileUrl: buildLocalFileUrl,
   buildServerUrl: buildServerUrl,
@@ -242,6 +263,7 @@ module.exports = {
   expandHomePath: expandHomePath,
   getLogDirectory: getLogDirectory,
   getPythonServerPort: getPythonServerPort,
+  isAllowedRendererFunction: isAllowedRendererFunction,
   normalizeRendererMessage: normalizeRendererMessage,
   parseProcessOutput: parseProcessOutput,
   shouldAttemptServerConnection: shouldAttemptServerConnection,
