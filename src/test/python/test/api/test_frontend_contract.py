@@ -28,6 +28,12 @@ PH_TAB_PANEL_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/resources/static/scripts/tabPanels/phTabpanel.js"))
 AGN_TAB_PANEL_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/resources/static/scripts/tabPanels/agnTabpanel.js"))
+WF_TAB_PANEL_JS = os.path.abspath(os.path.join(
+    APP_ROOT, "../../../main/resources/static/scripts/tabPanels/wfTabpanel.js"))
+TOOL_PANEL_JS = os.path.abspath(os.path.join(
+    APP_ROOT, "../../../main/resources/static/scripts/toolpanel.js"))
+FILE_SELECTOR_JS = os.path.abspath(os.path.join(
+    APP_ROOT, "../../../main/resources/static/scripts/selectors/fileSelector.js"))
 ELECTRON_MAIN_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/js/electron/main.js"))
 RESOURCES_ROOT = os.path.abspath(os.path.join(APP_ROOT, "../../../main/resources"))
@@ -343,6 +349,110 @@ EXPECTED_AGN_VARIANCE_PAYLOAD_TOKENS = (
     "currentObj.agnPlot.onDatasetValuesChanged(currentObj.outputPanel.getFilters());",
 )
 
+EXPECTED_FILE_SELECTOR_UPLOAD_TOKENS = (
+    "var formData = new FormData(currentObj.$html.find('form')[0]);",
+    "currentObj.uploadFn(function (response) {",
+    "var jsonRes = JSON.parse(response);",
+    "currentObj.onUploadSuccess(jsonRes);",
+    "currentObj.onFileChangedFn(jsonRes, currentObj.selectorKey);",
+    "currentObj.onUploadProgress,",
+    "currentObj.onUploadError,",
+    "formData);",
+    "return file.path;",
+    "currentObj.onFileChangedFn(filenames, currentObj.selectorKey);",
+    "var reader = new FileReader();",
+    "var lines = contents.split(\"\\n\");",
+    "!path.startsWith(\"#\")",
+    "currentObj.onFileChangedFn(filesToRead, currentObj.selectorKey);",
+)
+
+EXPECTED_TOOL_PANEL_FILE_SELECTOR_TOKENS = (
+    "this.srcFileSelector = new fileSelector(\"theSrcFileSelector_\" + this.id,"
+    " \"Load File:\", \"SRC\", service.upload_form_data, this.onDatasetChangedFn);",
+    "this.bckFileSelector = new fileSelector(\"theBckFileSelector_\" + this.id,"
+    " \"Background Event File:\", \"BCK\", service.upload_form_data, this.onDatasetChangedFn);",
+    "this.gtiFileSelector = new fileSelector(\"theGtiFileSelector_\" + this.id,"
+    " \"GTI File:\", \"GTI\", service.upload_form_data, this.onDatasetChangedFn);",
+    "this.rmfFileSelector = new fileSelector(\"theRmfFileSelector_\" + this.id,"
+    " \"RMF File:\", \"RMF\", service.upload_form_data, this.onDatasetChangedFn);",
+    "this.lcAFileSelector = new fileSelector(\"lcAFileSelector_\" + this.id,"
+    " \"Light curve in energy range A:\", \"LCA\", service.upload_form_data,"
+    " this.onLcDatasetChangedFn);",
+    "this.lcBFileSelector = new fileSelector(\"lcBFileSelector_\" + this.id,"
+    " \"Light curve in energy range B:\", \"LCB\", service.upload_form_data,"
+    " this.onLcDatasetChangedFn);",
+    "this.lcCFileSelector = new fileSelector(\"lcCFileSelector_\" + this.id,"
+    " \"Light curve in energy range C:\", \"LCC\", service.upload_form_data,"
+    " this.onLcDatasetChangedFn);",
+    "this.lcDFileSelector = new fileSelector(\"lcDFileSelector_\" + this.id,"
+    " \"Light curve in energy range D:\", \"LCD\", service.upload_form_data,"
+    " this.onLcDatasetChangedFn);",
+    "this.lcBckFileSelector = new fileSelector(\"lcBckFileSelector_\" + this.id,"
+    " \"Total background light curve:\", \"BCK\", service.upload_form_data,"
+    " this.onDatasetChangedFn);",
+    "this.lcABckFileSelector = new fileSelector(\"lcABckFileSelector_\" + this.id,"
+    " \"Background LC energy range A:\", \"LCA_BCK\", service.upload_form_data,"
+    " this.onLcDatasetChangedFn);",
+    "this.lcBBckFileSelector = new fileSelector(\"lcBBckFileSelector_\" + this.id,"
+    " \"Background LC energy range B:\", \"LCB_BCK\", service.upload_form_data,"
+    " this.onLcDatasetChangedFn);",
+    "this.lcCBckFileSelector = new fileSelector(\"lcCBckFileSelector_\" + this.id,"
+    " \"Background LC energy range C:\", \"LCC_BCK\", service.upload_form_data,"
+    " this.onLcDatasetChangedFn);",
+    "this.lcDBckFileSelector = new fileSelector(\"lcDBckFileSelector_\" + this.id,"
+    " \"Background LC energy range D:\", \"LCD_BCK\", service.upload_form_data,"
+    " this.onLcDatasetChangedFn);",
+)
+
+EXPECTED_WF_DATASET_CHANGE_TOKENS = (
+    "currentObj.projectConfig.setFiles(selectorKey, [], filenames[0]);",
+    "currentObj.service.get_dataset_schema(currentObj.projectConfig.filename,"
+    " currentObj.onSrcSchemaChanged, currentObj.onSchemaError,"
+    " !isNull(callback) ? { callback: callback } : null );",
+    "currentObj.service.get_dataset_schema(currentObj.projectConfig.bckFilename,"
+    " currentObj.onBckSchemaChanged, currentObj.onSchemaError,"
+    " !isNull(callback) ? { callback: callback } : null );",
+    "currentObj.service.get_dataset_schema(currentObj.projectConfig.gtiFilename,"
+    " currentObj.onGtiSchemaChanged, currentObj.onSchemaError,"
+    " !isNull(callback) ? { callback: callback } : null );",
+    "currentObj.service.apply_rmf_file_to_dataset(currentObj.projectConfig.filename,"
+    " currentObj.projectConfig.rmfFilename, currentObj.projectConfig.getChannelColumn(),"
+    " function (res) { currentObj.onRmfApplied(res, callback); } );",
+    "params = { filename: currentObj.projectConfig.filename,"
+    " filenames: currentObj.projectConfig.filenames, currentFile: 1,"
+    " onSchemaChanged:currentObj.onSrcSchemaChanged };",
+    "currentObj.onSchemaChangedMultipleFiles(null, params);",
+)
+
+EXPECTED_WF_LC_DATASET_CHANGE_TOKENS = (
+    "currentObj.service.get_dataset_header(filenames[0], function( jsonHeader )",
+    "currentObj.onLcHeaderReceived(selectorKey, filenames[0], header);",
+    "currentObj.outputPanel.addLightcurveAndPdsPlots(selectorKey,"
+    " currentObj.projectConfig.getFile(selectorKey),"
+    " currentObj.projectConfig.getFile(selectorKey + \"_BCK\"),"
+    " \"\", \"RATE\", \"RATE\", currentObj.projectConfig, \"\", true);",
+    "currentObj.outputPanel.tryAddDividedLightCurve(\"LCB\", \"LCA\", \"B/A\", currentObj.projectConfig);",
+    "currentObj.outputPanel.tryAddDividedLightCurve(\"LCD\", \"LCC\", \"D/C\", currentObj.projectConfig);",
+)
+
+EXPECTED_WF_MULTIFILE_AND_RMF_TOKENS = (
+    "currentObj.service.append_file_to_dataset(params.filename, nextfile,"
+    " currentObj.onSchemaChangedMultipleFiles, currentObj.onSchemaError, params);",
+    "params.currentFile++;",
+    "currentObj.service.get_dataset_schema(params.filename, params.onSchemaChanged,"
+    " currentObj.onSchemaError, params);",
+    "currentObj.projectConfig.setRmfData(result);",
+    "currentObj.service.get_dataset_schema(currentObj.projectConfig.filename,"
+    " function( jsonSchema, params )",
+    "currentObj.projectConfig.updateFile(\"RMF\");",
+    "currentObj.projectConfig.updateSchema(schema);",
+    "currentObj.toolPanel.onRmfDatasetUploaded(currentObj.projectConfig.schema);",
+    "currentObj.removeRMFPlots();",
+    "currentObj.outputPanel.addRmfPlots(currentObj.projectConfig);",
+    "currentObj.setRMFButtonsVisibility(false);",
+    "currentObj.addInfoPanel(currentObj.projectConfig.getFile(\"RMF\"));",
+)
+
 EXPECTED_RENDERER_NODE_API_USAGES = []
 
 
@@ -374,6 +484,21 @@ def get_ph_tab_panel_source():
 def get_agn_tab_panel_source():
     with open(AGN_TAB_PANEL_JS) as agn_tab_panel_file:
         return agn_tab_panel_file.read()
+
+
+def get_wf_tab_panel_source():
+    with open(WF_TAB_PANEL_JS) as wf_tab_panel_file:
+        return wf_tab_panel_file.read()
+
+
+def get_tool_panel_source():
+    with open(TOOL_PANEL_JS) as tool_panel_file:
+        return tool_panel_file.read()
+
+
+def get_file_selector_source():
+    with open(FILE_SELECTOR_JS) as file_selector_file:
+        return file_selector_file.read()
 
 
 def get_plot_method_body(method):
@@ -433,6 +558,18 @@ def get_agn_tab_panel_method_body(method):
     match = re.search(method_pattern, agn_tab_panel_source)
 
     assert match, "AGNTabPanel method not found: %s" % method
+    return match.group(0)
+
+
+def get_wf_tab_panel_method_body(method):
+    wf_tab_panel_source = get_wf_tab_panel_source()
+    method_pattern = (
+        r'this\.%s\s*=\s*function[\s\S]*?'
+        r'(?=\n\s*this\.[A-Za-z0-9_]+\s*=\s*function|\n\s*log\("Workflow Tab Panel ready!!"\);)'
+    ) % re.escape(method)
+    match = re.search(method_pattern, wf_tab_panel_source)
+
+    assert match, "WfTabPanel method not found: %s" % method
     return match.group(0)
 
 
@@ -762,6 +899,40 @@ def test_agn_panel_variance_controls_update_request_payload():
 
     for token in EXPECTED_AGN_VARIANCE_PAYLOAD_TOKENS:
         assert_js_contains(method_body, token)
+
+
+def test_file_selector_preserves_upload_and_local_file_payload_paths():
+    source = get_file_selector_source()
+
+    for token in EXPECTED_FILE_SELECTOR_UPLOAD_TOKENS:
+        assert_js_contains(source, token)
+
+
+def test_tool_panel_file_selectors_use_service_upload_boundary():
+    source = get_tool_panel_source()
+
+    for token in EXPECTED_TOOL_PANEL_FILE_SELECTOR_TOKENS:
+        assert_js_contains(source, token)
+
+
+def test_workflow_dataset_change_routes_upload_results_to_schema_requests():
+    method_body = get_wf_tab_panel_method_body("onDatasetChanged")
+    lc_method_body = get_wf_tab_panel_method_body("onLcDatasetChanged")
+    header_method_body = get_wf_tab_panel_method_body("onLcHeaderReceived")
+
+    for token in EXPECTED_WF_DATASET_CHANGE_TOKENS:
+        assert_js_contains(method_body, token)
+
+    for token in EXPECTED_WF_LC_DATASET_CHANGE_TOKENS:
+        assert_js_contains(lc_method_body + header_method_body, token)
+
+
+def test_workflow_multifile_and_rmf_followup_requests_are_preserved():
+    multifile_body = get_wf_tab_panel_method_body("onSchemaChangedMultipleFiles")
+    rmf_body = get_wf_tab_panel_method_body("onRmfApplied")
+
+    for token in EXPECTED_WF_MULTIFILE_AND_RMF_TOKENS:
+        assert_js_contains(multifile_body + rmf_body, token)
 
 
 def test_frontend_service_methods_match_declared_contracts():
