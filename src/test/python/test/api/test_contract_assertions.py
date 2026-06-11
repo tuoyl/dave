@@ -333,6 +333,11 @@ def test_filename_list_contract_rejects_empty_filenames():
         assert_success_response_contract("upload", payload)
 
 
+def test_cache_key_string_contract_rejects_blank_cache_keys():
+    with pytest.raises(AssertionError, match="cache key must not be blank"):
+        assert_success_response_contract("append_file_to_dataset", "   ")
+
+
 def test_energy_channel_map_contract_rejects_non_finite_values():
     payload = [0.1, float("inf")]
 

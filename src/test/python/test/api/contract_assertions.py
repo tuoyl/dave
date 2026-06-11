@@ -258,6 +258,7 @@ def assert_success_response_contract(endpoint, payload):
     elif kind == "cache-key-string":
         assert isinstance(payload, str), "%s response must be a cache key string" % endpoint
         assert payload
+        assert payload.strip(), "%s response cache key must not be blank" % endpoint
     elif kind == "empty-text":
         assert _as_text(payload) == ""
     elif kind == "plain-text":
