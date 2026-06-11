@@ -129,6 +129,15 @@ function shouldAttemptServerConnection(connected, serverConnectionAllowed) {
 }
 
 
+function buildConnectionRetryLogMessage(retries, retryIntervalMs) {
+  if (retries % 10 !== 0) {
+    return null;
+  }
+  var seconds = retries * (retryIntervalMs / 1000);
+  return "Connecting to server..... " + Math.ceil(seconds) + "s";
+}
+
+
 function buildStopAction(hasMainWindow, hasServerProcess) {
   if (!hasMainWindow) {
     return "ignore";
@@ -270,6 +279,7 @@ function buildRendererFunctionCall(functionName, args) {
 module.exports = {
   ALLOWED_RENDERER_FUNCTIONS: ALLOWED_RENDERER_FUNCTIONS,
   buildRendererFunctionCall: buildRendererFunctionCall,
+  buildConnectionRetryLogMessage: buildConnectionRetryLogMessage,
   buildLocalFileUrl: buildLocalFileUrl,
   buildServerUrl: buildServerUrl,
   buildServerLaunchPlan: buildServerLaunchPlan,

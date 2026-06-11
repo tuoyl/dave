@@ -148,6 +148,23 @@ function testShouldAttemptServerConnection() {
 }
 
 
+function testBuildConnectionRetryLogMessage() {
+  assert.strictEqual(
+    Runtime.buildConnectionRetryLogMessage(0, 500),
+    'Connecting to server..... 0s'
+  );
+  assert.strictEqual(Runtime.buildConnectionRetryLogMessage(1, 500), null);
+  assert.strictEqual(
+    Runtime.buildConnectionRetryLogMessage(10, 500),
+    'Connecting to server..... 5s'
+  );
+  assert.strictEqual(
+    Runtime.buildConnectionRetryLogMessage(20, 250),
+    'Connecting to server..... 5s'
+  );
+}
+
+
 function testBuildStopAction() {
   assert.strictEqual(Runtime.buildStopAction(false, false), 'ignore');
   assert.strictEqual(Runtime.buildStopAction(false, true), 'ignore');
@@ -323,6 +340,7 @@ testBuildEnvironmentLaunchPlan();
 testBuildDisabledLaunchPlan();
 testShouldCheckPortBeforeLaunch();
 testShouldAttemptServerConnection();
+testBuildConnectionRetryLogMessage();
 testBuildStopAction();
 testSplitProcessOutputMessages();
 testParseProcessOutput();

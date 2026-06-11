@@ -165,9 +165,9 @@ function connectToServer (){
 
   if (ServerRuntime.shouldAttemptServerConnection(connected, serverConnectionAllowed)) {
 
-    if (retries % 10 == 0){
-      var seconds = (retries  * (retryInterval/1000));
-      log('Connecting to server..... ' + Math.ceil(seconds) + 's');
+    var retryLogMessage = ServerRuntime.buildConnectionRetryLogMessage(retries, retryInterval);
+    if (retryLogMessage != null){
+      log(retryLogMessage);
     }
 
     HttpClient.getText(PYTHON_URL)
