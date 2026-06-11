@@ -30,6 +30,14 @@ python -m pytest src/test/python --collect-only -q
 python -m pytest src/test/python -q
 ```
 
+For phase-specific maintenance gates, use the aggregate harnesses from the repo
+root:
+
+```bash
+python tools/run_api_contract_checks.py
+DAVE_PYTHON_COMMAND=/path/to/dave-python npm --prefix src/main/js/electron run smoke-phase4
+```
+
 `setup/environment-dev.yml` keeps conda responsible for Python and `libmagic`;
 Python package dependencies are installed through pip inside the environment.
 This keeps the initial solver surface small while DAVE is being revived.

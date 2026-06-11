@@ -358,9 +358,11 @@ git status --short
 python --version
 python -m pytest src/test/python --collect-only -q
 python -m pytest src/test/python -q
+python tools/run_api_contract_checks.py
 node --version
 npm --prefix src/main/js/electron --version
 npm --prefix src/main/js/electron run check-node-runtime
+DAVE_PYTHON_COMMAND=/path/to/dave-python npm --prefix src/main/js/electron run smoke-phase4
 ```
 
 If a command is not expected to pass yet, document:

@@ -58,5 +58,18 @@ git status --short
 python -m pytest src/test/python -q
 ```
 
+For API contract work, prefer the aggregate Phase 3 harness:
+
+```bash
+python tools/run_api_contract_checks.py
+```
+
+For Electron startup, preload, connection, shutdown, and smoke-runner changes,
+prefer the aggregate Phase 4 harness:
+
+```bash
+DAVE_PYTHON_COMMAND=/path/to/dave-python npm --prefix src/main/js/electron run smoke-phase4
+```
+
 If the current environment cannot run tests, report the exact failure and follow
 the bootstrap plan in `docs/testing_acceptance_harness.md`.
