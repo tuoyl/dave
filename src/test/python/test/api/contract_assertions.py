@@ -297,12 +297,17 @@ def assert_success_response_contract(endpoint, payload):
     elif kind == "bulk-analysis-result":
         assert isinstance(payload, dict), "%s response must be an object" % endpoint
         assert isinstance(payload.get("outdir"), str)
+        assert payload["outdir"].strip(), "%s response outdir must not be blank" % endpoint
         assert isinstance(payload.get("plot_configs"), list)
         for item in payload["plot_configs"]:
             assert isinstance(item, dict)
             assert isinstance(item.get("plotId"), str)
+            assert item["plotId"].strip(), "%s response plotId must not be blank" % endpoint
             assert isinstance(item.get("filenames"), list)
             assert all(isinstance(filename, str) for filename in item["filenames"])
+            assert all(filename.strip() for filename in item["filenames"]), (
+                "%s response plot config filenames must not be blank" % endpoint
+            )
     elif kind == "sse-stream":
         text = _as_text(payload)
         assert isinstance(text, str), "%s response must be text" % endpoint

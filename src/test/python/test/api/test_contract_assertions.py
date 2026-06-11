@@ -326,6 +326,51 @@ def test_bulk_analysis_contract_rejects_non_string_filenames():
         assert_success_response_contract("bulk_analisys", payload)
 
 
+def test_bulk_analysis_contract_rejects_blank_outdir():
+    payload = {
+        "outdir": "   ",
+        "plot_configs": [
+            {
+                "plotId": "plot-1",
+                "filenames": ["first.evt"],
+            }
+        ],
+    }
+
+    with pytest.raises(AssertionError, match="outdir must not be blank"):
+        assert_success_response_contract("bulk_analisys", payload)
+
+
+def test_bulk_analysis_contract_rejects_blank_plot_ids():
+    payload = {
+        "outdir": "/tmp/dave",
+        "plot_configs": [
+            {
+                "plotId": "",
+                "filenames": ["first.evt"],
+            }
+        ],
+    }
+
+    with pytest.raises(AssertionError, match="plotId must not be blank"):
+        assert_success_response_contract("bulk_analisys", payload)
+
+
+def test_bulk_analysis_contract_rejects_blank_plot_filenames():
+    payload = {
+        "outdir": "/tmp/dave",
+        "plot_configs": [
+            {
+                "plotId": "plot-1",
+                "filenames": ["first.evt", "   "],
+            }
+        ],
+    }
+
+    with pytest.raises(AssertionError, match="plot config filenames must not be blank"):
+        assert_success_response_contract("bulk_analisys", payload)
+
+
 def test_filename_list_contract_rejects_empty_filenames():
     payload = ["event.evt", ""]
 
