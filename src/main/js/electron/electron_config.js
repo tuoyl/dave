@@ -1,5 +1,7 @@
 var path = require('path');
 
+var DEFAULT_SPLASH_PATH = '/../../resources/templates/splash_page.html';
+
 
 function toBoolean(value) {
   return value === true || value === 'true';
@@ -65,6 +67,14 @@ function copyConfig(config) {
 }
 
 
+function buildErrorConfig(error) {
+  return {
+    error: error,
+    splash_path: DEFAULT_SPLASH_PATH,
+  };
+}
+
+
 function hasValue(value) {
   return typeof value === 'string' && value.length > 0;
 }
@@ -114,13 +124,15 @@ function loadConfig(configPath, baseDir, env) {
       baseDir
     );
   } catch (ex) {
-    return { error: ex };
+    return buildErrorConfig(ex);
   }
 }
 
 
 module.exports = {
   applyEnvironmentOverrides: applyEnvironmentOverrides,
+  buildErrorConfig: buildErrorConfig,
+  DEFAULT_SPLASH_PATH: DEFAULT_SPLASH_PATH,
   getConfigPath: getConfigPath,
   loadConfig: loadConfig,
   normalizeConfig: normalizeConfig,

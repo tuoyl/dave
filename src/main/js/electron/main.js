@@ -40,13 +40,17 @@ app.on('ready', function() {
 
   } else {
 
-    log('Error loading DAVE configuration: </br> ERROR: ' + mainConfig.error +  '</br> CWD: ' + __dirname);
+    log(formatConfigError(mainConfig));
   }
 });
 
 ipcMain.on('onBrowserReady', function(){
 
   //Browser is loaded and ready, launch Python server.
+  if (mainConfig.error != null) {
+    sendErrorToWindow(formatConfigError(mainConfig));
+    return;
+  }
   launchPythonServer(mainConfig, function() {
     console.log('Connecting to server... URL: ' + PYTHON_URL);
     connectToServer ();
@@ -56,6 +60,10 @@ ipcMain.on('onBrowserReady', function(){
 
 function loadConfig(){
   return ElectronConfig.loadConfig(ElectronConfig.getConfigPath(__dirname + '/config.js', process.env), __dirname);
+}
+
+function formatConfigError(config) {
+  return 'Error loading DAVE configuration: </br> ERROR: ' + config.error +  '</br> CWD: ' + __dirname;
 }
 
 function launchPythonServer(config, callback) {

@@ -125,6 +125,15 @@ function testLegacyPythonCommandOverride() {
 }
 
 
+function testBuildErrorConfigUsesDefaultSplashPath() {
+  var error = new Error('missing config');
+  var config = ElectronConfig.buildErrorConfig(error);
+
+  assert.strictEqual(config.error, error);
+  assert.strictEqual(config.splash_path, ElectronConfig.DEFAULT_SPLASH_PATH);
+}
+
+
 function testLoadConfigFromCurrentFile() {
   var baseDir = path.resolve(__dirname, '..');
   var config = ElectronConfig.loadConfig(path.join(baseDir, 'config.js'), baseDir, {});
@@ -142,6 +151,7 @@ function testLoadConfigReturnsErrorForMissingFile() {
   var config = ElectronConfig.loadConfig('/no/such/electron-config.js', __dirname);
 
   assert(config.error instanceof Error);
+  assert.strictEqual(config.splash_path, ElectronConfig.DEFAULT_SPLASH_PATH);
 }
 
 
@@ -150,6 +160,7 @@ testNormalizeConfig();
 testGetConfigPath();
 testApplyEnvironmentOverrides();
 testLegacyPythonCommandOverride();
+testBuildErrorConfigUsesDefaultSplashPath();
 testLoadConfigFromCurrentFile();
 testLoadConfigReturnsErrorForMissingFile();
 

@@ -11,6 +11,7 @@
     "check-node-runtime": "node node_runtime.js",
     "check-electron-runtime": "node test/electron_runtime_check.test.js",
     "smoke-app-startup": "node test/electron_app_startup_smoke.test.js",
+    "smoke-config-error": "node test/electron_config_error_smoke.test.js",
     "smoke-port-conflict": "node test/electron_port_conflict_smoke.test.js",
     "smoke-preload": "node test/electron_preload_smoke.test.js",
     "smoke-python-server": "node test/electron_python_server_smoke.test.js",
