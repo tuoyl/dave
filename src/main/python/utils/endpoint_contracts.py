@@ -456,6 +456,7 @@ SUCCESS_RESPONSE_CONTRACTS = {
     "get_plot_data": {
         "kind": "series-list",
         "series": ("x", "y", "gti_start", "gti_stop", "amplitude"),
+        "numeric_series": ("x", "y", "gti_start", "gti_stop", "amplitude"),
     },
     "append_file_to_dataset": {
         "kind": "cache-key-string",
@@ -487,6 +488,31 @@ SUCCESS_RESPONSE_CONTRACTS = {
             "confidences",
             "warnings",
         ),
+        "numeric_series": (
+            "time",
+            "count_rate",
+            "count_rate_error",
+            "gti_start",
+            "gti_stop",
+            "baseline",
+            "meanflux",
+            "chunk_times",
+            "chunk_lengths",
+            "mean",
+            "mean_error",
+            "excess_variance",
+            "excess_variance_error",
+            "excess_variance_mean",
+            "excess_variance_mean_error",
+            "fractional_rms",
+            "fractional_rms_error",
+            "fractional_rms_mean",
+            "fractional_rms_mean_error",
+            "chunk_mean_times",
+            "chunk_mean_lengths",
+            "confidences",
+        ),
+        "string_series": ("warnings",),
     },
     "get_power_density_spectrum": {
         "kind": "series-list",
@@ -501,10 +527,13 @@ SUCCESS_RESPONSE_CONTRACTS = {
     "get_bootstrap_results": {
         "kind": "series-list",
         "series": ("parameter_errors", "power_means", "power_errors"),
+        "numeric_series": ("power_means", "power_errors"),
     },
     "get_dynamical_spectrum": {
         "kind": "series-list",
         "series": ("frequency", "power_by_time", "time", "duration", "warnings"),
+        "numeric_series": ("frequency", "time", "duration"),
+        "string_series": ("warnings",),
     },
     "get_lomb_scargle_results": {
         "kind": "series-list",
@@ -519,44 +548,58 @@ SUCCESS_RESPONSE_CONTRACTS = {
     "get_pulse_search": {
         "kind": "series-list",
         "series": ("frequency", "statistic", "candidate_frequency", "candidate_statistic"),
+        "numeric_series": ("frequency", "statistic", "candidate_frequency", "candidate_statistic"),
     },
     "get_phaseogram": {
         "kind": "series-list",
         "series": ("phaseogram", "phases", "times", "mean_phases", "profile", "error_dist"),
+        "numeric_series": ("phases", "times", "mean_phases", "profile", "error_dist"),
     },
     "get_divided_lightcurves_from_colors": {
         "kind": "series-list",
         "series": ("total_count_rate", "color_ratio", "time", "gti_start", "gti_stop"),
+        "numeric_series": ("total_count_rate", "color_ratio", "time", "gti_start", "gti_stop"),
     },
     "get_cross_spectrum": {
         "kind": "series-list",
         "series": ("frequency", "power", "time_lag", "coherence", "duration", "warnings"),
+        "numeric_series": ("frequency", "power", "duration"),
+        "string_series": ("warnings",),
     },
     "get_covariance_spectrum": {
         "kind": "series-list",
         "series": ("energy", "covariance"),
+        "numeric_series": ("energy", "covariance"),
     },
     "get_phase_lag_spectrum": {
         "kind": "series-list",
         "series": ("energy", "phase_lag", "duration", "warnings", "frequency_range"),
+        "numeric_series": ("energy", "phase_lag", "duration", "frequency_range"),
+        "string_series": ("warnings",),
     },
     "get_rms_spectrum": {
         "kind": "series-list",
         "series": ("energy", "rms", "duration", "warnings", "frequency_range", "auto_white_noise"),
         "scalar_series": ("auto_white_noise",),
+        "numeric_series": ("energy", "rms", "duration", "frequency_range"),
+        "string_series": ("warnings",),
     },
     "get_rms_vs_countrate": {
         "kind": "series-list",
         "series": ("count_rate", "rms", "duration", "warnings", "frequency_range", "auto_white_noise"),
         "scalar_series": ("auto_white_noise",),
+        "numeric_series": ("count_rate", "rms", "duration", "frequency_range"),
+        "string_series": ("warnings",),
     },
     "get_joined_lightcurves": {
         "kind": "series-list",
         "series": ("lightcurve_0", "lightcurve_1"),
+        "numeric_series": ("lightcurve_0", "lightcurve_1"),
     },
     "get_plot_data_from_models": {
         "kind": "series-list",
         "series": ("model_values", "summed_values"),
+        "numeric_series": ("model_values", "summed_values"),
     },
     "get_intermediate_files": {
         "kind": "filename-list",
