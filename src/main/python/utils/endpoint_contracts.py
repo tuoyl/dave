@@ -532,6 +532,7 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "kind": "series-list",
         "series": ("parameter_errors", "power_means", "power_errors"),
         "numeric_series": ("power_means", "power_errors"),
+        "parameter_error_object_series": ("parameter_errors",),
     },
     "get_dynamical_spectrum": {
         "kind": "series-list",

@@ -130,6 +130,17 @@ def test_series_list_contract_rejects_non_numeric_declared_numeric_value_objects
         assert_success_response_contract("get_dynamical_spectrum", payload)
 
 
+def test_series_list_contract_rejects_invalid_parameter_error_objects():
+    payload = [
+        {"values": [{"index": 0, "name": "amplitude", "err": ["not-numeric"]}]},
+        {"values": []},
+        {"values": []},
+    ]
+
+    with pytest.raises(AssertionError, match="values must be parameter error objects"):
+        assert_success_response_contract("get_bootstrap_results", payload)
+
+
 def test_fit_result_contract_allows_statistics_object():
     payload = [
         {"values": [{"index": 0, "name": "amplitude", "opt": 1.0, "err": 0.1}]},
