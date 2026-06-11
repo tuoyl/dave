@@ -1,6 +1,11 @@
 from numbers import Number
 
-from utils.endpoint_contracts import SUCCESS_RESPONSE_CONTRACTS
+from utils.endpoint_contracts import (
+    ENDPOINT_ERROR_CONTRACTS,
+    ENGINE_ERROR_CONTRACTS,
+    REQUEST_VALIDATION_ERROR_CONTRACTS,
+    SUCCESS_RESPONSE_CONTRACTS,
+)
 
 
 SUPPORTED_SUCCESS_RESPONSE_KINDS = {
@@ -16,6 +21,12 @@ SUPPORTED_SUCCESS_RESPONSE_KINDS = {
     "series-list",
     "sse-stream",
 }
+
+
+ERROR_RESPONSE_CONTRACTS = {}
+ERROR_RESPONSE_CONTRACTS.update(REQUEST_VALIDATION_ERROR_CONTRACTS)
+ERROR_RESPONSE_CONTRACTS.update(ENDPOINT_ERROR_CONTRACTS)
+ERROR_RESPONSE_CONTRACTS.update(ENGINE_ERROR_CONTRACTS)
 
 
 def _assert_series_payload(endpoint, payload, contract):
@@ -152,6 +163,34 @@ def _as_text(payload):
     if isinstance(payload, bytes):
         return payload.decode("utf-8")
     return payload
+
+
+def assert_error_response_contract(
+        error_code,
+        status_code,
+        payload,
+        expected_error=None,
+        expected_fields=None,
+        expected_type=None):
+    contract = ERROR_RESPONSE_CONTRACTS[error_code]
+
+    assert status_code == contract["status"]
+    assert isinstance(payload, dict), "%s error response must be an object" % error_code
+    assert payload["code"] == error_code
+    assert payload["location"] == contract["location"]
+    assert isinstance(payload["error"], str)
+    assert payload["error"], "%s error message must not be empty" % error_code
+    assert isinstance(payload["fields"], list)
+    assert set(payload).issubset({"error", "code", "location", "fields", "expected_type"})
+
+    if expected_error is not None:
+        assert payload["error"] == expected_error
+    if expected_fields is not None:
+        assert payload["fields"] == list(expected_fields)
+    if expected_type is not None:
+        assert payload.get("expected_type") == expected_type
+    elif "expected_type" in payload:
+        assert error_code in {"invalid_numeric_field", "invalid_json_field_type", "invalid_json_field_schema"}
 
 
 def assert_success_response_contract(endpoint, payload):

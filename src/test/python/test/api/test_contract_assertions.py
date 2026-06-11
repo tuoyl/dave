@@ -1,6 +1,6 @@
 import pytest
 
-from test.api.contract_assertions import assert_success_response_contract
+from test.api.contract_assertions import assert_error_response_contract, assert_success_response_contract
 
 
 def test_series_list_contract_rejects_non_list_values():
@@ -195,3 +195,46 @@ def test_fit_result_contract_rejects_non_numeric_statistics_fields():
 
     with pytest.raises(AssertionError, match="fit statistics .* must be numeric"):
         assert_success_response_contract("get_fit_powerspectrum_result", payload)
+
+
+def test_error_response_contract_accepts_structured_validation_errors():
+    payload = {
+        "error": "Invalid numeric field 'dt': expected float",
+        "code": "invalid_numeric_field",
+        "location": "json",
+        "fields": ["dt"],
+        "expected_type": "float",
+    }
+
+    assert_error_response_contract(
+        "invalid_numeric_field",
+        400,
+        payload,
+        expected_fields=["dt"],
+        expected_type="float",
+    )
+
+
+def test_error_response_contract_rejects_wrong_status():
+    payload = {
+        "error": "Invalid file or cache key",
+        "code": "endpoint_error",
+        "location": "endpoint",
+        "fields": [],
+    }
+
+    with pytest.raises(AssertionError):
+        assert_error_response_contract("endpoint_error", 200, payload)
+
+
+def test_error_response_contract_rejects_unexpected_payload_keys():
+    payload = {
+        "error": "Invalid file or cache key",
+        "code": "endpoint_error",
+        "location": "endpoint",
+        "fields": [],
+        "traceback": "hidden",
+    }
+
+    with pytest.raises(AssertionError):
+        assert_error_response_contract("endpoint_error", 400, payload)

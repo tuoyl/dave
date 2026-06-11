@@ -34,7 +34,7 @@ from test.api.api_fixture import (
     server_config_payload,
     write_minimal_rmf_file,
 )
-from test.api.contract_assertions import assert_success_response_contract
+from test.api.contract_assertions import assert_error_response_contract, assert_success_response_contract
 from config import CONFIG
 from server import create_app
 
@@ -42,25 +42,25 @@ from server import create_app
 def assert_endpoint_error(response, message):
     body = json.loads(response.get_data(as_text=True))
 
-    assert response.status_code == 400
-    assert body == {
-        "error": message,
-        "code": "endpoint_error",
-        "location": "endpoint",
-        "fields": [],
-    }
+    assert_error_response_contract(
+        "endpoint_error",
+        response.status_code,
+        body,
+        expected_error=message,
+        expected_fields=[],
+    )
 
 
 def assert_engine_error(response, message):
     body = json.loads(response.get_data(as_text=True))
 
-    assert response.status_code == 200
-    assert body == {
-        "error": message,
-        "code": "engine_error",
-        "location": "engine",
-        "fields": [],
-    }
+    assert_error_response_contract(
+        "engine_error",
+        response.status_code,
+        body,
+        expected_error=message,
+        expected_fields=[],
+    )
 
 
 def apply_minimal_rmf_to_events(client, tmp_path, monkeypatch):
