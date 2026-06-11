@@ -197,6 +197,44 @@ def test_fit_result_contract_rejects_non_numeric_statistics_fields():
         assert_success_response_contract("get_fit_powerspectrum_result", payload)
 
 
+def test_fit_result_contract_rejects_non_finite_parameter_fields():
+    payload = [
+        {"values": [{"index": 0, "name": "amplitude", "opt": float("inf"), "err": 0.1}]},
+        {
+            "values": {
+                "deviance": 1.0,
+                "aic": 1.0,
+                "bic": 1.0,
+                "merit": 1.0,
+                "dof": 1.0,
+                "dof_ratio": 1.0,
+            }
+        },
+    ]
+
+    with pytest.raises(AssertionError, match="fit parameter .* must be finite"):
+        assert_success_response_contract("get_fit_powerspectrum_result", payload)
+
+
+def test_fit_result_contract_rejects_non_finite_statistics_fields():
+    payload = [
+        {"values": [{"index": 0, "name": "amplitude", "opt": 1.0, "err": 0.1}]},
+        {
+            "values": {
+                "deviance": float("nan"),
+                "aic": 1.0,
+                "bic": 1.0,
+                "merit": 1.0,
+                "dof": 1.0,
+                "dof_ratio": 1.0,
+            }
+        },
+    ]
+
+    with pytest.raises(AssertionError, match="fit statistics .* must be finite"):
+        assert_success_response_contract("get_fit_powerspectrum_result", payload)
+
+
 def test_bulk_analysis_contract_rejects_non_string_filenames():
     payload = {
         "outdir": "/tmp/dave",

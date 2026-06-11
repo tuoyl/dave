@@ -1,3 +1,4 @@
+from math import isfinite
 from numbers import Number
 
 from utils.endpoint_contracts import (
@@ -137,6 +138,9 @@ def _assert_fit_result(endpoint, payload, contract):
             assert isinstance(parameter[field], Number), (
                 "%s fit parameter %s.%s must be numeric" % (endpoint, parameter_index, field)
             )
+            assert isfinite(parameter[field]), (
+                "%s fit parameter %s.%s must be finite" % (endpoint, parameter_index, field)
+            )
         for field in string_parameter_fields:
             assert isinstance(parameter[field], str), (
                 "%s fit parameter %s.%s must be a string" % (endpoint, parameter_index, field)
@@ -149,6 +153,9 @@ def _assert_fit_result(endpoint, payload, contract):
     for field in statistics_fields:
         assert isinstance(statistics[field], Number), (
             "%s fit statistics %s must be numeric" % (endpoint, field)
+        )
+        assert isfinite(statistics[field]), (
+            "%s fit statistics %s must be finite" % (endpoint, field)
         )
 
 
