@@ -65,8 +65,7 @@ def get_service_method_body(service_source, method):
     return match.group(0)
 
 
-def get_renderer_node_api_usages():
-    usages = []
+def iter_first_party_frontend_sources(include_service=True):
     roots = [
         os.path.join(RESOURCES_ROOT, "templates"),
         os.path.join(RESOURCES_ROOT, "static/scripts"),
@@ -82,11 +81,48 @@ def get_renderer_node_api_usages():
                     continue
                 path = os.path.join(directory, filename)
                 relpath = os.path.relpath(path, RESOURCES_ROOT)
+                if not include_service and relpath == "static/scripts/service.js":
+                    continue
                 with open(path) as source_file:
-                    for line in source_file:
-                        line = line.strip()
-                        if re.search(r"require\(['\"]electron['\"]\)|\bipcRenderer\b|\belectron\.", line):
-                            usages.append((relpath, line))
+                    yield relpath, source_file.read()
+
+
+def get_raw_server_transport_usages_outside_service():
+    usages = []
+    raw_transport_pattern = re.compile(
+        r"\$\.(?:ajax|get)\s*\(|new\s+EventSource\s*\(|make_ajax_call\s*\("
+    )
+
+    for relpath, source in iter_first_party_frontend_sources(include_service=False):
+        for line_number, line in enumerate(source.splitlines(), start=1):
+            if raw_transport_pattern.search(line):
+                usages.append((relpath, line_number, line.strip()))
+    return usages
+
+
+def get_frontend_service_method_usages():
+    usages = []
+    service_method_pattern = re.compile(
+        r"(?:\btheService|\bservice|[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*\.service)"
+        r"\.([A-Za-z_$][\w$]*)"
+    )
+
+    for relpath, source in iter_first_party_frontend_sources(include_service=False):
+        if not relpath.endswith(".js"):
+            continue
+        for line_number, line in enumerate(source.splitlines(), start=1):
+            for match in service_method_pattern.finditer(line):
+                usages.append((relpath, line_number, match.group(1), line.strip()))
+    return usages
+
+
+def get_renderer_node_api_usages():
+    usages = []
+    for relpath, source in iter_first_party_frontend_sources():
+        for line in source.splitlines():
+            line = line.strip()
+            if re.search(r"require\(['\"]electron['\"]\)|\bipcRenderer\b|\belectron\.", line):
+                usages.append((relpath, line))
     return usages
 
 
@@ -164,6 +200,21 @@ def test_frontend_service_method_names_are_unique():
     duplicates = sorted(method for method, count in method_counts.items() if count > 1)
 
     assert not duplicates
+
+
+def test_first_party_frontend_uses_service_boundary_for_server_transport():
+    assert get_raw_server_transport_usages_outside_service() == []
+
+
+def test_first_party_frontend_service_method_usages_are_declared():
+    declared_methods = set(FRONTEND_SERVICE_METHOD_CONTRACTS)
+    undeclared_usages = [
+        usage
+        for usage in get_frontend_service_method_usages()
+        if usage[2] not in declared_methods
+    ]
+
+    assert not undeclared_usages
 
 
 def test_frontend_service_methods_match_declared_contracts():
