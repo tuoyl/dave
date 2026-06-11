@@ -63,6 +63,22 @@ def assert_engine_error(response, message):
     )
 
 
+def assert_request_validation_error(
+        response,
+        error_code,
+        expected_error,
+        expected_fields=None,
+        expected_type=None):
+    assert_error_response_contract(
+        error_code,
+        response.status_code,
+        response.get_json(),
+        expected_error=expected_error,
+        expected_fields=expected_fields or [],
+        expected_type=expected_type,
+    )
+
+
 def apply_minimal_rmf_to_events(client, tmp_path, monkeypatch):
     DsCache.clear()
     monkeypatch.setattr(server, "UPLOADS_TARGET", str(tmp_path))
@@ -860,61 +876,51 @@ def test_get_dataset_schema_requires_filename_query_parameter():
     client = get_test_client()
 
     response = client.get("/get_dataset_schema")
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Missing query parameter(s): filename",
-        "code": "missing_query_parameter",
-        "location": "query",
-        "fields": ["filename"],
-    }
+    assert_request_validation_error(
+        response,
+        "missing_query_parameter",
+        "Missing query parameter(s): filename",
+        expected_fields=["filename"],
+    )
 
 
 def test_get_plot_data_requires_json_body():
     client = get_test_client()
 
     response = client.post("/get_plot_data")
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Expected JSON request body",
-        "code": "expected_json_body",
-        "location": "body",
-        "fields": [],
-    }
+    assert_request_validation_error(
+        response,
+        "expected_json_body",
+        "Expected JSON request body",
+    )
 
 
 def test_get_plot_data_requires_json_object_body():
     client = get_test_client()
 
     response = client.post("/get_plot_data", json=[])
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Expected JSON object request body",
-        "code": "expected_json_object",
-        "location": "body",
-        "fields": [],
-    }
+    assert_request_validation_error(
+        response,
+        "expected_json_object",
+        "Expected JSON object request body",
+    )
 
 
 def test_get_plot_data_reports_missing_json_fields():
     client = get_test_client()
 
     response = client.post("/get_plot_data", json={"filename": "test.evt"})
-    payload = response.get_json()
+    expected_fields = ["bck_filename", "gti_filename", "filters", "styles", "axis"]
 
-    assert response.status_code == 400
-    assert payload["error"].startswith("Missing JSON field(s):")
-    assert payload["code"] == "missing_json_field"
-    assert payload["location"] == "json"
-    assert "bck_filename" in payload["error"]
-    assert "axis" in payload["error"]
-    assert "bck_filename" in payload["fields"]
-    assert "axis" in payload["fields"]
+    assert_request_validation_error(
+        response,
+        "missing_json_field",
+        "Missing JSON field(s): %s" % ", ".join(expected_fields),
+        expected_fields=expected_fields,
+    )
 
 
 def test_get_lightcurve_reports_invalid_numeric_field():
@@ -922,16 +928,14 @@ def test_get_lightcurve_reports_invalid_numeric_field():
     payload = lightcurve_payload(dt="not-a-number")
 
     response = client.post("/get_lightcurve", json=payload)
-    body = response.get_json()
 
-    assert response.status_code == 400
-    assert body == {
-        "error": "Invalid numeric field 'dt': expected float",
-        "code": "invalid_numeric_field",
-        "location": "json",
-        "fields": ["dt"],
-        "expected_type": "float",
-    }
+    assert_request_validation_error(
+        response,
+        "invalid_numeric_field",
+        "Invalid numeric field 'dt': expected float",
+        expected_fields=["dt"],
+        expected_type="float",
+    )
 
 
 def test_get_lightcurve_casts_payload_before_endpoint_call(monkeypatch):
