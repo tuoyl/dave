@@ -181,6 +181,9 @@ def assert_error_response_contract(
     assert isinstance(payload["error"], str)
     assert payload["error"], "%s error message must not be empty" % error_code
     assert isinstance(payload["fields"], list)
+    assert all(isinstance(field, str) for field in payload["fields"]), (
+        "%s error fields must be strings" % error_code
+    )
     assert set(payload).issubset({"error", "code", "location", "fields", "expected_type"})
 
     if expected_error is not None:
@@ -190,6 +193,9 @@ def assert_error_response_contract(
     if expected_type is not None:
         assert payload.get("expected_type") == expected_type
     elif "expected_type" in payload:
+        assert isinstance(payload["expected_type"], str), (
+            "%s expected_type must be a string" % error_code
+        )
         assert error_code in {"invalid_numeric_field", "invalid_json_field_type", "invalid_json_field_schema"}
 
 

@@ -297,3 +297,29 @@ def test_error_response_contract_rejects_unexpected_payload_keys():
 
     with pytest.raises(AssertionError):
         assert_error_response_contract("endpoint_error", 400, payload)
+
+
+def test_error_response_contract_rejects_non_string_fields():
+    payload = {
+        "error": "Invalid numeric field 'dt': expected float",
+        "code": "invalid_numeric_field",
+        "location": "json",
+        "fields": ["dt", 1],
+        "expected_type": "float",
+    }
+
+    with pytest.raises(AssertionError, match="error fields must be strings"):
+        assert_error_response_contract("invalid_numeric_field", 400, payload)
+
+
+def test_error_response_contract_rejects_non_string_expected_type():
+    payload = {
+        "error": "Invalid numeric field 'dt': expected float",
+        "code": "invalid_numeric_field",
+        "location": "json",
+        "fields": ["dt"],
+        "expected_type": 1,
+    }
+
+    with pytest.raises(AssertionError, match="expected_type must be a string"):
+        assert_error_response_contract("invalid_numeric_field", 400, payload)
