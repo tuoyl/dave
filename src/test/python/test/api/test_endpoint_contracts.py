@@ -793,6 +793,18 @@ def test_json_contracts_reject_blank_plot_style_types(endpoint, field, expected_
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(plot_style_field_schema_cases()))
+def test_json_contracts_reject_unknown_plot_style_types(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = {"type": "surface", "labels": ["TIME", "PI", "POWER"]}
+    field_path = "%s.type" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "plot_style_type")
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(plot_style_field_schema_cases()))
 def test_json_contracts_reject_missing_plot_style_labels(endpoint, field, expected_schema):
     client = get_test_client()
     payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()

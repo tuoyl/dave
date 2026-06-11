@@ -9,6 +9,15 @@ MODEL_PARAMETERS = {
     "BrokenPowerLaw": ("amplitude", "x_break", "alpha_1", "alpha_2"),
 }
 
+PLOT_STYLE_TYPES = (
+    "2d",
+    "3d",
+    "colors_ligthcurve",
+    "scatter",
+    "scatter_colored",
+    "scatter_with_errors",
+)
+
 
 class RequestValidationError(BadRequest):
     def __init__(self, message, error_code, location, fields=None, expected_type=None):
@@ -280,6 +289,8 @@ def _validate_plot_style(value, field_name):
         _raise_invalid_json_field_schema(type_path, "style_item")
     if not _is_non_blank_string(value["type"]):
         _raise_invalid_json_field_schema(type_path, "string")
+    if value["type"] not in PLOT_STYLE_TYPES:
+        _raise_invalid_json_field_schema(type_path, "plot_style_type")
 
     labels_path = "%s.labels" % field_name
     if "labels" not in value:
