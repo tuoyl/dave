@@ -80,7 +80,16 @@ response serialization, and errors.
 Target commands after Phase 1:
 
 ```bash
-python -m pytest src/test/python/test/api -q
+python tools/run_api_contract_checks.py
+```
+
+Direct pytest fallback:
+
+```bash
+python -m pytest src/test/python/test/api/test_contract_assertions.py -q
+python -m pytest src/test/python/test/api/test_endpoint_contracts.py -q
+python -m pytest src/test/python/test/api/test_frontend_contract.py -q
+python -m pytest src/test/python/test/api/test_server.py -q
 ```
 
 Acceptance:

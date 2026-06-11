@@ -1,0 +1,87 @@
+#!/usr/bin/env python
+"""Run the Phase 3 API contract maintenance checks."""
+
+from __future__ import annotations
+
+import argparse
+import subprocess
+import sys
+from dataclasses import dataclass
+from typing import Callable, Iterable, Optional, Sequence, Tuple
+
+
+@dataclass(frozen=True)
+class Check:
+    name: str
+    args: Tuple[str, ...]
+
+
+API_CONTRACT_CHECKS: Tuple[Check, ...] = (
+    Check(
+        "compile-api-contracts",
+        (
+            "-m",
+            "py_compile",
+            "src/main/python/utils/endpoint_contracts.py",
+            "src/test/python/test/api/contract_assertions.py",
+            "src/test/python/test/api/test_contract_assertions.py",
+            "src/test/python/test/api/test_endpoint_contracts.py",
+            "src/test/python/test/api/test_frontend_contract.py",
+            "src/test/python/test/api/test_server.py",
+        ),
+    ),
+    Check(
+        "contract-assertions",
+        ("-m", "pytest", "src/test/python/test/api/test_contract_assertions.py", "-q"),
+    ),
+    Check(
+        "endpoint-contracts",
+        ("-m", "pytest", "src/test/python/test/api/test_endpoint_contracts.py", "-q"),
+    ),
+    Check(
+        "frontend-contracts",
+        ("-m", "pytest", "src/test/python/test/api/test_frontend_contract.py", "-q"),
+    ),
+    Check(
+        "api-route-contracts",
+        ("-m", "pytest", "src/test/python/test/api/test_server.py", "-q"),
+    ),
+)
+
+
+def run_checks(
+    checks: Iterable[Check],
+    python_executable: str,
+    runner: Optional[Callable[[Sequence[str]], subprocess.CompletedProcess]] = None,
+) -> int:
+    run_command = runner or subprocess.run
+
+    for check in checks:
+        command = (python_executable,) + check.args
+        print("Running %s..." % check.name, flush=True)
+        result = run_command(command)
+        if result.returncode != 0:
+            print("%s failed with exit code %s" % (check.name, result.returncode), file=sys.stderr)
+            return result.returncode or 1
+
+    print("api contract checks passed", flush=True)
+    return 0
+
+
+def parse_args(argv: Sequence[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--python",
+        default=sys.executable,
+        help="Python executable used to run py_compile and pytest checks.",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    args = parse_args(sys.argv[1:] if argv is None else argv)
+    return run_checks(API_CONTRACT_CHECKS, args.python)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
