@@ -18,6 +18,8 @@ from server import create_app
 
 SERVICE_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/resources/static/scripts/service.js"))
+PLOT_JS = os.path.abspath(os.path.join(
+    APP_ROOT, "../../../main/resources/static/scripts/plots/plot.js"))
 ELECTRON_MAIN_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/js/electron/main.js"))
 RESOURCES_ROOT = os.path.abspath(os.path.join(APP_ROOT, "../../../main/resources"))
@@ -61,6 +63,23 @@ EXPECTED_RENDERER_NODE_API_USAGES = []
 def get_service_source():
     with open(SERVICE_JS) as service_file:
         return service_file.read()
+
+
+def get_plot_source():
+    with open(PLOT_JS) as plot_file:
+        return plot_file.read()
+
+
+def get_plot_method_body(method):
+    plot_source = get_plot_source()
+    method_pattern = (
+        r'this\.%s\s*=\s*function[\s\S]*?'
+        r'(?=\n\s*this\.[A-Za-z0-9_]+\s*=\s*function)'
+    ) % re.escape(method)
+    match = re.search(method_pattern, plot_source)
+
+    assert match, "Plot method not found: %s" % method
+    return match.group(0)
 
 
 def get_frontend_service_endpoints():
@@ -253,6 +272,29 @@ def test_first_party_frontend_service_method_usage_inventory_is_current():
     usage_counts = Counter(method for _, _, method, _ in get_frontend_service_method_usages())
 
     assert usage_counts == EXPECTED_FRONTEND_SERVICE_METHOD_USAGE_COUNTS
+
+
+def test_plot_refresh_forwards_current_plot_config_to_service_function():
+    method_body = get_plot_method_body("refreshData")
+    update_call = "this.updatePlotConfig();"
+    abort_call = "this.currentRequest.abort();"
+    request_call = (
+        "this.currentRequest = this.getDataFromServerFn( "
+        "this.plotConfig, this.onPlotDataReceived );"
+    )
+
+    assert update_call in method_body
+    assert abort_call in method_body
+    assert request_call in method_body
+    assert method_body.index(update_call) < method_body.index(request_call)
+    assert method_body.index(abort_call) < method_body.index(request_call)
+
+
+def test_plot_update_plot_config_writes_bin_size_to_request_payload():
+    method_body = get_plot_method_body("updatePlotConfig")
+
+    assert "var binSize = this.getBinSize();" in method_body
+    assert "this.plotConfig.dt = binSize;" in method_body
 
 
 def test_frontend_service_methods_match_declared_contracts():
