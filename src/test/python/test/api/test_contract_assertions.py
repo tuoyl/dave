@@ -197,6 +197,21 @@ def test_fit_result_contract_rejects_non_numeric_statistics_fields():
         assert_success_response_contract("get_fit_powerspectrum_result", payload)
 
 
+def test_bulk_analysis_contract_rejects_non_string_filenames():
+    payload = {
+        "outdir": "/tmp/dave",
+        "plot_configs": [
+            {
+                "plotId": "plot-1",
+                "filenames": ["first.evt", 2],
+            }
+        ],
+    }
+
+    with pytest.raises(AssertionError):
+        assert_success_response_contract("bulk_analisys", payload)
+
+
 def test_error_response_contract_accepts_structured_validation_errors():
     payload = {
         "error": "Invalid numeric field 'dt': expected float",

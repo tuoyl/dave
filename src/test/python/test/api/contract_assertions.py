@@ -238,6 +238,7 @@ def assert_success_response_contract(endpoint, payload):
             assert isinstance(item, dict)
             assert isinstance(item.get("plotId"), str)
             assert isinstance(item.get("filenames"), list)
+            assert all(isinstance(filename, str) for filename in item["filenames"])
     elif kind == "sse-stream":
         text = _as_text(payload)
         assert isinstance(text, str), "%s response must be text" % endpoint
