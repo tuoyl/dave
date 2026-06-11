@@ -31,6 +31,8 @@ ERROR_RESPONSE_CONTRACTS.update(ENGINE_ERROR_CONTRACTS)
 
 
 def _is_finite_number(value):
+    if isinstance(value, bool):
+        return False
     if not isinstance(value, Number):
         return False
     try:
@@ -175,7 +177,7 @@ def _assert_fit_result(endpoint, payload, contract):
             assert isinstance(parameter[field], Number), (
                 "%s fit parameter %s.%s must be numeric" % (endpoint, parameter_index, field)
             )
-            assert isfinite(parameter[field]), (
+            assert _is_finite_number(parameter[field]), (
                 "%s fit parameter %s.%s must be finite" % (endpoint, parameter_index, field)
             )
         for field in string_parameter_fields:
@@ -191,7 +193,7 @@ def _assert_fit_result(endpoint, payload, contract):
         assert isinstance(statistics[field], Number), (
             "%s fit statistics %s must be numeric" % (endpoint, field)
         )
-        assert isfinite(statistics[field]), (
+        assert _is_finite_number(statistics[field]), (
             "%s fit statistics %s must be finite" % (endpoint, field)
         )
 

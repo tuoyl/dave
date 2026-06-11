@@ -91,6 +91,18 @@ def test_series_list_contract_rejects_non_finite_declared_numeric_values():
         assert_success_response_contract("get_power_density_spectrum", payload)
 
 
+def test_series_list_contract_rejects_boolean_declared_numeric_values():
+    payload = [
+        {"values": [True]},
+        {"values": []},
+        {"values": []},
+        {"values": [""]},
+    ]
+
+    with pytest.raises(AssertionError, match="values must be finite"):
+        assert_success_response_contract("get_power_density_spectrum", payload)
+
+
 def test_series_list_contract_rejects_non_numeric_declared_numeric_error_values():
     payload = [
         {"values": []},
@@ -250,6 +262,20 @@ def test_series_list_contract_rejects_non_finite_declared_scalar_series():
         assert_success_response_contract("get_rms_spectrum", payload)
 
 
+def test_series_list_contract_rejects_boolean_declared_scalar_series():
+    payload = [
+        {"values": []},
+        {"values": []},
+        {"values": []},
+        {"values": []},
+        {"values": []},
+        {"values": True},
+    ]
+
+    with pytest.raises(AssertionError, match="values must be finite"):
+        assert_success_response_contract("get_rms_spectrum", payload)
+
+
 def test_fit_result_contract_allows_statistics_object():
     payload = [
         {"values": [{"index": 0, "name": "amplitude", "opt": 1.0, "err": 0.1}]},
@@ -325,12 +351,50 @@ def test_fit_result_contract_rejects_non_finite_parameter_fields():
         assert_success_response_contract("get_fit_powerspectrum_result", payload)
 
 
+def test_fit_result_contract_rejects_boolean_parameter_fields():
+    payload = [
+        {"values": [{"index": 0, "name": "amplitude", "opt": True, "err": 0.1}]},
+        {
+            "values": {
+                "deviance": 1.0,
+                "aic": 1.0,
+                "bic": 1.0,
+                "merit": 1.0,
+                "dof": 1.0,
+                "dof_ratio": 1.0,
+            }
+        },
+    ]
+
+    with pytest.raises(AssertionError, match="fit parameter .* must be finite"):
+        assert_success_response_contract("get_fit_powerspectrum_result", payload)
+
+
 def test_fit_result_contract_rejects_non_finite_statistics_fields():
     payload = [
         {"values": [{"index": 0, "name": "amplitude", "opt": 1.0, "err": 0.1}]},
         {
             "values": {
                 "deviance": float("nan"),
+                "aic": 1.0,
+                "bic": 1.0,
+                "merit": 1.0,
+                "dof": 1.0,
+                "dof_ratio": 1.0,
+            }
+        },
+    ]
+
+    with pytest.raises(AssertionError, match="fit statistics .* must be finite"):
+        assert_success_response_contract("get_fit_powerspectrum_result", payload)
+
+
+def test_fit_result_contract_rejects_boolean_statistics_fields():
+    payload = [
+        {"values": [{"index": 0, "name": "amplitude", "opt": 1.0, "err": 0.1}]},
+        {
+            "values": {
+                "deviance": True,
                 "aic": 1.0,
                 "bic": 1.0,
                 "merit": 1.0,
@@ -425,6 +489,13 @@ def test_cache_key_string_contract_rejects_blank_cache_keys():
 
 def test_energy_channel_map_contract_rejects_non_finite_values():
     payload = [0.1, float("inf")]
+
+    with pytest.raises(AssertionError, match="energy map values must be finite"):
+        assert_success_response_contract("apply_rmf_file_to_dataset", payload)
+
+
+def test_energy_channel_map_contract_rejects_boolean_values():
+    payload = [0.1, True]
 
     with pytest.raises(AssertionError, match="energy map values must be finite"):
         assert_success_response_contract("apply_rmf_file_to_dataset", payload)
