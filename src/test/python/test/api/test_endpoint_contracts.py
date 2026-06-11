@@ -27,7 +27,10 @@ from test.api.api_fixture import (
     rms_vs_countrate_payload,
     server_config_payload,
 )
-from test.api.contract_assertions import SUPPORTED_SUCCESS_RESPONSE_KINDS
+from test.api.contract_assertions import (
+    assert_error_response_contract,
+    SUPPORTED_SUCCESS_RESPONSE_KINDS,
+)
 from utils.endpoint_contracts import (
     declared_contract_endpoints,
     ENDPOINT_ERROR_CONTRACTS,
@@ -254,20 +257,34 @@ def invalid_schema_value(field, expected_schema):
     raise AssertionError("Unsupported schema: %s" % expected_schema)
 
 
+def assert_request_validation_error(
+        response,
+        error_code,
+        expected_error,
+        expected_fields=None,
+        expected_type=None):
+    assert_error_response_contract(
+        error_code,
+        response.status_code,
+        response.get_json(),
+        expected_error=expected_error,
+        expected_fields=expected_fields or [],
+        expected_type=expected_type,
+    )
+
+
 @pytest.mark.parametrize("endpoint, required_fields", sorted(QUERY_REQUIRED_FIELDS.items()))
 def test_query_contracts_reject_missing_required_fields(endpoint, required_fields):
     client = get_test_client()
 
     response = client.get("/" + endpoint)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Missing query parameter(s): %s" % ", ".join(required_fields),
-        "code": "missing_query_parameter",
-        "location": "query",
-        "fields": list(required_fields),
-    }
+    assert_request_validation_error(
+        response,
+        "missing_query_parameter",
+        "Missing query parameter(s): %s" % ", ".join(required_fields),
+        expected_fields=required_fields,
+    )
 
 
 @pytest.mark.parametrize("endpoint, required_fields", sorted(JSON_REQUIRED_FIELDS.items()))
@@ -275,15 +292,8 @@ def test_json_contracts_reject_missing_body(endpoint, required_fields):
     client = get_test_client()
 
     response = client.post("/" + endpoint)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Expected JSON request body",
-        "code": "expected_json_body",
-        "location": "body",
-        "fields": [],
-    }
+    assert_request_validation_error(response, "expected_json_body", "Expected JSON request body")
 
 
 @pytest.mark.parametrize("endpoint, required_fields", sorted(JSON_REQUIRED_FIELDS.items()))
@@ -291,15 +301,12 @@ def test_json_contracts_reject_non_object_body(endpoint, required_fields):
     client = get_test_client()
 
     response = client.post("/" + endpoint, json=[])
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Expected JSON object request body",
-        "code": "expected_json_object",
-        "location": "body",
-        "fields": [],
-    }
+    assert_request_validation_error(
+        response,
+        "expected_json_object",
+        "Expected JSON object request body",
+    )
 
 
 @pytest.mark.parametrize("endpoint, required_fields", sorted(JSON_REQUIRED_FIELDS.items()))
@@ -307,15 +314,13 @@ def test_json_contracts_reject_missing_required_fields(endpoint, required_fields
     client = get_test_client()
 
     response = client.post("/" + endpoint, json={})
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Missing JSON field(s): %s" % ", ".join(required_fields),
-        "code": "missing_json_field",
-        "location": "json",
-        "fields": list(required_fields),
-    }
+    assert_request_validation_error(
+        response,
+        "missing_json_field",
+        "Missing JSON field(s): %s" % ", ".join(required_fields),
+        expected_fields=required_fields,
+    )
 
 
 @pytest.mark.parametrize("endpoint, required_fields", sorted(FORM_REQUIRED_FIELDS.items()))
@@ -323,15 +328,13 @@ def test_form_contracts_reject_missing_required_files(endpoint, required_fields)
     client = get_test_client()
 
     response = client.post("/" + endpoint, data={}, content_type="multipart/form-data")
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Missing form file field(s): %s" % ", ".join(required_fields),
-        "code": "missing_form_file",
-        "location": "form",
-        "fields": list(required_fields),
-    }
+    assert_request_validation_error(
+        response,
+        "missing_form_file",
+        "Missing form file field(s): %s" % ", ".join(required_fields),
+        expected_fields=required_fields,
+    )
 
 
 @pytest.mark.parametrize("endpoint, field, expected_type", list(numeric_json_field_cases()))
@@ -341,16 +344,14 @@ def test_json_contracts_reject_invalid_numeric_fields(endpoint, field, expected_
     payload[field] = "not-a-number"
 
     response = client.post("/" + endpoint, json=payload)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Invalid numeric field '%s': expected %s" % (field, expected_type),
-        "code": "invalid_numeric_field",
-        "location": "json",
-        "fields": [field],
-        "expected_type": expected_type,
-    }
+    assert_request_validation_error(
+        response,
+        "invalid_numeric_field",
+        "Invalid numeric field '%s': expected %s" % (field, expected_type),
+        expected_fields=[field],
+        expected_type=expected_type,
+    )
 
 
 @pytest.mark.parametrize("endpoint, field, expected_type", list(json_field_type_cases()))
@@ -360,16 +361,14 @@ def test_json_contracts_reject_invalid_field_types(endpoint, field, expected_typ
     payload[field] = [] if expected_type == "object" else {}
 
     response = client.post("/" + endpoint, json=payload)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Invalid JSON field '%s': expected %s" % (field, expected_type),
-        "code": "invalid_json_field_type",
-        "location": "json",
-        "fields": [field],
-        "expected_type": expected_type,
-    }
+    assert_request_validation_error(
+        response,
+        "invalid_json_field_type",
+        "Invalid JSON field '%s': expected %s" % (field, expected_type),
+        expected_fields=[field],
+        expected_type=expected_type,
+    )
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(json_field_schema_cases()))
@@ -380,16 +379,14 @@ def test_json_contracts_reject_invalid_field_schemas(endpoint, field, expected_s
     payload[field] = invalid_value
 
     response = client.post("/" + endpoint, json=payload)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Invalid JSON field '%s': expected %s" % (expected_field, expected_type),
-        "code": "invalid_json_field_schema",
-        "location": "json",
-        "fields": [expected_field],
-        "expected_type": expected_type,
-    }
+    assert_request_validation_error(
+        response,
+        "invalid_json_field_schema",
+        "Invalid JSON field '%s': expected %s" % (expected_field, expected_type),
+        expected_fields=[expected_field],
+        expected_type=expected_type,
+    )
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(axis_field_schema_cases()))
