@@ -326,6 +326,13 @@ def test_bulk_analysis_contract_rejects_non_string_filenames():
         assert_success_response_contract("bulk_analisys", payload)
 
 
+def test_filename_list_contract_rejects_empty_filenames():
+    payload = ["event.evt", ""]
+
+    with pytest.raises(AssertionError, match="filenames must not be empty"):
+        assert_success_response_contract("upload", payload)
+
+
 def test_energy_channel_map_contract_rejects_non_finite_values():
     payload = [0.1, float("inf")]
 
