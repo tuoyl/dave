@@ -1,0 +1,49 @@
+# Phase 3 Frontend Service Response Handling Contracts
+
+## Scope
+
+- Added static frontend contract tests for current Service response handling.
+- Verified `make_ajax_call` keeps:
+  - success callback dispatch through `fn`;
+  - error callback fallback through `errorFn` when provided, otherwise `fn`;
+  - synchronous exception forwarding as `{ "error": e }`;
+  - null return after caught synchronous exceptions.
+- Verified direct Service wrappers keep their legacy response handlers:
+  - upload success, error, and progress callbacks;
+  - dataset schema success callback with `params` forwarding and `errorFn`
+    failure callback;
+  - dataset header and RMF GET wrappers using `fn` for success and failure;
+  - append-file wrapper forwarding `params` on success and `errorFn` on error.
+- Verified SSE subscription still forwards `e.data` to `fn` and logs handler
+  exceptions.
+- Did not change `service.js` or backend runtime behavior.
+
+## Commands
+
+```bash
+python -m py_compile src/test/python/test/api/test_frontend_contract.py
+conda run -n dave-dev python -m pytest src/test/python/test/api/test_frontend_contract.py -q
+conda run -n dave-dev python -m pytest src/test/python/test/api/test_endpoint_contracts.py src/test/python/test/api/test_frontend_contract.py -q
+conda run -n dave-dev python -m pytest src/test/python/test/api -q
+git diff --check
+```
+
+Result:
+
+- Frontend contract tests passed: 16 passed, 2 warnings.
+- Endpoint plus frontend contract tests passed: 509 passed, 2 warnings.
+- Full API test suite passed: 573 passed, 12 warnings.
+
+## Contract Coverage
+
+Frontend contract tests now fail when a future refactor breaks the current
+Service success, failure, synchronous exception, upload progress, or SSE message
+callback paths.
+
+## Known Gaps
+
+- These checks parse `service.js`; they do not execute browser JavaScript.
+- A browser-level or jsdom-level Service test harness is still needed before
+  large frontend rewrites.
+- These tests preserve legacy callback behavior rather than redesigning the
+  response API.

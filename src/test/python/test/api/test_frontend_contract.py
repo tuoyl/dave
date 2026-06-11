@@ -244,6 +244,46 @@ def test_frontend_service_methods_forward_declared_request_payloads():
         )
 
 
+def test_make_ajax_call_response_callbacks_are_preserved():
+    method_body = get_service_method_body(get_service_source(), "make_ajax_call")
+
+    assert re.search(r'\bsuccess\s*:\s*fn\b', method_body)
+    assert re.search(r'\berror\s*:\s*isNull\(errorFn\)\s*\?\s*fn\s*:\s*errorFn\b', method_body)
+    assert 'fn({ "error" : e });' in method_body
+    assert 'errorFn({ "error" : e });' in method_body
+    assert re.search(r'return\s+null\s*;', method_body)
+
+
+def test_direct_service_methods_preserve_response_handlers():
+    service_source = get_service_source()
+    upload_body = get_service_method_body(service_source, "upload_form_data")
+    schema_body = get_service_method_body(service_source, "get_dataset_schema")
+    header_body = get_service_method_body(service_source, "get_dataset_header")
+    append_body = get_service_method_body(service_source, "append_file_to_dataset")
+    rmf_body = get_service_method_body(service_source, "apply_rmf_file_to_dataset")
+
+    assert re.search(r'\bsuccess\s*:\s*successFn\b', upload_body)
+    assert re.search(r'\berror\s*:\s*errorFn\b', upload_body)
+    assert re.search(r'addEventListener\(\s*[\'"]progress[\'"]\s*,\s*progressFn\s*,\s*false\s*\)', upload_body)
+    assert '.done(function(res){fn(res, params);})' in schema_body
+    assert '.fail(errorFn)' in schema_body
+    assert '.done(fn)' in header_body
+    assert '.fail(fn)' in header_body
+    assert 'function(res){fn(res, params);}' in append_body
+    assert re.search(r'make_ajax_call\("append_file_to_dataset"[\s\S]*errorFn\)', append_body)
+    assert '.done(fn)' in rmf_body
+    assert '.fail(fn)' in rmf_body
+
+
+def test_subscribe_service_method_preserves_message_handler():
+    method_body = get_service_method_body(get_service_source(), "subscribe_to_server_messages")
+
+    assert 'evtSrc.onmessage = function(e)' in method_body
+    assert 'fn(e.data);' in method_body
+    assert 'catch (ex)' in method_body
+    assert 'log("SERVER MSG ERROR: "' in method_body
+
+
 def test_renderer_node_api_usage_is_explicitly_inventoried():
     assert get_renderer_node_api_usages() == EXPECTED_RENDERER_NODE_API_USAGES
 
