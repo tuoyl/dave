@@ -273,6 +273,16 @@ def assert_request_validation_error(
     )
 
 
+def assert_invalid_json_schema(response, field_path, expected_type):
+    assert_request_validation_error(
+        response,
+        "invalid_json_field_schema",
+        "Invalid JSON field '%s': expected %s" % (field_path, expected_type),
+        expected_fields=[field_path],
+        expected_type=expected_type,
+    )
+
+
 @pytest.mark.parametrize("endpoint, required_fields", sorted(QUERY_REQUIRED_FIELDS.items()))
 def test_query_contracts_reject_missing_required_fields(endpoint, required_fields):
     client = get_test_client()
@@ -400,16 +410,8 @@ def test_json_contracts_reject_axis_items_without_required_keys(endpoint, field,
     field_path = "%s[0].column" % field
 
     response = client.post("/" + endpoint, json=payload)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Invalid JSON field '%s': expected axis_item" % field_path,
-        "code": "invalid_json_field_schema",
-        "location": "json",
-        "fields": [field_path],
-        "expected_type": "axis_item",
-    }
+    assert_invalid_json_schema(response, field_path, "axis_item")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(numeric_pair_field_schema_cases()))
@@ -420,16 +422,8 @@ def test_json_contracts_reject_invalid_numeric_pair_items(endpoint, field, expec
     field_path = "%s[1]" % field
 
     response = client.post("/" + endpoint, json=payload)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Invalid JSON field '%s': expected float" % field_path,
-        "code": "invalid_json_field_schema",
-        "location": "json",
-        "fields": [field_path],
-        "expected_type": "float",
-    }
+    assert_invalid_json_schema(response, field_path, "float")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(numeric_triple_field_schema_cases()))
@@ -440,16 +434,8 @@ def test_json_contracts_reject_invalid_numeric_triple_items(endpoint, field, exp
     field_path = "%s[2]" % field
 
     response = client.post("/" + endpoint, json=payload)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Invalid JSON field '%s': expected float" % field_path,
-        "code": "invalid_json_field_schema",
-        "location": "json",
-        "fields": [field_path],
-        "expected_type": "float",
-    }
+    assert_invalid_json_schema(response, field_path, "float")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(numeric_list_field_schema_cases()))
@@ -460,16 +446,8 @@ def test_json_contracts_reject_invalid_numeric_list_items(endpoint, field, expec
     field_path = "%s[1]" % field
 
     response = client.post("/" + endpoint, json=payload)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Invalid JSON field '%s': expected float" % field_path,
-        "code": "invalid_json_field_schema",
-        "location": "json",
-        "fields": [field_path],
-        "expected_type": "float",
-    }
+    assert_invalid_json_schema(response, field_path, "float")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(enum_field_schema_cases()))
@@ -480,16 +458,8 @@ def test_json_contracts_reject_invalid_enum_values(endpoint, field, expected_sch
     payload[field] = invalid_value
 
     response = client.post("/" + endpoint, json=payload)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Invalid JSON field '%s': expected %s" % (expected_field, expected_type),
-        "code": "invalid_json_field_schema",
-        "location": "json",
-        "fields": [expected_field],
-        "expected_type": expected_type,
-    }
+    assert_invalid_json_schema(response, expected_field, expected_type)
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(filter_field_schema_cases()))
@@ -502,16 +472,8 @@ def test_json_contracts_reject_filter_items_without_required_keys(endpoint, fiel
     field_path = "%s[0].to" % field
 
     response = client.post("/" + endpoint, json=payload)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Invalid JSON field '%s': expected filter_item" % field_path,
-        "code": "invalid_json_field_schema",
-        "location": "json",
-        "fields": [field_path],
-        "expected_type": "filter_item",
-    }
+    assert_invalid_json_schema(response, field_path, "filter_item")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(filter_field_schema_cases()))
@@ -524,16 +486,8 @@ def test_json_contracts_reject_invalid_filter_numeric_items(endpoint, field, exp
     field_path = "%s[0].to" % field
 
     response = client.post("/" + endpoint, json=payload)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Invalid JSON field '%s': expected float" % field_path,
-        "code": "invalid_json_field_schema",
-        "location": "json",
-        "fields": [field_path],
-        "expected_type": "float",
-    }
+    assert_invalid_json_schema(response, field_path, "float")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(lightcurve_stat_options_field_schema_cases()))
@@ -544,16 +498,8 @@ def test_json_contracts_reject_lightcurve_stat_options_without_active_params(end
     field_path = "%s.p" % field
 
     response = client.post("/" + endpoint, json=payload)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Invalid JSON field '%s': expected option_item" % field_path,
-        "code": "invalid_json_field_schema",
-        "location": "json",
-        "fields": [field_path],
-        "expected_type": "option_item",
-    }
+    assert_invalid_json_schema(response, field_path, "option_item")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(lightcurve_stat_options_field_schema_cases()))
@@ -564,16 +510,8 @@ def test_json_contracts_reject_invalid_lightcurve_stat_option_values(endpoint, f
     field_path = "%s.niter" % field
 
     response = client.post("/" + endpoint, json=payload)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Invalid JSON field '%s': expected integer" % field_path,
-        "code": "invalid_json_field_schema",
-        "location": "json",
-        "fields": [field_path],
-        "expected_type": "integer",
-    }
+    assert_invalid_json_schema(response, field_path, "integer")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(lightcurve_variance_options_field_schema_cases()))
@@ -588,16 +526,8 @@ def test_json_contracts_reject_invalid_lightcurve_variance_option_values(endpoin
     field_path = "%s.mean_count" % field
 
     response = client.post("/" + endpoint, json=payload)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Invalid JSON field '%s': expected integer" % field_path,
-        "code": "invalid_json_field_schema",
-        "location": "json",
-        "fields": [field_path],
-        "expected_type": "integer",
-    }
+    assert_invalid_json_schema(response, field_path, "integer")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(plot_config_field_schema_cases()))
@@ -610,16 +540,8 @@ def test_json_contracts_reject_plot_configs_without_required_keys(endpoint, fiel
     field_path = "%s[0].dt" % field
 
     response = client.post("/" + endpoint, json=payload)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Invalid JSON field '%s': expected plot_config" % field_path,
-        "code": "invalid_json_field_schema",
-        "location": "json",
-        "fields": [field_path],
-        "expected_type": "plot_config",
-    }
+    assert_invalid_json_schema(response, field_path, "plot_config")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(plot_config_field_schema_cases()))
@@ -632,16 +554,8 @@ def test_json_contracts_reject_invalid_plot_config_numeric_fields(endpoint, fiel
     field_path = "%s[0].dt" % field
 
     response = client.post("/" + endpoint, json=payload)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Invalid JSON field '%s': expected float" % field_path,
-        "code": "invalid_json_field_schema",
-        "location": "json",
-        "fields": [field_path],
-        "expected_type": "float",
-    }
+    assert_invalid_json_schema(response, field_path, "float")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(plot_config_field_schema_cases()))
@@ -654,16 +568,8 @@ def test_json_contracts_reject_invalid_plot_config_filters(endpoint, field, expe
     field_path = "%s[0].filters[0]" % field
 
     response = client.post("/" + endpoint, json=payload)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Invalid JSON field '%s': expected object" % field_path,
-        "code": "invalid_json_field_schema",
-        "location": "json",
-        "fields": [field_path],
-        "expected_type": "object",
-    }
+    assert_invalid_json_schema(response, field_path, "object")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(plot_style_field_schema_cases()))
@@ -674,16 +580,8 @@ def test_json_contracts_reject_invalid_plot_style_types(endpoint, field, expecte
     field_path = "%s.type" % field
 
     response = client.post("/" + endpoint, json=payload)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Invalid JSON field '%s': expected string" % field_path,
-        "code": "invalid_json_field_schema",
-        "location": "json",
-        "fields": [field_path],
-        "expected_type": "string",
-    }
+    assert_invalid_json_schema(response, field_path, "string")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(model_field_schema_cases()))
@@ -694,16 +592,8 @@ def test_json_contracts_reject_unknown_model_types(endpoint, field, expected_sch
     field_path = "%s[0].type" % field
 
     response = client.post("/" + endpoint, json=payload)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Invalid JSON field '%s': expected model_type" % field_path,
-        "code": "invalid_json_field_schema",
-        "location": "json",
-        "fields": [field_path],
-        "expected_type": "model_type",
-    }
+    assert_invalid_json_schema(response, field_path, "model_type")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(model_field_schema_cases()))
@@ -714,16 +604,8 @@ def test_json_contracts_reject_models_without_required_params(endpoint, field, e
     field_path = "%s[0].stddev" % field
 
     response = client.post("/" + endpoint, json=payload)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Invalid JSON field '%s': expected model_item" % field_path,
-        "code": "invalid_json_field_schema",
-        "location": "json",
-        "fields": [field_path],
-        "expected_type": "model_item",
-    }
+    assert_invalid_json_schema(response, field_path, "model_item")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(model_field_schema_cases()))
@@ -734,16 +616,8 @@ def test_json_contracts_reject_invalid_model_numeric_params(endpoint, field, exp
     field_path = "%s[0].amplitude" % field
 
     response = client.post("/" + endpoint, json=payload)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Invalid JSON field '%s': expected float" % field_path,
-        "code": "invalid_json_field_schema",
-        "location": "json",
-        "fields": [field_path],
-        "expected_type": "float",
-    }
+    assert_invalid_json_schema(response, field_path, "float")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(model_field_schema_cases()))
@@ -754,16 +628,8 @@ def test_json_contracts_reject_invalid_fixed_model_params(endpoint, field, expec
     field_path = "%s[0].fixed[0]" % field
 
     response = client.post("/" + endpoint, json=payload)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Invalid JSON field '%s': expected model_param" % field_path,
-        "code": "invalid_json_field_schema",
-        "location": "json",
-        "fields": [field_path],
-        "expected_type": "model_param",
-    }
+    assert_invalid_json_schema(response, field_path, "model_param")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(prior_field_schema_cases()))
@@ -774,16 +640,8 @@ def test_json_contracts_reject_unknown_prior_types(endpoint, field, expected_sch
     field_path = "%s[0].amplitude.type" % field
 
     response = client.post("/" + endpoint, json=payload)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Invalid JSON field '%s': expected prior_type" % field_path,
-        "code": "invalid_json_field_schema",
-        "location": "json",
-        "fields": [field_path],
-        "expected_type": "prior_type",
-    }
+    assert_invalid_json_schema(response, field_path, "prior_type")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(prior_field_schema_cases()))
@@ -794,16 +652,8 @@ def test_json_contracts_reject_priors_without_required_params(endpoint, field, e
     field_path = "%s[0].amplitude.max" % field
 
     response = client.post("/" + endpoint, json=payload)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Invalid JSON field '%s': expected prior_item" % field_path,
-        "code": "invalid_json_field_schema",
-        "location": "json",
-        "fields": [field_path],
-        "expected_type": "prior_item",
-    }
+    assert_invalid_json_schema(response, field_path, "prior_item")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(prior_field_schema_cases()))
@@ -814,16 +664,8 @@ def test_json_contracts_reject_invalid_prior_numeric_params(endpoint, field, exp
     field_path = "%s[0].amplitude.sigma" % field
 
     response = client.post("/" + endpoint, json=payload)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Invalid JSON field '%s': expected float" % field_path,
-        "code": "invalid_json_field_schema",
-        "location": "json",
-        "fields": [field_path],
-        "expected_type": "float",
-    }
+    assert_invalid_json_schema(response, field_path, "float")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(sampling_params_field_schema_cases()))
@@ -840,16 +682,8 @@ def test_json_contracts_reject_invalid_sampling_param_values(endpoint, field, ex
     field_path = "%s.niter" % field
 
     response = client.post("/" + endpoint, json=payload)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Invalid JSON field '%s': expected integer" % field_path,
-        "code": "invalid_json_field_schema",
-        "location": "json",
-        "fields": [field_path],
-        "expected_type": "integer",
-    }
+    assert_invalid_json_schema(response, field_path, "integer")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(server_config_field_schema_cases()))
@@ -860,16 +694,8 @@ def test_json_contracts_reject_invalid_server_config_boolean_values(endpoint, fi
     field_path = "%s.IS_LOCAL_SERVER" % field
 
     response = client.post("/" + endpoint, json=payload)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Invalid JSON field '%s': expected boolean" % field_path,
-        "code": "invalid_json_field_schema",
-        "location": "json",
-        "fields": [field_path],
-        "expected_type": "boolean",
-    }
+    assert_invalid_json_schema(response, field_path, "boolean")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(server_config_field_schema_cases()))
@@ -880,16 +706,8 @@ def test_json_contracts_reject_invalid_server_config_numeric_values(endpoint, fi
     field_path = "%s.MAX_PLOT_POINTS" % field
 
     response = client.post("/" + endpoint, json=payload)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Invalid JSON field '%s': expected integer" % field_path,
-        "code": "invalid_json_field_schema",
-        "location": "json",
-        "fields": [field_path],
-        "expected_type": "integer",
-    }
+    assert_invalid_json_schema(response, field_path, "integer")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(server_config_field_schema_cases()))
@@ -900,16 +718,8 @@ def test_json_contracts_reject_invalid_server_config_string_values(endpoint, fie
     field_path = "%s.TIME_COLUMN" % field
 
     response = client.post("/" + endpoint, json=payload)
-    payload = response.get_json()
 
-    assert response.status_code == 400
-    assert payload == {
-        "error": "Invalid JSON field '%s': expected string" % field_path,
-        "code": "invalid_json_field_schema",
-        "location": "json",
-        "fields": [field_path],
-        "expected_type": "string",
-    }
+    assert_invalid_json_schema(response, field_path, "string")
 
 
 def test_request_validation_error_contracts_are_structured():
