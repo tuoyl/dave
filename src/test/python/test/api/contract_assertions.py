@@ -219,6 +219,7 @@ def assert_success_response_contract(endpoint, payload):
     elif kind == "hdu-column-schema":
         _assert_required_top_level_map(endpoint, payload, contract)
         for hdu_name, columns in payload.items():
+            assert isinstance(hdu_name, str), "%s HDU name must be a string" % endpoint
             assert isinstance(columns, dict), "%s.%s must be a column map" % (endpoint, hdu_name)
             for column_name, column_schema in columns.items():
                 assert isinstance(column_name, str), (
@@ -229,6 +230,13 @@ def assert_success_response_contract(endpoint, payload):
                 )
     elif kind == "hdu-header-map":
         _assert_required_top_level_map(endpoint, payload, contract)
+        for hdu_name, header in payload.items():
+            assert isinstance(hdu_name, str), "%s HDU name must be a string" % endpoint
+            assert isinstance(header, dict), "%s.%s must be a header map" % (endpoint, hdu_name)
+            for header_name in header:
+                assert isinstance(header_name, str), (
+                    "%s.%s header name must be a string" % (endpoint, hdu_name)
+                )
     elif kind == "energy-channel-map":
         assert isinstance(payload, list), "%s response must be an energy map list" % endpoint
         assert payload

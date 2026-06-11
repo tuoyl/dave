@@ -223,6 +223,39 @@ def test_hdu_column_schema_contract_rejects_non_string_column_names():
         assert_success_response_contract("get_dataset_schema", payload)
 
 
+def test_hdu_column_schema_contract_rejects_non_string_hdu_names():
+    payload = {
+        "EVENTS": {},
+        1: {},
+    }
+
+    with pytest.raises(AssertionError, match="HDU name must be a string"):
+        assert_success_response_contract("get_dataset_schema", payload)
+
+
+def test_hdu_header_map_contract_rejects_non_string_hdu_names():
+    payload = {
+        "EVENTS": {},
+        "GTI": {},
+        1: {},
+    }
+
+    with pytest.raises(AssertionError, match="HDU name must be a string"):
+        assert_success_response_contract("get_dataset_header", payload)
+
+
+def test_hdu_header_map_contract_rejects_non_string_header_names():
+    payload = {
+        "EVENTS": {
+            1: "value",
+        },
+        "GTI": {},
+    }
+
+    with pytest.raises(AssertionError, match="header name must be a string"):
+        assert_success_response_contract("get_dataset_header", payload)
+
+
 def test_error_response_contract_accepts_structured_validation_errors():
     payload = {
         "error": "Invalid numeric field 'dt': expected float",
