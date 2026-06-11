@@ -141,6 +141,22 @@ function testShouldCheckPortBeforeLaunch() {
 }
 
 
+function testClassifyPortCheckResult() {
+  assert.deepStrictEqual(Runtime.classifyPortCheckResult('5000', false, null), {
+    inUse: false,
+    logMessage: 'Port 5000 available!',
+  });
+  assert.deepStrictEqual(Runtime.classifyPortCheckResult('5000', true, null), {
+    inUse: true,
+    logMessage: 'Port 5000 is in use!',
+  });
+  assert.deepStrictEqual(Runtime.classifyPortCheckResult('5000', false, 'EACCES'), {
+    inUse: false,
+    logMessage: 'Port 5000 check failed: EACCES',
+  });
+}
+
+
 function testShouldAttemptServerConnection() {
   assert.strictEqual(Runtime.shouldAttemptServerConnection(false, true), true);
   assert.strictEqual(Runtime.shouldAttemptServerConnection(true, true), false);
@@ -339,6 +355,7 @@ testBuildPythonLaunchPlan();
 testBuildEnvironmentLaunchPlan();
 testBuildDisabledLaunchPlan();
 testShouldCheckPortBeforeLaunch();
+testClassifyPortCheckResult();
 testShouldAttemptServerConnection();
 testBuildConnectionRetryLogMessage();
 testBuildStopAction();

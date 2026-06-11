@@ -376,17 +376,9 @@ function prepareMenu (){
 
 function checkPortInUse(port, callback) {
   PortChecker.checkPortInUse(port, function(inUse, error) {
-     if (error != null) {
-       console.log('Port ' + port + ' check failed: ' + error);
-       callback(false);
-       return;
-     }
-     if (inUse) {
-       console.log('Port ' + port + ' is in use!');
-     } else {
-       console.log('Port ' + port + ' available!');
-     }
-     callback(inUse);
+     var portCheckAction = ServerRuntime.classifyPortCheckResult(port, inUse, error);
+     console.log(portCheckAction.logMessage);
+     callback(portCheckAction.inUse);
   });
 }
 

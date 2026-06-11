@@ -124,6 +124,26 @@ function shouldCheckPortBeforeLaunch(launchMode) {
 }
 
 
+function classifyPortCheckResult(port, inUse, error) {
+  if (error != null) {
+    return {
+      inUse: false,
+      logMessage: "Port " + port + " check failed: " + error,
+    };
+  }
+  if (inUse) {
+    return {
+      inUse: true,
+      logMessage: "Port " + port + " is in use!",
+    };
+  }
+  return {
+    inUse: false,
+    logMessage: "Port " + port + " available!",
+  };
+}
+
+
 function shouldAttemptServerConnection(connected, serverConnectionAllowed) {
   return !connected && serverConnectionAllowed;
 }
@@ -284,6 +304,7 @@ module.exports = {
   buildServerUrl: buildServerUrl,
   buildServerLaunchPlan: buildServerLaunchPlan,
   buildStopAction: buildStopAction,
+  classifyPortCheckResult: classifyPortCheckResult,
   classifyProcessClose: classifyProcessClose,
   classifyProcessSpawnError: classifyProcessSpawnError,
   classifyProcessStderr: classifyProcessStderr,
