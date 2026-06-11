@@ -262,6 +262,18 @@ def plot_style_field_schema_cases():
             yield endpoint, field, expected_schema
 
 
+def non_empty_string_field_schema_cases():
+    for endpoint, field, expected_schema in json_field_schema_cases():
+        if expected_schema == "non_empty_string":
+            yield endpoint, field, expected_schema
+
+
+def string_list_field_schema_cases():
+    for endpoint, field, expected_schema in json_field_schema_cases():
+        if expected_schema == "string_list":
+            yield endpoint, field, expected_schema
+
+
 def invalid_schema_value(field, expected_schema):
     if expected_schema == "axis_pair":
         return [{"table": "EVENTS", "column": "TIME"}], field, expected_schema
@@ -511,6 +523,29 @@ def test_json_contracts_reject_invalid_enum_values(endpoint, field, expected_sch
     response = client.post("/" + endpoint, json=payload)
 
     assert_invalid_json_schema(response, expected_field, expected_type)
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(non_empty_string_field_schema_cases()))
+def test_json_contracts_reject_blank_non_empty_strings(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = "   "
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field, "non_empty_string")
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(string_list_field_schema_cases()))
+def test_json_contracts_reject_blank_string_list_items(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = ["valid-path", "   "]
+    field_path = "%s[1]" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "string")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(filter_field_schema_cases()))
