@@ -192,6 +192,39 @@ def test_series_list_contract_rejects_invalid_parameter_error_objects():
         assert_success_response_contract("get_bootstrap_results", payload)
 
 
+def test_series_list_contract_rejects_parameter_error_objects_with_extra_keys():
+    payload = [
+        {"values": [{"index": 0, "name": "amplitude", "err": [0.1], "extra": "drift"}]},
+        {"values": []},
+        {"values": []},
+    ]
+
+    with pytest.raises(AssertionError, match="values must be parameter error objects"):
+        assert_success_response_contract("get_bootstrap_results", payload)
+
+
+def test_series_list_contract_rejects_blank_parameter_error_names():
+    payload = [
+        {"values": [{"index": 0, "name": "   ", "err": [0.1]}]},
+        {"values": []},
+        {"values": []},
+    ]
+
+    with pytest.raises(AssertionError, match="values must be parameter error objects"):
+        assert_success_response_contract("get_bootstrap_results", payload)
+
+
+def test_series_list_contract_rejects_empty_parameter_error_lists():
+    payload = [
+        {"values": [{"index": 0, "name": "amplitude", "err": []}]},
+        {"values": []},
+        {"values": []},
+    ]
+
+    with pytest.raises(AssertionError, match="values must be parameter error objects"):
+        assert_success_response_contract("get_bootstrap_results", payload)
+
+
 def test_series_list_contract_rejects_non_finite_parameter_error_objects():
     payload = [
         {"values": [{"index": 0, "name": "amplitude", "err": [float("nan")]}]},

@@ -105,10 +105,12 @@ def _assert_series_payload(endpoint, payload, contract):
             if series_name in parameter_error_object_series:
                 assert all(
                     isinstance(row, dict)
-                    and {"index", "name", "err"}.issubset(row)
+                    and set(row) == {"index", "name", "err"}
                     and isinstance(row["index"], Number)
                     and isinstance(row["name"], str)
+                    and row["name"].strip()
                     and isinstance(row["err"], list)
+                    and row["err"]
                     and all(isinstance(value, Number) for value in row["err"])
                     for row in item["values"]
                 ), "%s series %s values must be parameter error objects" % (endpoint, index)
