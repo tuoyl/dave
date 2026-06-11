@@ -169,10 +169,7 @@ def _validate_numeric_pair(value, field_name):
         _raise_invalid_json_field_schema(field_name, "numeric_pair")
 
     for index, item in enumerate(value):
-        try:
-            float(item)
-        except (TypeError, ValueError):
-            _raise_invalid_json_field_schema("%s[%s]" % (field_name, index), "float")
+        _parse_schema_float(item, "%s[%s]" % (field_name, index))
 
 
 def _validate_numeric_triple(value, field_name):
@@ -180,18 +177,12 @@ def _validate_numeric_triple(value, field_name):
         _raise_invalid_json_field_schema(field_name, "numeric_triple")
 
     for index, item in enumerate(value):
-        try:
-            float(item)
-        except (TypeError, ValueError):
-            _raise_invalid_json_field_schema("%s[%s]" % (field_name, index), "float")
+        _parse_schema_float(item, "%s[%s]" % (field_name, index))
 
 
 def _validate_numeric_list(value, field_name):
     for index, item in enumerate(value):
-        try:
-            float(item)
-        except (TypeError, ValueError):
-            _raise_invalid_json_field_schema("%s[%s]" % (field_name, index), "float")
+        _parse_schema_float(item, "%s[%s]" % (field_name, index))
 
 
 def _validate_string_list(value, field_name):
@@ -257,10 +248,7 @@ def _validate_filter_list(value, field_name):
                 _raise_invalid_json_field_schema(item_key_path, "string")
 
         for item_key in ("from", "to"):
-            try:
-                float(filter_item[item_key])
-            except (TypeError, ValueError):
-                _raise_invalid_json_field_schema("%s.%s" % (item_path, item_key), "float")
+            _parse_schema_float(filter_item[item_key], "%s.%s" % (item_path, item_key))
 
 
 def _validate_plot_config_list(value, field_name):
@@ -279,10 +267,7 @@ def _validate_plot_config_list(value, field_name):
             if not isinstance(plot_config[item_key], str) or not plot_config[item_key]:
                 _raise_invalid_json_field_schema(item_key_path, "string")
 
-        try:
-            float(plot_config["dt"])
-        except (TypeError, ValueError):
-            _raise_invalid_json_field_schema("%s.dt" % item_path, "float")
+        _parse_schema_float(plot_config["dt"], "%s.dt" % item_path)
 
         if not isinstance(plot_config["filters"], list):
             _raise_invalid_json_field_schema("%s.filters" % item_path, "list")
@@ -320,10 +305,7 @@ def _validate_model_list(value, field_name):
             param_path = "%s.%s" % (item_path, param_name)
             if param_name not in model_item:
                 _raise_invalid_json_field_schema(param_path, "model_item")
-            try:
-                float(model_item[param_name])
-            except (TypeError, ValueError):
-                _raise_invalid_json_field_schema(param_path, "float")
+            _parse_schema_float(model_item[param_name], param_path)
 
         if "fixed" in model_item:
             fixed_path = "%s.fixed" % item_path
@@ -341,10 +323,7 @@ def _validate_lightcurve_stat_options(value, field_name):
     niter_path = "%s.niter" % field_name
     if "niter" not in value:
         _raise_invalid_json_field_schema(niter_path, "option_item")
-    try:
-        niter = int(value["niter"])
-    except (TypeError, ValueError):
-        _raise_invalid_json_field_schema(niter_path, "integer")
+    niter = _parse_schema_int(value["niter"], niter_path)
 
     if niter <= 0:
         return
@@ -353,10 +332,7 @@ def _validate_lightcurve_stat_options(value, field_name):
         param_path = "%s.%s" % (field_name, param_name)
         if param_name not in value:
             _raise_invalid_json_field_schema(param_path, "option_item")
-        try:
-            float(value[param_name])
-        except (TypeError, ValueError):
-            _raise_invalid_json_field_schema(param_path, "float")
+        _parse_schema_float(value[param_name], param_path)
 
 
 def _validate_lightcurve_variance_options(value, field_name):
@@ -366,10 +342,7 @@ def _validate_lightcurve_variance_options(value, field_name):
     min_counts_path = "%s.min_counts" % field_name
     if "min_counts" not in value:
         _raise_invalid_json_field_schema(min_counts_path, "option_item")
-    try:
-        min_counts = int(value["min_counts"])
-    except (TypeError, ValueError):
-        _raise_invalid_json_field_schema(min_counts_path, "integer")
+    min_counts = _parse_schema_int(value["min_counts"], min_counts_path)
 
     if min_counts <= 0:
         return
@@ -378,10 +351,7 @@ def _validate_lightcurve_variance_options(value, field_name):
         param_path = "%s.%s" % (field_name, param_name)
         if param_name not in value:
             _raise_invalid_json_field_schema(param_path, "option_item")
-        try:
-            int(value[param_name])
-        except (TypeError, ValueError):
-            _raise_invalid_json_field_schema(param_path, "integer")
+        _parse_schema_int(value[param_name], param_path)
 
 
 def _validate_prior_list(value, field_name):
@@ -415,10 +385,7 @@ def _validate_prior_list(value, field_name):
                 required_path = "%s.%s" % (param_path, required_field)
                 if required_field not in prior:
                     _raise_invalid_json_field_schema(required_path, "prior_item")
-                try:
-                    float(prior[required_field])
-                except (TypeError, ValueError):
-                    _raise_invalid_json_field_schema(required_path, "float")
+                _parse_schema_float(prior[required_field], required_path)
 
 
 def _validate_sampling_params(value, field_name):
@@ -426,10 +393,7 @@ def _validate_sampling_params(value, field_name):
         param_path = "%s.%s" % (field_name, param_name)
         if param_name not in value:
             _raise_invalid_json_field_schema(param_path, "sampling_param")
-        try:
-            int(value[param_name])
-        except (TypeError, ValueError):
-            _raise_invalid_json_field_schema(param_path, "integer")
+        _parse_schema_int(value[param_name], param_path)
 
 
 def _validate_server_config(value, field_name):
@@ -449,19 +413,13 @@ def _validate_server_config(value, field_name):
         param_path = "%s.%s" % (field_name, param_name)
         if param_name not in value:
             _raise_invalid_json_field_schema(param_path, "config_item")
-        try:
-            int(value[param_name])
-        except (TypeError, ValueError):
-            _raise_invalid_json_field_schema(param_path, "integer")
+        _parse_schema_int(value[param_name], param_path)
 
     for param_name in float_fields:
         param_path = "%s.%s" % (field_name, param_name)
         if param_name not in value:
             _raise_invalid_json_field_schema(param_path, "config_item")
-        try:
-            float(value[param_name])
-        except (TypeError, ValueError):
-            _raise_invalid_json_field_schema(param_path, "float")
+        _parse_schema_float(value[param_name], param_path)
 
     for param_name in string_fields:
         param_path = "%s.%s" % (field_name, param_name)
@@ -481,6 +439,20 @@ def _raise_invalid_json_field_schema(field_path, expected_type):
     )
 
 
+def _parse_schema_float(value, field_path):
+    try:
+        return _parse_number(value, field_path, float, "float")
+    except RequestValidationError:
+        _raise_invalid_json_field_schema(field_path, "float")
+
+
+def _parse_schema_int(value, field_path):
+    try:
+        return _parse_number(value, field_path, int, "integer")
+    except RequestValidationError:
+        _raise_invalid_json_field_schema(field_path, "integer")
+
+
 def parse_float(value, field_name):
     return _parse_number(value, field_name, float, "float")
 
@@ -491,6 +463,8 @@ def parse_int(value, field_name):
 
 def _parse_number(value, field_name, number_type, type_name):
     try:
+        if isinstance(value, bool):
+            raise ValueError
         return number_type(value)
     except (TypeError, ValueError):
         raise RequestValidationError(

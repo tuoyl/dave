@@ -427,6 +427,23 @@ def test_json_contracts_reject_invalid_numeric_fields(endpoint, field, expected_
     )
 
 
+@pytest.mark.parametrize("endpoint, field, expected_type", list(numeric_json_field_cases()))
+def test_json_contracts_reject_boolean_numeric_fields(endpoint, field, expected_type):
+    client = get_test_client()
+    payload = NUMERIC_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = True
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_request_validation_error(
+        response,
+        "invalid_numeric_field",
+        "Invalid numeric field '%s': expected %s" % (field, expected_type),
+        expected_fields=[field],
+        expected_type=expected_type,
+    )
+
+
 @pytest.mark.parametrize("endpoint, field, expected_type", list(json_field_type_cases()))
 def test_json_contracts_reject_invalid_field_types(endpoint, field, expected_type):
     client = get_test_client()
@@ -489,6 +506,18 @@ def test_json_contracts_reject_invalid_numeric_pair_items(endpoint, field, expec
     assert_invalid_json_schema(response, field_path, "float")
 
 
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(numeric_pair_field_schema_cases()))
+def test_json_contracts_reject_boolean_numeric_pair_items(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [0, True]
+    field_path = "%s[1]" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "float")
+
+
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(numeric_triple_field_schema_cases()))
 def test_json_contracts_reject_invalid_numeric_triple_items(endpoint, field, expected_schema):
     client = get_test_client()
@@ -501,11 +530,35 @@ def test_json_contracts_reject_invalid_numeric_triple_items(endpoint, field, exp
     assert_invalid_json_schema(response, field_path, "float")
 
 
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(numeric_triple_field_schema_cases()))
+def test_json_contracts_reject_boolean_numeric_triple_items(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [0, 1, True]
+    field_path = "%s[2]" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "float")
+
+
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(numeric_list_field_schema_cases()))
 def test_json_contracts_reject_invalid_numeric_list_items(endpoint, field, expected_schema):
     client = get_test_client()
     payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
     payload[field] = [0, "not-a-number"]
+    field_path = "%s[1]" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "float")
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(numeric_list_field_schema_cases()))
+def test_json_contracts_reject_boolean_numeric_list_items(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [0, True]
     field_path = "%s[1]" % field
 
     response = client.post("/" + endpoint, json=payload)
