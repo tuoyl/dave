@@ -24,6 +24,8 @@ WF_OUTPUT_PANEL_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/resources/static/scripts/outputPanels/wfOutputPanel.js"))
 FIT_TAB_PANEL_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/resources/static/scripts/tabPanels/fitTabpanel.js"))
+PH_TAB_PANEL_JS = os.path.abspath(os.path.join(
+    APP_ROOT, "../../../main/resources/static/scripts/tabPanels/phTabpanel.js"))
 ELECTRON_MAIN_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/js/electron/main.js"))
 RESOURCES_ROOT = os.path.abspath(os.path.join(APP_ROOT, "../../../main/resources"))
@@ -230,6 +232,72 @@ EXPECTED_FIT_PLOT_FACTORY_TOKENS = (
     "this.addPlot(this.plot, !isNull(plotConfig.autoRefresh) ? plotConfig.autoRefresh : true);",
 )
 
+EXPECTED_PH_PLOT_FACTORY_TOKENS = (
+    "new FreqRangePlot(",
+    "this.service.request_power_density_spectrum",
+    "this.addPlot(this.freqRangePlot, false);",
+    "new PulseSearchPlot(",
+    "this.service.request_pulse_search",
+    "this.psPlot.hide();",
+    "this.addPlot(this.psPlot, false);",
+    "new ProfilePlot(",
+    "this.prPlot.hide();",
+    "this.addPlot(this.prPlot, false);",
+    "new PhPlot(",
+    "this.phPlot.hide();",
+    "this.addPlot(this.phPlot, false);",
+    "this.freqRangePlot.onDatasetValuesChanged(this.outputPanel.getFilters());",
+)
+
+EXPECTED_PULSE_SEARCH_PAYLOAD_TOKENS = (
+    "currentObj.psPlot.plotConfig.freq_range ="
+    " [currentObj.freqRangeSelector.fromValue, currentObj.freqRangeSelector.toValue];",
+    "currentObj.psPlot.plotConfig.oversampling = getInputIntValueCropped("
+    "currentObj.toolPanel.$html.find(\".inputOS\"), currentObj.psPlot.ps_opts.oversampling.default,"
+    " currentObj.psPlot.ps_opts.oversampling.min, currentObj.psPlot.ps_opts.oversampling.max);",
+    "currentObj.psPlot.plotConfig.nharm = getInputIntValueCropped("
+    "currentObj.toolPanel.$html.find(\".inputNH\"), currentObj.psPlot.ps_opts.nharm.default,"
+    " currentObj.psPlot.ps_opts.nharm.min, currentObj.psPlot.ps_opts.nharm.max);",
+    "currentObj.psPlot.plotConfig.nbin = getInputIntValueCropped("
+    "currentObj.toolPanel.$html.find(\".inputNB\"), currentObj.psPlot.ps_opts.nbin.default,"
+    " currentObj.psPlot.ps_opts.nbin.min, currentObj.psPlot.ps_opts.nbin.max);",
+    "currentObj.psPlot.plotConfig.segment_size = getInputIntValueCropped("
+    "currentObj.toolPanel.$html.find(\".inputLS\"), currentObj.psPlot.ps_opts.segment_size.default,"
+    " currentObj.psPlot.ps_opts.segment_size.min, currentObj.psPlot.ps_opts.segment_size.max);",
+    "currentObj.psPlot.show();",
+)
+
+EXPECTED_PHASEOGRAM_REQUEST_TOKENS = (
+    "currentObj.currentRequest.abort();",
+    "currentObj.outputPanel.setPlotsReadyState(false);",
+    "currentObj.currentRequest = currentObj.service.request_phaseogram("
+    "currentObj.phPlot.plotConfig, function( jsdata )",
+)
+
+EXPECTED_PHASEOGRAM_CONTROL_PAYLOAD_METHODS = {
+    "onFreqSelectorValuesChanged": (
+        "currentObj.phPlot.plotConfig.f = currentObj.freqSelector.value;",
+        "currentObj.getPhaseogramFromServer();",
+    ),
+    "onPHTexboxesChanged": (
+        "currentObj.phPlot.plotConfig.nph = getInputIntValueCropped(",
+        "currentObj.phPlot.plotConfig.nt = getInputIntValueCropped(",
+        "currentObj.getPhaseogramFromServer();",
+    ),
+    "onDfSelectorValuesChanged": (
+        "currentObj.phPlot.plotConfig.tmp_df = currentObj.dfSelector.value *"
+        " Math.pow(10, currentObj.dfdot_order_of_mag);",
+    ),
+    "onFdotSelectorValuesChanged": (
+        "currentObj.phPlot.plotConfig.tmp_fdot = currentObj.fdotSelector.value *"
+        " Math.pow(10, currentObj.df_order_of_mag);",
+    ),
+    "onFddotSelectorValuesChanged": (
+        "currentObj.phPlot.plotConfig.tmp_fddot = currentObj.fddotSelector.value *"
+        " Math.pow(10, currentObj.dfdot_order_of_mag);",
+    ),
+}
+
 EXPECTED_RENDERER_NODE_API_USAGES = []
 
 
@@ -251,6 +319,11 @@ def get_wf_output_panel_source():
 def get_fit_tab_panel_source():
     with open(FIT_TAB_PANEL_JS) as fit_tab_panel_file:
         return fit_tab_panel_file.read()
+
+
+def get_ph_tab_panel_source():
+    with open(PH_TAB_PANEL_JS) as ph_tab_panel_file:
+        return ph_tab_panel_file.read()
 
 
 def get_plot_method_body(method):
@@ -286,6 +359,18 @@ def get_fit_tab_panel_method_body(method):
     match = re.search(method_pattern, fit_tab_panel_source)
 
     assert match, "FitTabPanel method not found: %s" % method
+    return match.group(0)
+
+
+def get_ph_tab_panel_method_body(method):
+    ph_tab_panel_source = get_ph_tab_panel_source()
+    method_pattern = (
+        r'this\.%s\s*=\s*function[\s\S]*?'
+        r'(?=\n\s*this\.[A-Za-z0-9_]+\s*=\s*function|\n\s*log \("PH Tab Panel ready!!"\);)'
+    ) % re.escape(method)
+    match = re.search(method_pattern, ph_tab_panel_source)
+
+    assert match, "PHTabPanel method not found: %s" % method
     return match.group(0)
 
 
@@ -565,6 +650,35 @@ def test_fit_plot_factory_selects_service_methods_by_plot_type():
 
     for token in EXPECTED_FIT_PLOT_FACTORY_TOKENS:
         assert_js_contains(method_body, token)
+
+
+def test_ph_panel_plot_factories_bind_service_methods_to_payload_configs():
+    method_body = get_ph_tab_panel_method_body("createPlots")
+
+    for token in EXPECTED_PH_PLOT_FACTORY_TOKENS:
+        assert_js_contains(method_body, token)
+
+
+def test_ph_panel_pulse_search_click_updates_request_payload():
+    method_body = get_ph_tab_panel_method_body("onPulseSearchClick")
+
+    for token in EXPECTED_PULSE_SEARCH_PAYLOAD_TOKENS:
+        assert_js_contains(method_body, token)
+
+
+def test_ph_panel_phaseogram_request_uses_current_plot_config():
+    method_body = get_ph_tab_panel_method_body("getPhaseogramFromServer")
+
+    for token in EXPECTED_PHASEOGRAM_REQUEST_TOKENS:
+        assert_js_contains(method_body, token)
+
+
+def test_ph_panel_controls_update_phaseogram_payload_fields():
+    for method, tokens in EXPECTED_PHASEOGRAM_CONTROL_PAYLOAD_METHODS.items():
+        method_body = get_ph_tab_panel_method_body(method)
+
+        for token in tokens:
+            assert_js_contains(method_body, token)
 
 
 def test_frontend_service_methods_match_declared_contracts():
