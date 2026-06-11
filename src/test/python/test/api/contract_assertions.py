@@ -255,6 +255,9 @@ def assert_success_response_contract(endpoint, payload):
         assert isinstance(payload, list), "%s response must be a filename list" % endpoint
         assert all(isinstance(item, str) for item in payload)
         assert all(item for item in payload), "%s response filenames must not be empty" % endpoint
+        assert all(item.strip() for item in payload), (
+            "%s response filenames must not be blank" % endpoint
+        )
     elif kind == "cache-key-string":
         assert isinstance(payload, str), "%s response must be a cache key string" % endpoint
         assert payload
