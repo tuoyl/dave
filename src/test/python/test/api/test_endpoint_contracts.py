@@ -494,6 +494,21 @@ def test_json_contracts_reject_axis_items_without_required_keys(endpoint, field,
     assert_invalid_json_schema(response, field_path, "axis_item")
 
 
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(axis_field_schema_cases()))
+def test_json_contracts_reject_blank_axis_string_items(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [
+        {"table": "   ", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+    field_path = "%s[0].table" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "string")
+
+
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(numeric_pair_field_schema_cases()))
 def test_json_contracts_reject_invalid_numeric_pair_items(endpoint, field, expected_schema):
     client = get_test_client()
@@ -616,6 +631,34 @@ def test_json_contracts_reject_filter_items_without_required_keys(endpoint, fiel
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(filter_field_schema_cases()))
+def test_json_contracts_reject_blank_filter_string_items(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [
+        {"table": "EVENTS", "column": "   ", "from": 0, "to": 1},
+    ]
+    field_path = "%s[0].column" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "string")
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(filter_field_schema_cases()))
+def test_json_contracts_reject_blank_optional_filter_string_items(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [
+        {"table": "EVENTS", "column": "TIME", "from": 0, "to": 1, "source": "   "},
+    ]
+    field_path = "%s[0].source" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "string")
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(filter_field_schema_cases()))
 def test_json_contracts_reject_invalid_filter_numeric_items(endpoint, field, expected_schema):
     client = get_test_client()
     payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
@@ -684,6 +727,20 @@ def test_json_contracts_reject_plot_configs_without_required_keys(endpoint, fiel
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(plot_config_field_schema_cases()))
+def test_json_contracts_reject_blank_plot_config_strings(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [
+        {"id": "   ", "class": "LcPlot", "dt": 16, "filters": []},
+    ]
+    field_path = "%s[0].id" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "string")
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(plot_config_field_schema_cases()))
 def test_json_contracts_reject_invalid_plot_config_numeric_fields(endpoint, field, expected_schema):
     client = get_test_client()
     payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
@@ -723,6 +780,18 @@ def test_json_contracts_reject_invalid_plot_style_types(endpoint, field, expecte
     assert_invalid_json_schema(response, field_path, "string")
 
 
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(plot_style_field_schema_cases()))
+def test_json_contracts_reject_blank_plot_style_types(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = {"type": "   "}
+    field_path = "%s.type" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "string")
+
+
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(model_field_schema_cases()))
 def test_json_contracts_reject_unknown_model_types(endpoint, field, expected_schema):
     client = get_test_client()
@@ -733,6 +802,18 @@ def test_json_contracts_reject_unknown_model_types(endpoint, field, expected_sch
     response = client.post("/" + endpoint, json=payload)
 
     assert_invalid_json_schema(response, field_path, "model_type")
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(model_field_schema_cases()))
+def test_json_contracts_reject_blank_model_types(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [{"type": "   ", "amplitude": 1.0}]
+    field_path = "%s[0].type" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "string")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(model_field_schema_cases()))
@@ -771,6 +852,18 @@ def test_json_contracts_reject_invalid_fixed_model_params(endpoint, field, expec
     assert_invalid_json_schema(response, field_path, "model_param")
 
 
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(model_field_schema_cases()))
+def test_json_contracts_reject_blank_fixed_model_params(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [{"type": "Const", "amplitude": 1.0, "fixed": ["   "]}]
+    field_path = "%s[0].fixed[0]" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "string")
+
+
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(prior_field_schema_cases()))
 def test_json_contracts_reject_unknown_prior_types(endpoint, field, expected_schema):
     client = get_test_client()
@@ -781,6 +874,18 @@ def test_json_contracts_reject_unknown_prior_types(endpoint, field, expected_sch
     response = client.post("/" + endpoint, json=payload)
 
     assert_invalid_json_schema(response, field_path, "prior_type")
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(prior_field_schema_cases()))
+def test_json_contracts_reject_blank_prior_types(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [{"amplitude": {"type": "   ", "min": 0, "max": 1}}]
+    field_path = "%s[0].amplitude.type" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "string")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(prior_field_schema_cases()))
@@ -854,6 +959,18 @@ def test_json_contracts_reject_invalid_server_config_string_values(endpoint, fie
     client = get_test_client()
     payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
     payload[field]["TIME_COLUMN"] = ""
+    field_path = "%s.TIME_COLUMN" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "string")
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(server_config_field_schema_cases()))
+def test_json_contracts_reject_blank_server_config_string_values(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field]["TIME_COLUMN"] = "   "
     field_path = "%s.TIME_COLUMN" % field
 
     response = client.post("/" + endpoint, json=payload)

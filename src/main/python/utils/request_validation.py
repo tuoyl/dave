@@ -160,7 +160,7 @@ def _validate_axis_list(value, field_name):
             item_key_path = "%s.%s" % (item_path, item_key)
             if item_key not in axis_item:
                 _raise_invalid_json_field_schema(item_key_path, "axis_item")
-            if not isinstance(axis_item[item_key], str) or not axis_item[item_key]:
+            if not _is_non_blank_string(axis_item[item_key]):
                 _raise_invalid_json_field_schema(item_key_path, "string")
 
 
@@ -239,12 +239,12 @@ def _validate_filter_list(value, field_name):
 
         for item_key in ("table", "column"):
             item_key_path = "%s.%s" % (item_path, item_key)
-            if not isinstance(filter_item[item_key], str) or not filter_item[item_key]:
+            if not _is_non_blank_string(filter_item[item_key]):
                 _raise_invalid_json_field_schema(item_key_path, "string")
 
         for optional_key in ("source", "replaceColumn"):
             item_key_path = "%s.%s" % (item_path, optional_key)
-            if optional_key in filter_item and not isinstance(filter_item[optional_key], str):
+            if optional_key in filter_item and not _is_non_blank_string(filter_item[optional_key]):
                 _raise_invalid_json_field_schema(item_key_path, "string")
 
         for item_key in ("from", "to"):
@@ -264,7 +264,7 @@ def _validate_plot_config_list(value, field_name):
 
         for item_key in ("id", "class"):
             item_key_path = "%s.%s" % (item_path, item_key)
-            if not isinstance(plot_config[item_key], str) or not plot_config[item_key]:
+            if not _is_non_blank_string(plot_config[item_key]):
                 _raise_invalid_json_field_schema(item_key_path, "string")
 
         _parse_schema_float(plot_config["dt"], "%s.dt" % item_path)
@@ -278,7 +278,7 @@ def _validate_plot_style(value, field_name):
     type_path = "%s.type" % field_name
     if "type" not in value:
         _raise_invalid_json_field_schema(type_path, "style_item")
-    if not isinstance(value["type"], str) or not value["type"]:
+    if not _is_non_blank_string(value["type"]):
         _raise_invalid_json_field_schema(type_path, "string")
 
 
@@ -291,14 +291,14 @@ def _validate_model_list(value, field_name):
         type_path = "%s.type" % item_path
         if "type" not in model_item:
             _raise_invalid_json_field_schema(type_path, "model_item")
-        if not isinstance(model_item["type"], str) or not model_item["type"]:
+        if not _is_non_blank_string(model_item["type"]):
             _raise_invalid_json_field_schema(type_path, "string")
 
         model_params = MODEL_PARAMETERS.get(model_item["type"])
         if model_params is None:
             _raise_invalid_json_field_schema(type_path, "model_type")
 
-        if "color" in model_item and not isinstance(model_item["color"], str):
+        if "color" in model_item and not _is_non_blank_string(model_item["color"]):
             _raise_invalid_json_field_schema("%s.color" % item_path, "string")
 
         for param_name in model_params:
@@ -313,7 +313,7 @@ def _validate_model_list(value, field_name):
                 _raise_invalid_json_field_schema(fixed_path, "list")
             for fixed_index, fixed_param in enumerate(model_item["fixed"]):
                 fixed_param_path = "%s[%s]" % (fixed_path, fixed_index)
-                if not isinstance(fixed_param, str) or not fixed_param:
+                if not _is_non_blank_string(fixed_param):
                     _raise_invalid_json_field_schema(fixed_param_path, "string")
                 if fixed_param not in model_params:
                     _raise_invalid_json_field_schema(fixed_param_path, "model_param")
@@ -374,7 +374,7 @@ def _validate_prior_list(value, field_name):
             type_path = "%s.type" % param_path
             if "type" not in prior:
                 _raise_invalid_json_field_schema(type_path, "prior_item")
-            if not isinstance(prior["type"], str) or not prior["type"]:
+            if not _is_non_blank_string(prior["type"]):
                 _raise_invalid_json_field_schema(type_path, "string")
 
             required_fields = required_prior_fields.get(prior["type"])
@@ -425,7 +425,7 @@ def _validate_server_config(value, field_name):
         param_path = "%s.%s" % (field_name, param_name)
         if param_name not in value:
             _raise_invalid_json_field_schema(param_path, "config_item")
-        if not isinstance(value[param_name], str) or not value[param_name]:
+        if not _is_non_blank_string(value[param_name]):
             _raise_invalid_json_field_schema(param_path, "string")
 
 
@@ -451,6 +451,10 @@ def _parse_schema_int(value, field_path):
         return _parse_number(value, field_path, int, "integer")
     except RequestValidationError:
         _raise_invalid_json_field_schema(field_path, "integer")
+
+
+def _is_non_blank_string(value):
+    return isinstance(value, str) and bool(value.strip())
 
 
 def parse_float(value, field_name):
