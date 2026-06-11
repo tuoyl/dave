@@ -272,15 +272,16 @@ function executeRendererFunction(functionName, args) {
 }
 
 function getTailFromLogFile (logFilePath) {
-  if (fs.existsSync(logFilePath)) {
-    log('Getting log info from: ' + logFilePath, "Warn");
-    var tailProc = cp.spawn("tail", [ "-10", logFilePath ]);
+  var tailPlan = ServerRuntime.buildLogTailPlan(logFilePath, fs.existsSync(logFilePath));
+  if (tailPlan != null) {
+    log(tailPlan.logMessage, "Warn");
+    var tailProc = cp.spawn(tailPlan.command, tailPlan.args);
     var stdout = "";
     tailProc.stdout.on('data', (data) => {
       stdout += data;
     });
     tailProc.on('close', (code) => {
-      log("LOGFILE: " + stdout);
+      log(tailPlan.outputPrefix + stdout);
     });
   }
 }

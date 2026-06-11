@@ -74,6 +74,17 @@ function testGetLogDirectory() {
 }
 
 
+function testBuildLogTailPlan() {
+  assert.deepStrictEqual(Runtime.buildLogTailPlan('/tmp/flaskserver.log', true), {
+    logMessage: 'Getting log info from: /tmp/flaskserver.log',
+    command: 'tail',
+    args: ['-10', '/tmp/flaskserver.log'],
+    outputPrefix: 'LOGFILE: ',
+  });
+  assert.strictEqual(Runtime.buildLogTailPlan('/tmp/missing.log', false), null);
+}
+
+
 function testBuildPythonLaunchPlan() {
   var plan = Runtime.buildServerLaunchPlan({
     pythonUrl: 'http://localhost:5000',
@@ -351,6 +362,7 @@ testBuildServerUrl();
 testBuildLocalFileUrl();
 testExpandHomePath();
 testGetLogDirectory();
+testBuildLogTailPlan();
 testBuildPythonLaunchPlan();
 testBuildEnvironmentLaunchPlan();
 testBuildDisabledLaunchPlan();

@@ -79,6 +79,19 @@ function getLogDirectory(logPath) {
 }
 
 
+function buildLogTailPlan(logFilePath, logFileExists) {
+  if (!logFileExists) {
+    return null;
+  }
+  return {
+    logMessage: "Getting log info from: " + logFilePath,
+    command: "tail",
+    args: ["-10", logFilePath],
+    outputPrefix: "LOGFILE: ",
+  };
+}
+
+
 function buildServerLaunchPlan(config, options) {
   var opts = options || {};
   var port = getPythonServerPort(config.pythonUrl);
@@ -300,6 +313,7 @@ module.exports = {
   ALLOWED_RENDERER_FUNCTIONS: ALLOWED_RENDERER_FUNCTIONS,
   buildRendererFunctionCall: buildRendererFunctionCall,
   buildConnectionRetryLogMessage: buildConnectionRetryLogMessage,
+  buildLogTailPlan: buildLogTailPlan,
   buildLocalFileUrl: buildLocalFileUrl,
   buildServerUrl: buildServerUrl,
   buildServerLaunchPlan: buildServerLaunchPlan,
