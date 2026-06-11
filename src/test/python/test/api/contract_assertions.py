@@ -278,6 +278,19 @@ def assert_success_response_contract(endpoint, payload):
                 assert isinstance(column_schema, dict), (
                     "%s.%s.%s must be a schema object" % (endpoint, hdu_name, column_name)
                 )
+                if column_name in {"HEADER", "HEADER_COMMENTS"}:
+                    continue
+                assert {"id", "count", "min_value", "max_value"}.issubset(column_schema), (
+                    "%s.%s.%s schema is missing required fields" % (endpoint, hdu_name, column_name)
+                )
+                assert isinstance(column_schema["id"], str), (
+                    "%s.%s.%s id must be a string" % (endpoint, hdu_name, column_name)
+                )
+                for field in ("count", "min_value", "max_value"):
+                    assert _is_finite_number(column_schema[field]), (
+                        "%s.%s.%s %s must be finite numeric"
+                        % (endpoint, hdu_name, column_name, field)
+                    )
     elif kind == "hdu-header-map":
         _assert_required_top_level_map(endpoint, payload, contract)
         for hdu_name, header in payload.items():
@@ -286,6 +299,9 @@ def assert_success_response_contract(endpoint, payload):
             for header_name in header:
                 assert isinstance(header_name, str), (
                     "%s.%s header name must be a string" % (endpoint, hdu_name)
+                )
+                assert isinstance(header[header_name], str), (
+                    "%s.%s.%s header value must be a string" % (endpoint, hdu_name, header_name)
                 )
     elif kind == "energy-channel-map":
         assert isinstance(payload, list), "%s response must be an energy map list" % endpoint

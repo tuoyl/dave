@@ -411,6 +411,70 @@ def test_hdu_column_schema_contract_rejects_non_string_hdu_names():
         assert_success_response_contract("get_dataset_schema", payload)
 
 
+def test_hdu_column_schema_contract_rejects_missing_column_schema_fields():
+    payload = {
+        "EVENTS": {
+            "TIME": {
+                "id": "TIME",
+                "count": 3,
+                "min_value": 0.0,
+            },
+        },
+    }
+
+    with pytest.raises(AssertionError, match="schema is missing required fields"):
+        assert_success_response_contract("get_dataset_schema", payload)
+
+
+def test_hdu_column_schema_contract_rejects_non_string_column_ids():
+    payload = {
+        "EVENTS": {
+            "TIME": {
+                "id": 1,
+                "count": 3,
+                "min_value": 0.0,
+                "max_value": 2.0,
+            },
+        },
+    }
+
+    with pytest.raises(AssertionError, match="id must be a string"):
+        assert_success_response_contract("get_dataset_schema", payload)
+
+
+def test_hdu_column_schema_contract_rejects_non_finite_column_statistics():
+    payload = {
+        "EVENTS": {
+            "TIME": {
+                "id": "TIME",
+                "count": 3,
+                "min_value": 0.0,
+                "max_value": float("nan"),
+            },
+        },
+    }
+
+    with pytest.raises(AssertionError, match="max_value must be finite numeric"):
+        assert_success_response_contract("get_dataset_schema", payload)
+
+
+def test_hdu_column_schema_contract_allows_header_metadata_maps():
+    payload = {
+        "EVENTS": {
+            "HEADER": {"EXTNAME": "EVENTS"},
+            "HEADER_COMMENTS": {"EXTNAME": "extension name"},
+            "TIME": {
+                "id": "TIME",
+                "count": 3,
+                "min_value": 0.0,
+                "max_value": 2.0,
+            },
+        },
+    }
+
+    assert_success_response_contract("get_dataset_schema", payload)
+
+
 def test_hdu_header_map_contract_rejects_non_string_hdu_names():
     payload = {
         "EVENTS": {},
@@ -431,6 +495,18 @@ def test_hdu_header_map_contract_rejects_non_string_header_names():
     }
 
     with pytest.raises(AssertionError, match="header name must be a string"):
+        assert_success_response_contract("get_dataset_header", payload)
+
+
+def test_hdu_header_map_contract_rejects_non_string_header_values():
+    payload = {
+        "EVENTS": {
+            "EXTNAME": 1,
+        },
+        "GTI": {},
+    }
+
+    with pytest.raises(AssertionError, match="header value must be a string"):
         assert_success_response_contract("get_dataset_header", payload)
 
 
