@@ -7,25 +7,12 @@ var cp = require('child_process');
 var fs = require('fs');
 var ElectronConfig = require('./electron_config');
 var ElectronMenu = require('./electron_menu');
+var ElectronWindowOptions = require('./electron_window_options');
 var HttpClient = require('./http_client');
 var PortChecker = require('./port_checker');
 var ServerRuntime = require('./server_runtime');
 
-let mainWindow,
-    windowParams = {
-        width:1200,
-        height: 700,
-        minHeight: 300,
-        minWidth: 768,
-        icon: "resources/resources/static/img/icon.png",
-        webPreferences: {
-          nodeIntegration: false,
-          preload: __dirname + "/preload.js"
-        }
-    };
-if (process.env.DAVE_ELECTRON_HIDE_WINDOW === '1') {
-  windowParams.show = false;
-}
+let mainWindow;
 var retryInterval = 0.5 * 1000;
 var retries = 0;
 var connected = false;
@@ -198,7 +185,7 @@ function connectToServer (){
 
 function createWindow (splash_path){
   console.log('Creating splash: ' + splash_path);
-  mainWindow = new BrowserWindow(windowParams);
+  mainWindow = new BrowserWindow(ElectronWindowOptions.buildWindowOptions(__dirname, process.env));
   mainWindow.loadURL(ServerRuntime.buildLocalFileUrl(__dirname, splash_path));
   mainWindow.on('closed', function() { stop(); });
   //mainWindow.webContents.openDevTools();

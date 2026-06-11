@@ -36,6 +36,8 @@ FILE_SELECTOR_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/resources/static/scripts/selectors/fileSelector.js"))
 ELECTRON_MAIN_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/js/electron/main.js"))
+ELECTRON_WINDOW_OPTIONS_JS = os.path.abspath(os.path.join(
+    APP_ROOT, "../../../main/js/electron/electron_window_options.js"))
 RESOURCES_ROOT = os.path.abspath(os.path.join(APP_ROOT, "../../../main/resources"))
 
 
@@ -1060,9 +1062,12 @@ def test_renderer_node_api_usage_is_explicitly_inventoried():
 def test_electron_browser_window_uses_preload_bridge():
     with open(ELECTRON_MAIN_JS) as main_file:
         main_source = main_file.read()
+    with open(ELECTRON_WINDOW_OPTIONS_JS) as options_file:
+        options_source = options_file.read()
 
-    assert "nodeIntegration: false" in main_source
-    assert 'preload: __dirname + "/preload.js"' in main_source
+    assert "ElectronWindowOptions.buildWindowOptions(__dirname, process.env)" in main_source
+    assert "nodeIntegration: false" in options_source
+    assert "preload: path.join(baseDir, 'preload.js')" in options_source
 
 
 def test_frontend_service_endpoints_are_registered_flask_routes():
