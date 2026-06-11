@@ -128,6 +128,17 @@ def error_contract_groups():
     )
 
 
+def series_shape_groups(contract):
+    return (
+        set(contract.get("scalar_series", ())),
+        set(contract.get("numeric_series", ())),
+        set(contract.get("numeric_matrix_series", ())),
+        set(contract.get("numeric_value_object_series", ())),
+        set(contract.get("parameter_error_object_series", ())),
+        set(contract.get("string_series", ())),
+    )
+
+
 def axis_field_schema_cases():
     for endpoint, field, expected_schema in json_field_schema_cases():
         if expected_schema in {"axis_list", "axis_pair"}:
@@ -846,6 +857,20 @@ def test_success_response_contracts_belong_to_declared_endpoints():
             assert contract.get("statistics_fields")
         if "initial_comment" in contract:
             assert contract["initial_comment"]
+
+
+def test_success_response_series_names_are_unique():
+    for endpoint, contract in SUCCESS_RESPONSE_CONTRACTS.items():
+        if "series" in contract:
+            assert len(contract["series"]) == len(set(contract["series"])), endpoint
+
+
+def test_success_response_series_shape_groups_are_disjoint():
+    for endpoint, contract in SUCCESS_RESPONSE_CONTRACTS.items():
+        seen = set()
+        for group in series_shape_groups(contract):
+            assert not seen.intersection(group), endpoint
+            seen.update(group)
 
 
 def test_success_response_contract_kinds_are_supported_by_assertions():
