@@ -2243,6 +2243,65 @@ def test_get_lightcurve_returns_time_rate_and_baseline_grid():
     DsCache.clear()
 
 
+def test_get_lightcurve_applies_event_filters_to_rate_and_baseline():
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+    filters = [{"table": "EVENTS", "column": "PHA", "from": 0, "to": 512}]
+    baseline_opts = {"niter": 10, "lam": 1000, "p": 0.01}
+    meanflux_opts = {"niter": 10, "lam": 1000, "p": 0.01}
+
+    result = DaveEngine.get_lightcurve(
+        destination,
+        "",
+        "",
+        filters,
+        axis,
+        16,
+        baseline_opts,
+        meanflux_opts,
+        None,
+    )
+
+    assert len(result) == 23
+    assert [sorted(item.keys()) for item in result] == [["values"]] * 23
+    assert [len(item["values"]) for item in result[:7]] == [64, 64, 64, 1, 1, 64, 64]
+    assert [len(item["values"]) for item in result[7:]] == [0] * 16
+    np.testing.assert_allclose(
+        result[0]["values"][:5],
+        [7.763644, 23.763644, 39.763644, 55.763644, 71.763644],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["values"][:5],
+        [0.6875, 0.625, 0.375, 0.25, 0.5],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[2]["values"][:5],
+        [0.240066, 0.230489, 0.186362, 0.158659, 0.209798],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(result[3]["values"], [-0.236356], rtol=1e-6)
+    np.testing.assert_allclose(result[4]["values"], [1024.763644], rtol=1e-6)
+    np.testing.assert_allclose(
+        result[5]["values"][:5],
+        [0.282361, 0.278316, 0.274275, 0.270245, 0.266236],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[6]["values"][:5],
+        [0.581671, 0.577626, 0.573585, 0.569556, 0.565546],
+        rtol=1e-6,
+    )
+    assert len(result[22]["values"]) == 0
+
+    DsCache.clear()
+
+
 def test_get_power_density_spectrum_returns_frequency_power_grid():
     DsCache.clear()
     destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
