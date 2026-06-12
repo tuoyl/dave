@@ -56,5 +56,9 @@ and phase-lag low-`n_ave` warnings.
 ## Known Gaps
 
 - The direct engine regression covers the current `z_n_search` fixture path.
-  Future slices should add engine coverage for epoch-folding mode, alternate
-  harmonic/bin settings, candidate detections, GTIs, and background inputs.
+- Epoch-folding candidate detections are now covered by
+  `2026-06-12-phase-2-pulse-search-epoch-folding-regression.md`.
+- Alternate harmonic/bin settings are now covered by
+  `2026-06-12-phase-2-pulse-search-alternate-binning-regression.md`.
+- Future slices should still add Pulse search coverage for GTIs, background
+  inputs, and candidate threshold edge cases.

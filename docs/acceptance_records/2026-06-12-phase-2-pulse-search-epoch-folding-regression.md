@@ -59,9 +59,11 @@ cross-spectrum low-`n_ave`/sqrt, and phase-lag low-`n_ave` warnings.
 ## Known Gaps
 
 - This slice covers the current epoch-folding fixture path with candidate
-  detections. Future slices should add Pulse search coverage for alternate
-  harmonic/bin settings, GTIs, background inputs, and candidate threshold edge
-  cases.
+  detections.
+- Alternate harmonic/bin settings are now covered by
+  `2026-06-12-phase-2-pulse-search-alternate-binning-regression.md`.
+- Future slices should still add Pulse search coverage for GTIs, background
+  inputs, and candidate threshold edge cases.
 - A fixed-seed Bootstrap probe still showed non-repeatable fitted errors and
   power errors across repeated calls, so Bootstrap golden confidence regression
   remains a separate algorithm/reproducibility task.

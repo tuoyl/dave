@@ -777,6 +777,46 @@ def test_get_pulse_search_returns_frequency_statistic_grid():
     DsCache.clear()
 
 
+def test_get_pulse_search_respects_alternate_harmonic_bin_settings():
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+
+    result = DaveEngine.get_pulse_search(
+        destination,
+        "",
+        "",
+        [],
+        axis,
+        16,
+        [0.001, 0.02],
+        "z_n_search",
+        1,
+        3,
+        32,
+        5000,
+    )
+
+    assert len(result) == 4
+    assert [sorted(item.keys()) for item in result] == [["values"]] * 4
+    assert [len(item["values"]) for item in result] == [20, 20, 0, 0]
+    np.testing.assert_allclose(
+        result[0]["values"][:5],
+        [0.001, 0.001977, 0.002954, 0.003932, 0.004909],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["values"][:10],
+        [4.178098, 5.064057, 4.654181, 2.596661, 1.862972, 5.038747, 5.891754, 7.101251, 2.007131, 7.113326],
+        rtol=1e-6,
+    )
+
+    DsCache.clear()
+
+
 def test_get_pulse_search_epoch_folding_returns_candidate_peaks():
     DsCache.clear()
     destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
