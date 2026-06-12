@@ -151,11 +151,16 @@ def _assert_series_payload(endpoint, payload, contract):
 def _assert_fit_result(endpoint, payload, contract):
     series = contract["series"]
     parameter_fields = set(contract.get("parameter_fields", ()))
+    integer_parameter_fields = set(contract.get("integer_parameter_fields", ()))
     numeric_parameter_fields = set(contract.get("numeric_parameter_fields", ()))
     string_parameter_fields = set(contract.get("string_parameter_fields", ()))
     boolean_parameter_fields = set(contract.get("boolean_parameter_fields", ()))
     allowed_parameter_fields = (
-        parameter_fields | numeric_parameter_fields | string_parameter_fields | boolean_parameter_fields
+        parameter_fields
+        | integer_parameter_fields
+        | numeric_parameter_fields
+        | string_parameter_fields
+        | boolean_parameter_fields
     )
     statistics_fields = set(contract.get("statistics_fields", ()))
     optional_statistics_fields = set(contract.get("optional_statistics_fields", ()))
@@ -186,6 +191,10 @@ def _assert_fit_result(endpoint, payload, contract):
             "%s fit parameter %s has unexpected fields: %s"
             % (endpoint, parameter_index, sorted(set(parameter) - allowed_parameter_fields))
         )
+        for field in integer_parameter_fields:
+            assert isinstance(parameter[field], int) and not isinstance(parameter[field], bool), (
+                "%s fit parameter %s.%s must be integer" % (endpoint, parameter_index, field)
+            )
         for field in numeric_parameter_fields:
             assert _is_numeric(parameter[field]), (
                 "%s fit parameter %s.%s must be numeric" % (endpoint, parameter_index, field)

@@ -148,6 +148,7 @@ SUCCESS_RESPONSE_ALLOWED_KEYS_BY_KIND = {
     "filename-list": {"kind"},
     "fit-result": {
         "boolean_parameter_fields",
+        "integer_parameter_fields",
         "kind",
         "numeric_parameter_fields",
         "optional_statistics_fields",
@@ -1239,6 +1240,9 @@ def test_success_response_contracts_belong_to_declared_endpoints():
             assert contract["contains"]
         if contract["kind"] == "fit-result":
             assert contract["series"] == ("parameters", "statistics")
+            assert set(contract.get("integer_parameter_fields", ())).issubset(
+                contract.get("parameter_fields", ())
+            )
             assert set(contract.get("numeric_parameter_fields", ())).issubset(
                 contract.get("parameter_fields", ())
             )
