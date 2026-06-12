@@ -62,5 +62,7 @@ cross-spectrum low-`n_ave`/sqrt, and phase-lag low-`n_ave` warnings.
   Leahy-normalized identical-input fixture path.
 - Averaged cross spectra with external GTI inputs are now covered by
   `2026-06-12-phase-2-cross-spectrum-external-gti-regression.md`.
-- Future slices should add engine coverage for non-identical source inputs,
-  alternate normalizations, and background subtraction.
+- Non-identical source inputs are now covered by
+  `2026-06-12-phase-2-cross-spectrum-filtered-second-source-regression.md`.
+- Future slices should add engine coverage for alternate normalizations and
+  background subtraction.

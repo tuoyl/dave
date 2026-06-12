@@ -52,5 +52,7 @@ cross-spectrum low-`n_ave`/sqrt, and phase-lag low-`n_ave` warnings.
 
 ## Known Gaps
 
-- Future Cross spectrum slices should add coverage for non-identical source
-  inputs, alternate normalizations, and background subtraction.
+- Non-identical source inputs are now covered by
+  `2026-06-12-phase-2-cross-spectrum-filtered-second-source-regression.md`.
+- Future Cross spectrum slices should add coverage for alternate
+  normalizations and background subtraction.
