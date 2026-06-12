@@ -34,6 +34,7 @@ For phase-specific maintenance gates, use the aggregate harnesses from the repo
 root:
 
 ```bash
+python tools/run_science_regression_checks.py
 python tools/run_api_contract_checks.py
 DAVE_PYTHON_COMMAND=/path/to/dave-python npm --prefix src/main/js/electron run smoke-phase4
 ```

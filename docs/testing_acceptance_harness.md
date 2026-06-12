@@ -125,7 +125,26 @@ Acceptance:
 Required for changes in `dave_engine.py`, `dataset_helper.py`, `dave_reader.py`,
 Stingray adapter code, fitting, spectra, GTI handling, filters, and RMF mapping.
 
-Target command:
+Current aggregate command:
+
+```bash
+python tools/run_science_regression_checks.py
+```
+
+List the current scientific regression phases without running them:
+
+```bash
+python tools/run_science_regression_checks.py --list
+```
+
+The current aggregate phases are:
+
+- `compile-science-regressions`
+- `science-runner-tests`
+- `model-regressions`
+- `utils-regressions`
+
+Long-term target command after the scientific test package is split out:
 
 ```bash
 python -m pytest src/test/python/test/science -q
@@ -420,6 +439,7 @@ git status --short
 python --version
 python -m pytest src/test/python --collect-only -q
 python -m pytest src/test/python -q
+python tools/run_science_regression_checks.py
 python tools/run_api_contract_checks.py
 node --version
 npm --prefix src/main/js/electron --version

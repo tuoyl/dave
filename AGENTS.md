@@ -64,6 +64,13 @@ For API contract work, prefer the aggregate Phase 3 harness:
 python tools/run_api_contract_checks.py
 ```
 
+For scientific model, data reading, engine, filter, and Stingray adapter work,
+prefer the aggregate Phase 2/L4 harness:
+
+```bash
+python tools/run_science_regression_checks.py
+```
+
 For Electron startup, preload, connection, shutdown, and smoke-runner changes,
 prefer the aggregate Phase 4 harness:
 
