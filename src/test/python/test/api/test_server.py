@@ -135,6 +135,31 @@ def test_create_app_isolated_instance_registers_routes_and_json_errors():
     )
 
 
+def test_parse_server_args_returns_import_safe_defaults():
+    assert server.parse_server_args(()) == (".", server.APP_ROOT, 5000, "0")
+    assert server.parse_server_args(["server.py"]) == (".", server.APP_ROOT, 5000, "0")
+
+
+def test_parse_server_args_reads_script_entrypoint_values():
+    assert server.parse_server_args([
+        "server.py",
+        "/tmp/dave-logs",
+        "/tmp/dave-script",
+        "6789",
+        "build-42",
+    ]) == ("/tmp/dave-logs", "/tmp/dave-script", 6789, "build-42")
+
+
+def test_parse_server_args_ignores_empty_legacy_values():
+    assert server.parse_server_args([
+        "server.py",
+        "",
+        "",
+        "",
+        "",
+    ]) == (".", server.APP_ROOT, 5000, "0")
+
+
 def test_run_server_starts_gevent_and_flask_app(monkeypatch):
     calls = []
 

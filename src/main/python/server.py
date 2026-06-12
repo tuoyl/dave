@@ -46,21 +46,29 @@ from config import CONFIG
 
 APP_ROOT = os.path.dirname(os.path.abspath(__file__))
 
-logsdir = "."
-if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] != "":
-    logsdir = sys.argv[1]
 
-scriptdir = APP_ROOT
-if __name__ == '__main__' and len(sys.argv) > 2 and sys.argv[2] != "":
-    scriptdir = sys.argv[2]
+def parse_server_args(argv):
+    parsed_logsdir = "."
+    parsed_scriptdir = APP_ROOT
+    parsed_server_port = 5000
+    parsed_build_version = "0"
 
-server_port = 5000
-if __name__ == '__main__' and len(sys.argv) > 3 and sys.argv[3] != "":
-    server_port = int(sys.argv[3])
+    if len(argv) > 1 and argv[1] != "":
+        parsed_logsdir = argv[1]
+    if len(argv) > 2 and argv[2] != "":
+        parsed_scriptdir = argv[2]
+    if len(argv) > 3 and argv[3] != "":
+        parsed_server_port = int(argv[3])
+    if len(argv) > 4 and argv[4] != "":
+        parsed_build_version = argv[4]
 
-build_version = "0"
-if __name__ == '__main__' and len(sys.argv) > 4 and sys.argv[4] != "":
-    build_version = sys.argv[4]
+    return parsed_logsdir, parsed_scriptdir, parsed_server_port, parsed_build_version
+
+
+if __name__ == '__main__':
+    logsdir, scriptdir, server_port, build_version = parse_server_args(sys.argv)
+else:
+    logsdir, scriptdir, server_port, build_version = parse_server_args(())
 
 logging.basicConfig(filename=logsdir + '/flaskserver.log', level=logging.DEBUG)
 logging.info("Logs file is " + logsdir + "/flaskserver.log")
