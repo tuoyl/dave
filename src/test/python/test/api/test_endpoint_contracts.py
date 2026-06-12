@@ -1562,6 +1562,26 @@ def test_success_response_contracts_belong_to_declared_endpoints():
             assert "\n" not in contract["initial_comment"]
 
 
+def test_fit_result_parameter_field_type_groups_are_complete_and_disjoint():
+    for endpoint, contract in SUCCESS_RESPONSE_CONTRACTS.items():
+        if contract["kind"] != "fit-result":
+            continue
+
+        required_parameter_fields = set(contract.get("parameter_fields", ()))
+        integer_fields = set(contract.get("integer_parameter_fields", ()))
+        numeric_fields = set(contract.get("numeric_parameter_fields", ()))
+        string_fields = set(contract.get("string_parameter_fields", ()))
+        boolean_fields = set(contract.get("boolean_parameter_fields", ()))
+        typed_required_fields = integer_fields | numeric_fields | string_fields
+        all_typed_fields = typed_required_fields | boolean_fields
+
+        assert required_parameter_fields == typed_required_fields, endpoint
+        assert len(all_typed_fields) == (
+            len(integer_fields) + len(numeric_fields) + len(string_fields) + len(boolean_fields)
+        ), endpoint
+        assert not boolean_fields.intersection(required_parameter_fields), endpoint
+
+
 def test_success_response_series_names_are_unique():
     for endpoint, contract in SUCCESS_RESPONSE_CONTRACTS.items():
         if "series" in contract:
