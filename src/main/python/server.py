@@ -1,6 +1,6 @@
 #!/usr/bin/python
 # -*- coding: utf-8 -*-
-from flask import Flask, render_template, request, session
+from flask import Flask, current_app, render_template, request, session
 
 import json
 import sys
@@ -64,27 +64,47 @@ logging.basicConfig(filename=logsdir + '/flaskserver.log', level=logging.DEBUG)
 logging.info("Logs file is " + logsdir + "/flaskserver.log")
 logging.info("Templates dir is " + scriptdir + "/../resources/templates")
 
-app = Flask("dave_srv",
+UPLOADS_TARGET = os.path.join(APP_ROOT, 'uploadeddataset')
+
+
+def make_flask_app():
+    return Flask("dave_srv",
             template_folder=scriptdir + "/../resources/templates",
             static_folder=scriptdir + "/../resources/static")
 
-UPLOADS_TARGET = os.path.join(APP_ROOT, 'uploadeddataset')
 
-app.secret_key = os.urandom(24)
+def configure_app(flask_app, testing=False, config=None):
+    flask_app.secret_key = os.urandom(24)
+    flask_app.json_encoder = NPEncoder
+    flask_app.config['JSONIFY_PRETTYPRINT_REGULAR'] = False
+    flask_app.config["TESTING"] = testing
+    if config:
+        flask_app.config.update(config)
+    return flask_app
 
-app.json_encoder = NPEncoder
-app.config['JSONIFY_PRETTYPRINT_REGULAR'] = False
+
+app = configure_app(make_flask_app())
 
 
 def create_app(testing=False, config=None):
-    app.config["TESTING"] = testing
-    if config:
-        app.config.update(config)
-    return app
+    isolated_app = configure_app(make_flask_app(), testing=testing, config=config)
+    for rule in app.url_map.iter_rules():
+        if rule.endpoint == "static":
+            continue
+        isolated_app.add_url_rule(
+            rule.rule,
+            endpoint=rule.endpoint,
+            view_func=app.view_functions[rule.endpoint],
+            methods=rule.methods,
+            defaults=rule.defaults,
+            strict_slashes=rule.strict_slashes,
+        )
+    register_error_handlers(isolated_app)
+    return isolated_app
 
 
 def json_response(payload, status=200):
-    return app.response_class(
+    return current_app.response_class(
         json.dumps(payload, cls=NPEncoder),
         status=status,
         mimetype='application/json')
@@ -475,8 +495,13 @@ def http_error_handler(error):
     except:
         logging.error('ERROR: http_error_handler --> EXCEPT ')
 
-for error in (400, 401, 403, 404, 500):  # or with other http code you consider as error
-    app.register_error_handler(error, http_error_handler)
+
+def register_error_handlers(flask_app):
+    for error in (400, 401, 403, 404, 500):
+        flask_app.register_error_handler(error, http_error_handler)
+
+
+register_error_handlers(app)
 
 if __name__ == '__main__':
     GeHelper.start(server_port, app)

@@ -104,6 +104,36 @@ def test_create_app_returns_flask_app():
     assert app.name == "dave_srv"
 
 
+def test_create_app_returns_isolated_flask_instances():
+    first_app = create_app(testing=True, config={"DAVE_TEST_MARKER": "first"})
+    second_app = create_app(testing=False, config={"DAVE_TEST_MARKER": "second"})
+
+    assert first_app is not second_app
+    assert first_app is not server.app
+    assert second_app is not server.app
+    assert first_app.name == "dave_srv"
+    assert second_app.name == "dave_srv"
+    assert first_app.config["TESTING"] is True
+    assert second_app.config["TESTING"] is False
+    assert first_app.config["DAVE_TEST_MARKER"] == "first"
+    assert second_app.config["DAVE_TEST_MARKER"] == "second"
+    assert "DAVE_TEST_MARKER" not in server.app.config
+
+
+def test_create_app_isolated_instance_registers_routes_and_json_errors():
+    app = create_app(testing=True)
+    client = app.test_client()
+
+    response = client.get("/get_dataset_schema")
+
+    assert_request_validation_error(
+        response,
+        "missing_query_parameter",
+        "Missing query parameter(s): filename",
+        expected_fields=["filename"],
+    )
+
+
 def test_clear_cache_route():
     client = get_test_client()
 

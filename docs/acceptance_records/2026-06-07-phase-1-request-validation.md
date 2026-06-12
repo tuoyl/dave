@@ -56,8 +56,8 @@ Known warnings:
 
 ## Residual Risk
 
-- `create_app()` still returns the module-level Flask app; a fully isolated app
-  factory remains future Phase 1 work.
+- Isolated `create_app()` instances are now covered by
+  `2026-06-12-phase-1-isolated-server-factory.md`.
 - Success responses are still mostly manual `json.dumps` strings from
   `DaveEndpoint`; converting them to consistent Flask JSON responses remains
   future endpoint-contract work.

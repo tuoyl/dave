@@ -34,8 +34,8 @@ No scientific workflow changed in this step.
 
 ## Known Gaps
 
-- `create_app()` currently returns the existing global Flask app. A full server
-  factory that constructs isolated app instances remains future Phase 1 work.
+- Isolated `create_app()` instances are now covered by
+  `2026-06-12-phase-1-isolated-server-factory.md`.
 - Most routes still parse request JSON inline and lack structured validation.
 - `/get_dataset_schema` still returns HTTP 200 for invalid files with a JSON
   `error` payload. This is legacy-compatible behavior, not the final structured
