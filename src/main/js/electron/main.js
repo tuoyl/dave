@@ -13,7 +13,7 @@ var PortChecker = require('./port_checker');
 var ServerRuntime = require('./server_runtime');
 
 let mainWindow;
-var retryInterval = 0.5 * 1000;
+var retryInterval = ElectronConfig.DEFAULT_CONNECTION_RETRY_INTERVAL_MS;
 var retries = 0;
 var connected = false;
 var subpy = null;
@@ -35,6 +35,7 @@ app.on('ready', function() {
   if (mainConfig.error == null) {
 
     logDebugMode = mainConfig.logDebugMode;
+    retryInterval = mainConfig.connectionRetryIntervalMs;
     PYTHON_URL = mainConfig.pythonUrl;
     LOGS_PATH = ServerRuntime.expandHomePath(mainConfig.logsPath, require('os').homedir());
 

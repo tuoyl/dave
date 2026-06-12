@@ -2,10 +2,23 @@ var path = require('path');
 var ServerRuntime = require('./server_runtime');
 
 var DEFAULT_SPLASH_PATH = '/../../resources/templates/splash_page.html';
+var DEFAULT_CONNECTION_RETRY_INTERVAL_MS = 500;
 
 
 function toBoolean(value) {
   return value === true || value === 'true';
+}
+
+
+function parsePositiveInteger(value, defaultValue, fieldName) {
+  if (value === undefined || value === null || value === '') {
+    return defaultValue;
+  }
+  var parsed = Number(value);
+  if (!isFinite(parsed) || Math.floor(parsed) !== parsed || parsed <= 0) {
+    throw new Error('Invalid positive integer for ' + fieldName + ': ' + value);
+  }
+  return parsed;
 }
 
 
@@ -48,6 +61,11 @@ function normalizeConfig(rawConfig, baseDir) {
     logDebugMode: toBoolean(rawConfig.logDebugMode),
     splash_path: rawConfig.splash_path,
     logsPath: rawConfig.logsPath,
+    connectionRetryIntervalMs: parsePositiveInteger(
+      rawConfig.connectionRetryIntervalMs,
+      DEFAULT_CONNECTION_RETRY_INTERVAL_MS,
+      'connectionRetryIntervalMs'
+    ),
   };
 }
 
@@ -64,6 +82,7 @@ function copyConfig(config) {
     logDebugMode: config.logDebugMode,
     splash_path: config.splash_path,
     logsPath: config.logsPath,
+    connectionRetryIntervalMs: config.connectionRetryIntervalMs,
   };
 }
 
@@ -112,6 +131,13 @@ function applyEnvironmentOverrides(config, env, baseDir) {
   if (hasValue(source.DAVE_ELECTRON_LOG_PATH)) {
     updated.logsPath = source.DAVE_ELECTRON_LOG_PATH;
   }
+  if (hasValue(source.DAVE_ELECTRON_RETRY_INTERVAL_MS)) {
+    updated.connectionRetryIntervalMs = parsePositiveInteger(
+      source.DAVE_ELECTRON_RETRY_INTERVAL_MS,
+      DEFAULT_CONNECTION_RETRY_INTERVAL_MS,
+      'DAVE_ELECTRON_RETRY_INTERVAL_MS'
+    );
+  }
 
   return updated;
 }
@@ -141,10 +167,12 @@ function loadConfig(configPath, baseDir, env) {
 module.exports = {
   applyEnvironmentOverrides: applyEnvironmentOverrides,
   buildErrorConfig: buildErrorConfig,
+  DEFAULT_CONNECTION_RETRY_INTERVAL_MS: DEFAULT_CONNECTION_RETRY_INTERVAL_MS,
   DEFAULT_SPLASH_PATH: DEFAULT_SPLASH_PATH,
   getConfigPath: getConfigPath,
   loadConfig: loadConfig,
   normalizeConfig: normalizeConfig,
+  parsePositiveInteger: parsePositiveInteger,
   toBoolean: toBoolean,
   validateConfig: validateConfig,
 };
