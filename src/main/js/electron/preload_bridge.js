@@ -8,6 +8,8 @@ var ALLOWED_IPC_EVENTS = [
   'frontend-plot-smoke-ok',
   'frontend-service-smoke-fail',
   'frontend-service-smoke-ok',
+  'frontend-slider-selector-smoke-fail',
+  'frontend-slider-selector-smoke-ok',
   'onBrowserReady',
   'preload-smoke-fail-missing-bridge',
   'preload-smoke-fail-require-available',

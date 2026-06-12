@@ -217,6 +217,7 @@ npm --prefix src/main/js/electron run smoke-environment-startup-path-error
 npm --prefix src/main/js/electron run smoke-frontend-output-panel
 npm --prefix src/main/js/electron run smoke-frontend-plot
 npm --prefix src/main/js/electron run smoke-frontend-service
+npm --prefix src/main/js/electron run smoke-frontend-slider-selector
 npm --prefix src/main/js/electron run smoke-log-directory-conflict
 npm --prefix src/main/js/electron run smoke-port-conflict
 npm --prefix src/main/js/electron run smoke-spawn-error
@@ -306,6 +307,12 @@ plotting scripts with controlled jQuery and Plotly globals, and verifies
 representative Plotly configuration generation for the base `Plot`, selected
 `PlotWithSettings` descendants, and lightweight specialized plot subclasses in
 a real BrowserWindow renderer without starting the Python backend.
+
+`smoke-frontend-slider-selector` starts a hidden Electron renderer, loads the
+legacy numeric selector/filter scripts with controlled DOM, jQuery, and
+jQuery-UI slider globals, and verifies value snapping, range resets, filter
+serialization, filter application, and selector registry helpers without
+starting the Python backend.
 
 `smoke-connection-retry-limit` starts the real Electron app entry point with a
 temporary configuration that connects to a closed local port and sets a finite

@@ -8,6 +8,7 @@ var PRELOAD_SMOKE_MAIN_JS = path.join(__dirname, 'preload_smoke_main.js');
 var FRONTEND_OUTPUT_PANEL_SMOKE_MAIN_JS = path.join(__dirname, 'frontend_output_panel_renderer_smoke_main.js');
 var FRONTEND_PLOT_SMOKE_MAIN_JS = path.join(__dirname, 'frontend_plot_renderer_smoke_main.js');
 var FRONTEND_SERVICE_SMOKE_MAIN_JS = path.join(__dirname, 'frontend_service_renderer_smoke_main.js');
+var FRONTEND_SLIDER_SELECTOR_SMOKE_MAIN_JS = path.join(__dirname, 'frontend_slider_selector_renderer_smoke_main.js');
 
 
 function createFakeElectron() {
@@ -67,6 +68,14 @@ function frontendOutputPanelSmokeEventNames() {
   return smokeEventNames(
     FRONTEND_OUTPUT_PANEL_SMOKE_MAIN_JS,
     /frontend-output-panel-smoke-[a-z-]+/g
+  );
+}
+
+
+function frontendSliderSelectorSmokeEventNames() {
+  return smokeEventNames(
+    FRONTEND_SLIDER_SELECTOR_SMOKE_MAIN_JS,
+    /frontend-slider-selector-smoke-[a-z-]+/g
   );
 }
 
@@ -151,6 +160,17 @@ function testFrontendOutputPanelSmokeEventsMatchBridgeAllowlist() {
 }
 
 
+function testFrontendSliderSelectorSmokeEventsMatchBridgeAllowlist() {
+  frontendSliderSelectorSmokeEventNames().forEach(function(eventName) {
+    assert.strictEqual(
+      PreloadBridge.isAllowedIpcEvent(eventName),
+      true,
+      eventName + ' must be allowed by preload bridge'
+    );
+  });
+}
+
+
 function testRejectsUnsupportedIpcEvent() {
   var fake = createFakeElectron();
   var api = PreloadBridge.createDaveElectronApi(fake.electron);
@@ -198,6 +218,7 @@ testPreloadSmokeEventsMatchBridgeAllowlist();
 testFrontendServiceSmokeEventsMatchBridgeAllowlist();
 testFrontendPlotSmokeEventsMatchBridgeAllowlist();
 testFrontendOutputPanelSmokeEventsMatchBridgeAllowlist();
+testFrontendSliderSelectorSmokeEventsMatchBridgeAllowlist();
 testRejectsUnsupportedIpcEvent();
 testInstallFallsBackToWindowApi();
 testInstallUsesContextBridgeWhenAvailable();

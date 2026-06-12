@@ -38,6 +38,10 @@ var DEFAULT_CHECKS = [
     script: 'electron_frontend_service_smoke.test.js',
   },
   {
+    name: 'smoke-frontend-slider-selector',
+    script: 'electron_frontend_slider_selector_smoke.test.js',
+  },
+  {
     name: 'smoke-log-directory-conflict',
     script: 'electron_log_directory_conflict_smoke.test.js',
   },

@@ -17,6 +17,7 @@
     "smoke-frontend-output-panel": "node test/electron_frontend_output_panel_smoke.test.js",
     "smoke-frontend-plot": "node test/electron_frontend_plot_smoke.test.js",
     "smoke-frontend-service": "node test/electron_frontend_service_smoke.test.js",
+    "smoke-frontend-slider-selector": "node test/electron_frontend_slider_selector_smoke.test.js",
     "smoke-log-directory-conflict": "node test/electron_log_directory_conflict_smoke.test.js",
     "list-smoke-phase4": "node test/electron_phase4_smoke.test.js --list",
     "smoke-port-conflict": "node test/electron_port_conflict_smoke.test.js",
