@@ -54,6 +54,20 @@ def test_series_list_contract_allows_declared_scalar_series():
     assert_success_response_contract("get_rms_spectrum", payload)
 
 
+def test_series_list_contract_rejects_scalar_series_error_values():
+    payload = [
+        {"values": []},
+        {"values": []},
+        {"values": []},
+        {"values": []},
+        {"values": []},
+        {"values": 1.0, "error_values": []},
+    ]
+
+    with pytest.raises(AssertionError, match="scalar series must only contain values"):
+        assert_success_response_contract("get_rms_spectrum", payload)
+
+
 def test_series_list_contract_rejects_undeclared_scalar_values():
     payload = [
         {"values": 1.0},

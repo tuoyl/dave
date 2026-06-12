@@ -64,6 +64,9 @@ def _assert_series_payload(endpoint, payload, contract):
         assert isinstance(item, dict), "%s series %s must be an object" % (endpoint, index)
         assert "values" in item, "%s series %s is missing values" % (endpoint, index)
         if series_name in scalar_series:
+            assert set(item) == {"values"}, (
+                "%s series %s scalar series must only contain values" % (endpoint, index)
+            )
             assert _is_numeric(item["values"]), (
                 "%s series %s values must be a scalar number" % (endpoint, index)
             )
