@@ -1018,6 +1018,17 @@ def test_first_party_frontend_service_method_usages_are_declared():
     assert not undeclared_usages
 
 
+def test_expected_frontend_service_method_usage_inventory_is_declared_and_positive():
+    declared_methods = set(FRONTEND_SERVICE_METHOD_CONTRACTS)
+
+    assert set(EXPECTED_FRONTEND_SERVICE_METHOD_USAGE_COUNTS).issubset(declared_methods)
+    for method, count in EXPECTED_FRONTEND_SERVICE_METHOD_USAGE_COUNTS.items():
+        assert isinstance(method, str)
+        assert method.strip()
+        assert isinstance(count, int)
+        assert count > 0
+
+
 def test_first_party_frontend_service_method_usage_inventory_is_current():
     usage_counts = Counter(method for _, _, method, _ in get_frontend_service_method_usages())
 
