@@ -1414,6 +1414,22 @@ def test_json_contracts_reject_priors_for_fixed_model_parameters(endpoint):
     assert_invalid_json_schema(response, "priors[0].amplitude", "model_prior_alignment")
 
 
+@pytest.mark.parametrize("endpoint", list(model_prior_alignment_cases()))
+def test_json_contracts_reject_priors_that_do_not_cover_free_model_parameters(endpoint):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload["models"] = [
+        {"type": "Gaussian", "amplitude": 1.0, "mean": 2.0, "stddev": 3.0},
+    ]
+    payload["priors"] = [
+        {"amplitude": {"type": "uniform", "min": 0, "max": 1}},
+    ]
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, "priors[0].mean", "model_prior_alignment")
+
+
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(sampling_params_field_schema_cases()))
 def test_json_contracts_reject_invalid_sampling_param_values(endpoint, field, expected_schema):
     client = get_test_client()

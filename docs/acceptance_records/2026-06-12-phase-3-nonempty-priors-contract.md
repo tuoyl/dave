@@ -39,4 +39,5 @@ Result:
 - Prior list length, unknown prior parameters, and fixed-parameter prior maps
   are now covered by
   `2026-06-12-phase-3-model-prior-alignment-contract.md`.
-- The contract still does not require priors for every free model parameter.
+- Free-parameter prior coverage is now covered by
+  `2026-06-12-phase-3-model-prior-coverage-contract.md`.

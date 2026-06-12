@@ -36,7 +36,7 @@ Result:
 
 ## Known Gaps
 
-- The contract does not yet validate that priors are supplied for every free
-  model parameter.
+- Free-parameter prior coverage is now covered by
+  `2026-06-12-phase-3-model-prior-coverage-contract.md`.
 - Lognormal parameter semantics still mirror the legacy DAVE frontend/backend
   payload shape and need scientific regression coverage before deeper changes.

@@ -50,7 +50,7 @@ conda run -n dave-dev python tools/run_api_contract_checks.py
 
 ## Known Gaps
 
-- The contract does not require priors for every free model parameter. It only
-  rejects prior maps that cannot align with the submitted model list.
+- Free-parameter prior coverage is now covered by
+  `2026-06-12-phase-3-model-prior-coverage-contract.md`.
 - The contract does not validate scientific suitability of prior bounds for a
   specific dataset.

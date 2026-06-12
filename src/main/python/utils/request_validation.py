@@ -502,11 +502,20 @@ def _validate_model_prior_alignment(payload):
         model_params = set(MODEL_PARAMETERS[model_item["type"]])
         fixed_params = set(model_item.get("fixed", ()))
         allowed_prior_params = model_params - fixed_params
+        submitted_prior_params = set(priors[model_index])
 
         for param_name in priors[model_index]:
             param_path = "priors[%s].%s" % (model_index, param_name)
             if param_name not in allowed_prior_params:
                 _raise_invalid_json_field_schema(param_path, "model_prior_alignment")
+
+        missing_prior_params = allowed_prior_params - submitted_prior_params
+        if missing_prior_params:
+            missing_param = sorted(missing_prior_params)[0]
+            _raise_invalid_json_field_schema(
+                "priors[%s].%s" % (model_index, missing_param),
+                "model_prior_alignment",
+            )
 
 
 def _validate_sampling_params(value, field_name):
