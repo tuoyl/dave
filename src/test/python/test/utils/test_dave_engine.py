@@ -3,11 +3,31 @@ from test.fixture import *
 from hypothesis import given
 from hypothesis import example
 from hypothesis.strategies import text
+import numpy as np
+from astropy.io import fits
 
 import utils.dave_engine as DaveEngine
+import utils.dataset_cache as DsCache
 import utils.file_utils as FileUtils
 import utils.dave_reader as DaveReader
 import utils.filters_helper as FltHelper
+
+
+def write_minimal_rmf_file(path, channels=1024):
+    channel = np.arange(channels, dtype=np.int16)
+    e_min = channel.astype(np.float32)
+    e_max = e_min + 1.0
+    ebounds = fits.BinTableHDU.from_columns(
+        [
+            fits.Column(name="CHANNEL", array=channel, format="I"),
+            fits.Column(name="E_MIN", array=e_min, format="E"),
+            fits.Column(name="E_MAX", array=e_max, format="E"),
+        ],
+        name="EBOUNDS",
+    )
+    fits.HDUList([fits.PrimaryHDU(), ebounds]).writeto(str(path))
+    return str(path)
+
 
 @given(text(min_size=1))
 @example("Test_Input_1.txt")
@@ -95,3 +115,33 @@ def test_get_cross_spectrum(s):
                                                destination, "", "", [], axis, 16.,
                                                1, 0, 'leahy', 'Avg')
         assert result is not None
+
+
+def test_apply_rmf_file_to_dataset_maps_channels_to_event_energy(tmp_path):
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    rmf_destination = write_minimal_rmf_file(tmp_path / "minimal.rmf")
+    dataset, cache_key = DaveReader.get_file_dataset(destination)
+    pha_values = list(dataset.tables["EVENTS"].columns["PHA"].values)
+
+    DsCache.add("FILTERED_stale", object())
+    DsCache.add("LC_stale", object())
+
+    channel_energy = DaveEngine.apply_rmf_file_to_dataset(destination, rmf_destination, "PHA")
+
+    assert channel_energy[:5] == [0.5, 1.5, 2.5, 3.5, 4.5]
+    assert channel_energy[-1] == 1023.5
+    assert len(channel_energy) == 1024
+    assert not DsCache.contains("FILTERED_stale")
+    assert not DsCache.contains("LC_stale")
+
+    cached_dataset = DsCache.get(cache_key)
+    energy_values = cached_dataset.tables["EVENTS"].columns["E"].values
+
+    assert len(energy_values) == len(pha_values)
+    np.testing.assert_allclose(
+        energy_values,
+        [pha + 0.5 for pha in pha_values],
+    )
+
+    DsCache.clear()

@@ -175,8 +175,11 @@ SCIENCE_WORKFLOW_COVERAGE: Tuple[WorkflowCoverage, ...] = (
     ),
     WorkflowCoverage(
         "RMF mapping",
-        ("src/test/python/test/api/test_server.py",),
-        "Current coverage is API route level with generated minimal RMF fixtures.",
+        (
+            "src/test/python/test/utils/test_dave_engine.py",
+            "src/test/python/test/api/test_server.py",
+        ),
+        "Engine channel-to-energy mapping checks and API route coverage with generated minimal RMF fixtures.",
     ),
     WorkflowCoverage(
         "Intermediate files",
