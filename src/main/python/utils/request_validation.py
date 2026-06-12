@@ -17,6 +17,14 @@ SAMPLING_PARAM_LIMITS = {
     "nsamples": 5000,
 }
 
+ROUTE_PARAM_LIMITS = {
+    "bootstrap_n_iter": 100000,
+    "lomb_scargle_control": 100,
+    "phaseogram_nph": 256,
+    "phaseogram_nt": 512,
+    "pulse_search_segment_size": 100000,
+}
+
 PLOT_STYLE_TYPES = (
     "2d",
     "3d",

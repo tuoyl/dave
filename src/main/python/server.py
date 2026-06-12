@@ -26,6 +26,7 @@ from utils.endpoint_contracts import (
 )
 from utils.request_validation import (
     RequestValidationError,
+    ROUTE_PARAM_LIMITS,
     require_form_files,
     require_json_cross_field_schemas,
     require_json_field_schemas,
@@ -328,7 +329,8 @@ def get_bootstrap_results():
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
             parse_float(payload['nsegm'], 'nsegm'), parse_float(payload['segment_size'], 'segment_size'),
             payload['norm'], payload['type'], parse_float(payload['df'], 'df'),
-            payload['models'], parse_bounded_positive_int(payload['n_iter'], 'n_iter', 100000),
+            payload['models'], parse_bounded_positive_int(
+                payload['n_iter'], 'n_iter', ROUTE_PARAM_LIMITS["bootstrap_n_iter"]),
             parse_float(payload['mean'], 'mean'), parse_int(payload['red_noise'], 'red_noise'),
             parse_int(payload['seed'], 'seed'))
 
@@ -353,9 +355,13 @@ def get_lomb_scargle_results():
             payload['bck_filename'], payload['gti_filename'], UPLOADS_TARGET,
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
             payload['freq_range'],
-            parse_bounded_positive_int(payload['nyquist_factor'], 'nyquist_factor', 100),
+            parse_bounded_positive_int(
+                payload['nyquist_factor'], 'nyquist_factor',
+                ROUTE_PARAM_LIMITS["lomb_scargle_control"]),
             payload['ls_norm'],
-            parse_bounded_positive_int(payload['samples_per_peak'], 'samples_per_peak', 100))
+            parse_bounded_positive_int(
+                payload['samples_per_peak'], 'samples_per_peak',
+                ROUTE_PARAM_LIMITS["lomb_scargle_control"]))
 
 
 @app.route('/get_fit_lomb_scargle_result', methods=['POST'])
@@ -373,9 +379,13 @@ def get_fit_lomb_scargle_result():
             payload['bck_filename'], payload['gti_filename'], UPLOADS_TARGET,
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
             payload['freq_range'],
-            parse_bounded_positive_int(payload['nyquist_factor'], 'nyquist_factor', 100),
+            parse_bounded_positive_int(
+                payload['nyquist_factor'], 'nyquist_factor',
+                ROUTE_PARAM_LIMITS["lomb_scargle_control"]),
             payload['ls_norm'],
-            parse_bounded_positive_int(payload['samples_per_peak'], 'samples_per_peak', 100),
+            parse_bounded_positive_int(
+                payload['samples_per_peak'], 'samples_per_peak',
+                ROUTE_PARAM_LIMITS["lomb_scargle_control"]),
             payload['models'], priors, sampling_params)
 
 
@@ -387,7 +397,9 @@ def get_pulse_search():
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
             payload['freq_range'], payload['mode'], parse_positive_int(payload['oversampling'], 'oversampling'),
             parse_positive_int(payload['nharm'], 'nharm'), parse_positive_int(payload['nbin'], 'nbin'),
-            parse_bounded_positive_float(payload['segment_size'], 'segment_size', 100000))
+            parse_bounded_positive_float(
+                payload['segment_size'], 'segment_size',
+                ROUTE_PARAM_LIMITS["pulse_search_segment_size"]))
 
 
 @app.route('/get_phaseogram', methods=['POST'])
@@ -402,8 +414,10 @@ def get_phaseogram():
             payload['bck_filename'], payload['gti_filename'], UPLOADS_TARGET,
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
             parse_float(payload['f'], 'f'),
-            parse_bounded_positive_int(payload['nph'], 'nph', 256),
-            parse_bounded_positive_int(payload['nt'], 'nt', 512),
+            parse_bounded_positive_int(
+                payload['nph'], 'nph', ROUTE_PARAM_LIMITS["phaseogram_nph"]),
+            parse_bounded_positive_int(
+                payload['nt'], 'nt', ROUTE_PARAM_LIMITS["phaseogram_nt"]),
             parse_float(payload['fdot'], 'fdot'),
             parse_float(payload['fddot'], 'fddot'), binary_params)
 

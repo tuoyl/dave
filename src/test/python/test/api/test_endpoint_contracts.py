@@ -51,7 +51,11 @@ from utils.endpoint_contracts import (
     REQUEST_VALIDATION_ERROR_CONTRACTS,
     SUCCESS_RESPONSE_CONTRACTS,
 )
-from utils.request_validation import RequestValidationError, SAMPLING_PARAM_LIMITS
+from utils.request_validation import (
+    RequestValidationError,
+    ROUTE_PARAM_LIMITS,
+    SAMPLING_PARAM_LIMITS,
+)
 
 
 NUMERIC_PAYLOAD_FACTORIES = {
@@ -132,15 +136,15 @@ def positive_route_float_cases():
 
 
 def bounded_positive_route_float_cases():
-    yield "get_pulse_search", "segment_size", 100000
+    yield "get_pulse_search", "segment_size", ROUTE_PARAM_LIMITS["pulse_search_segment_size"]
 
 
 def bounded_positive_route_integer_cases():
     for endpoint in ("get_fit_lomb_scargle_result", "get_lomb_scargle_results"):
         for field in ("nyquist_factor", "samples_per_peak"):
-            yield endpoint, field, 100
-    yield "get_phaseogram", "nph", 256
-    yield "get_phaseogram", "nt", 512
+            yield endpoint, field, ROUTE_PARAM_LIMITS["lomb_scargle_control"]
+    yield "get_phaseogram", "nph", ROUTE_PARAM_LIMITS["phaseogram_nph"]
+    yield "get_phaseogram", "nt", ROUTE_PARAM_LIMITS["phaseogram_nt"]
     for endpoint in (
         "get_covariance_spectrum",
         "get_phase_lag_spectrum",
@@ -148,7 +152,7 @@ def bounded_positive_route_integer_cases():
         "get_rms_vs_countrate",
     ):
         yield endpoint, "n_bands", CONFIG.MAX_PLOT_POINTS
-    yield "get_bootstrap_results", "n_iter", 100000
+    yield "get_bootstrap_results", "n_iter", ROUTE_PARAM_LIMITS["bootstrap_n_iter"]
 
 
 def declared_json_fields(endpoint):

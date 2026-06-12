@@ -38,7 +38,8 @@ Result:
 
 ## Known Gaps
 
-- The max iteration value is still a route/frontend constant rather than a
-  shared named configuration setting.
+- Route-side upper bounds are now named in `ROUTE_PARAM_LIMITS`; frontend
+  parity remains locked by static frontend contract tests rather than by a
+  shared runtime configuration source.
 - Other numeric controls with `0` sentinel behavior remain intentionally outside
   this bounded positive integer helper.
