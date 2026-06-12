@@ -19,10 +19,10 @@ def test_series_list_contract_rejects_non_list_values():
 def test_series_list_contract_allows_empty_error_values():
     payload = [
         {"values": [1, 2], "error_values": []},
-        {"values": []},
-        {"values": []},
-        {"values": []},
-        {"values": []},
+        {"values": [3, 4]},
+        {"values": [0]},
+        {"values": [1]},
+        {"values": [5, 6]},
     ]
 
     assert_success_response_contract("get_plot_data", payload)
@@ -152,6 +152,18 @@ def test_series_list_contract_rejects_non_increasing_declared_frequency_axis():
     ]
 
     with pytest.raises(AssertionError, match="values must be strictly increasing"):
+        assert_success_response_contract("get_power_density_spectrum", payload)
+
+
+def test_series_list_contract_rejects_declared_axis_value_length_relation_drift():
+    payload = [
+        {"values": [0.1, 0.2, 0.3]},
+        {"values": [1.0, 2.0], "error_values": [1.0, 2.0]},
+        {"values": [1024.0]},
+        {"values": [""]},
+    ]
+
+    with pytest.raises(AssertionError, match="power length must equal frequency length \\+0"):
         assert_success_response_contract("get_power_density_spectrum", payload)
 
 
