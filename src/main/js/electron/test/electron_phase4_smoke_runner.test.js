@@ -211,6 +211,36 @@ function testRunSmokeChecksReportsSignalTermination() {
 }
 
 
+function testRunSmokeChecksStopsAfterFirstNonZeroExit() {
+  var stdout = makeWriter();
+  var stderr = makeWriter();
+  var calls = [];
+
+  var status = SmokeRunner.runSmokeChecks({
+    checks: [
+      {name: 'smoke-preload', script: 'preload.js'},
+      {name: 'smoke-app-startup', script: 'startup.js'},
+    ],
+    env: {
+      DAVE_PYTHON_COMMAND: '/env/bin/python',
+    },
+    nodePath: '/node',
+    spawnSync: function(command, args) {
+      calls.push(args[0]);
+      return {status: 7, stdout: '', stderr: ''};
+    },
+    stderr: stderr,
+    stdout: stdout,
+    testDir: '/repo/test',
+  });
+
+  assert.strictEqual(status, 7);
+  assert.deepStrictEqual(calls, [path.join('/repo/test', 'preload.js')]);
+  assert.ok(stderr.text.indexOf('smoke-preload failed with exit code 7') !== -1);
+  assert.strictEqual(stdout.text.indexOf('Running smoke-app-startup'), -1);
+}
+
+
 testHasPythonCommand();
 testBuildSmokeEnvRemovesPythonForNonPythonChecks();
 testBuildSmokeEnvKeepsPythonForPythonServerCheck();
@@ -223,5 +253,6 @@ testPackageTestSyntaxChecksElectronMainEntrypoint();
 testRunSmokeChecksFailsFastWithoutPython();
 testRunSmokeChecksUsesIsolatedEnvPerCheck();
 testRunSmokeChecksReportsSignalTermination();
+testRunSmokeChecksStopsAfterFirstNonZeroExit();
 
 console.log('electron_phase4_smoke_runner tests passed');
