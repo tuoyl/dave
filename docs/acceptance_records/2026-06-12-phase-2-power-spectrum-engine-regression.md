@@ -65,4 +65,5 @@ and phase-lag low-`n_ave` warnings.
   `2026-06-12-phase-2-power-spectrum-rebinning-regression.md`.
 - Fractional normalization is now covered by
   `2026-06-12-phase-2-power-spectrum-fractional-normalization-regression.md`.
-- Future slices should add engine coverage for background subtraction.
+- Background subtraction is now covered by
+  `2026-06-12-phase-2-power-spectrum-background-regression.md`.

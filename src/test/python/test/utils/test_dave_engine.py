@@ -1832,6 +1832,62 @@ def test_get_power_density_spectrum_respects_fractional_normalization():
     DsCache.clear()
 
 
+def test_get_power_density_spectrum_applies_background_subtraction(tmp_path):
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    bck_destination = write_decimated_event_background(
+        destination,
+        tmp_path / "background.evt",
+    )
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+
+    result = DaveEngine.get_power_density_spectrum(
+        destination,
+        bck_destination,
+        "",
+        [],
+        axis,
+        16,
+        1,
+        0,
+        "leahy",
+        "Sng",
+    )
+
+    assert len(result) == 4
+    assert [sorted(item.keys()) for item in result] == [
+        ["values"],
+        ["error_values", "values"],
+        ["values"],
+        ["values"],
+    ]
+    assert len(result[0]["values"]) == 31
+    assert len(result[1]["values"]) == 31
+    assert len(result[1]["error_values"]) == 31
+    np.testing.assert_allclose(
+        result[0]["values"][:5],
+        [0.000977, 0.001953, 0.00293, 0.003906, 0.004883],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["values"][:5],
+        [0.536264, 4.430676, 0.944558, 0.61782, 0.312601],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["error_values"][:5],
+        [0.536264, 4.430676, 0.944558, 0.61782, 0.312601],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(result[2]["values"], [1024.0])
+    assert result[3]["values"] == [""]
+
+    DsCache.clear()
+
+
 def test_get_cross_spectrum_returns_frequency_lag_and_coherence_grid():
     DsCache.clear()
     destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
