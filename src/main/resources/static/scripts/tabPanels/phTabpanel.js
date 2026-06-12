@@ -306,7 +306,7 @@ function PHTabPanel (id, classSelector, navItemClass, service, navBarList, panel
     currentObj.psPlot.plotConfig.oversampling = getInputIntValueCropped(currentObj.toolPanel.$html.find(".inputOS"), currentObj.psPlot.ps_opts.oversampling.default, currentObj.psPlot.ps_opts.oversampling.min, currentObj.psPlot.ps_opts.oversampling.max);
     currentObj.psPlot.plotConfig.nharm = getInputIntValueCropped(currentObj.toolPanel.$html.find(".inputNH"), currentObj.psPlot.ps_opts.nharm.default, currentObj.psPlot.ps_opts.nharm.min, currentObj.psPlot.ps_opts.nharm.max);
     currentObj.psPlot.plotConfig.nbin = getInputIntValueCropped(currentObj.toolPanel.$html.find(".inputNB"), currentObj.psPlot.ps_opts.nbin.default, currentObj.psPlot.ps_opts.nbin.min, currentObj.psPlot.ps_opts.nbin.max);
-    currentObj.psPlot.plotConfig.segment_size = getInputIntValueCropped(currentObj.toolPanel.$html.find(".inputLS"), currentObj.psPlot.ps_opts.segment_size.default, currentObj.psPlot.ps_opts.segment_size.min, currentObj.psPlot.ps_opts.segment_size.max);
+    currentObj.psPlot.plotConfig.segment_size = getInputFloatValueCropped(currentObj.toolPanel.$html.find(".inputLS"), currentObj.psPlot.ps_opts.segment_size.default, currentObj.psPlot.ps_opts.segment_size.min, currentObj.psPlot.ps_opts.segment_size.max);
     currentObj.psPlot.show();
   }
 

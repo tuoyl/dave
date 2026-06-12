@@ -27,6 +27,8 @@ FIT_TAB_PANEL_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/resources/static/scripts/tabPanels/fitTabpanel.js"))
 PH_TAB_PANEL_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/resources/static/scripts/tabPanels/phTabpanel.js"))
+PULSE_SEARCH_PLOT_JS = os.path.abspath(os.path.join(
+    APP_ROOT, "../../../main/resources/static/scripts/plots/pulseSearchPlot.js"))
 AGN_TAB_PANEL_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/resources/static/scripts/tabPanels/agnTabpanel.js"))
 BULK_ANALISYS_JS = os.path.abspath(os.path.join(
@@ -309,11 +311,18 @@ EXPECTED_PULSE_SEARCH_PAYLOAD_TOKENS = (
     "currentObj.psPlot.plotConfig.nbin = getInputIntValueCropped("
     "currentObj.toolPanel.$html.find(\".inputNB\"), currentObj.psPlot.ps_opts.nbin.default,"
     " currentObj.psPlot.ps_opts.nbin.min, currentObj.psPlot.ps_opts.nbin.max);",
-    "currentObj.psPlot.plotConfig.segment_size = getInputIntValueCropped("
+    "currentObj.psPlot.plotConfig.segment_size = getInputFloatValueCropped("
     "currentObj.toolPanel.$html.find(\".inputLS\"), currentObj.psPlot.ps_opts.segment_size.default,"
     " currentObj.psPlot.ps_opts.segment_size.min, currentObj.psPlot.ps_opts.segment_size.max);",
     "currentObj.psPlot.show();",
 )
+
+EXPECTED_PULSE_SEARCH_CONTROL_BOUNDS = {
+    "oversampling": {"default": 15, "min": 1, "max": 100},
+    "nharm": {"default": 1, "min": 1, "max": 100},
+    "nbin": {"default": 128, "min": 1, "max": 2048},
+    "segment_size": {"default": 5000, "min": 1, "max": 100000},
+}
 
 EXPECTED_PHASEOGRAM_REQUEST_TOKENS = (
     "currentObj.currentRequest.abort();",
@@ -618,6 +627,11 @@ def get_ph_tab_panel_source():
         return ph_tab_panel_file.read()
 
 
+def get_pulse_search_plot_source():
+    with open(PULSE_SEARCH_PLOT_JS) as pulse_search_plot_file:
+        return pulse_search_plot_file.read()
+
+
 def get_agn_tab_panel_source():
     with open(AGN_TAB_PANEL_JS) as agn_tab_panel_file:
         return agn_tab_panel_file.read()
@@ -721,6 +735,25 @@ def compact_js(source):
 
 def assert_js_contains(source, token):
     assert compact_js(token) in compact_js(source)
+
+
+def extract_pulse_search_control_bounds(source):
+    bounds = {}
+    pattern = (
+        r'this\.ps_opts\.([A-Za-z0-9_]+)\s*=\s*\{\s*'
+        r'default\s*:\s*([0-9.]+)\s*,\s*'
+        r'min\s*:\s*([0-9.]+)\s*,\s*'
+        r'max\s*:\s*([0-9.]+)\s*\}'
+    )
+
+    for name, default, min_value, max_value in re.findall(pattern, source):
+        bounds[name] = {
+            "default": int(default),
+            "min": int(min_value),
+            "max": int(max_value),
+        }
+
+    return bounds
 
 
 def get_frontend_service_endpoints():
@@ -1058,6 +1091,19 @@ def test_ph_panel_pulse_search_click_updates_request_payload():
 
     for token in EXPECTED_PULSE_SEARCH_PAYLOAD_TOKENS:
         assert_js_contains(method_body, token)
+
+
+def test_pulse_search_frontend_control_bounds_match_contract():
+    source = get_pulse_search_plot_source()
+
+    assert extract_pulse_search_control_bounds(source) == EXPECTED_PULSE_SEARCH_CONTROL_BOUNDS
+
+
+def test_pulse_search_frontend_control_defaults_initialize_payload():
+    source = get_pulse_search_plot_source()
+
+    for field, bounds in EXPECTED_PULSE_SEARCH_CONTROL_BOUNDS.items():
+        assert_js_contains(source, "plotConfig.%s = %s;" % (field, bounds["default"]))
 
 
 def test_ph_panel_phaseogram_request_uses_current_plot_config():
