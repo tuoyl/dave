@@ -29,6 +29,8 @@ PH_TAB_PANEL_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/resources/static/scripts/tabPanels/phTabpanel.js"))
 AGN_TAB_PANEL_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/resources/static/scripts/tabPanels/agnTabpanel.js"))
+BULK_ANALISYS_JS = os.path.abspath(os.path.join(
+    APP_ROOT, "../../../main/resources/static/scripts/bulkAnalisys.js"))
 WF_TAB_PANEL_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/resources/static/scripts/tabPanels/wfTabpanel.js"))
 TOOL_PANEL_JS = os.path.abspath(os.path.join(
@@ -412,6 +414,47 @@ EXPECTED_AGN_VARIANCE_RESTORE_TOKENS = (
     "this.projectConfig.updateFromProjectConfigs([projectConfig]);",
 )
 
+EXPECTED_BULK_UPLOAD_FLOW_TOKENS = (
+    "var lines = contents.split(\"\\n\");",
+    "!path.startsWith(\"#\")",
+    "tabPanel.service.request_intermediate_files(filesToRead, function(res)",
+    "var intermediateFiles = JSON.parse(res);",
+    "tabPanel.projectConfig.setFiles(\"BULK\", intermediateFiles, file.name);",
+    "showBulkAnalisysStep2Dialog(tabPanel);",
+    "showError(\"Can't create any intermediate file\");",
+)
+
+EXPECTED_BULK_REQUEST_PAYLOAD_TOKENS = (
+    "var visiblePlots = tabPanel.outputPanel.plots.filter(function(plot) { return plot.isVisible && !plot.isBulkPlot(); });",
+    "var plotId = $( this ).attr(\"plotId\");",
+    "var plot = tabPanel.outputPanel.getPlotById(plotId);",
+    "plotConfigs.push(plot.getConfig());",
+    "var bulkAnalisysData = { filenames: tabPanel.projectConfig.bulkFilenames,",
+    "plotConfigs: plotConfigs,",
+    "outdir: outdir",
+    "tabPanel.service.request_bulk_analisys(bulkAnalisysData, function(res)",
+)
+
+EXPECTED_BULK_RESULT_RENDERING_TOKENS = (
+    "result = JSON.parse(res);",
+    "tabPanel.outputPanel.removePlotsById(tabPanel.projectConfig.getPlotsIdsByKey(\"BULK\"));",
+    "tabPanel.projectConfig.cleanPlotsIdsKey(\"BULK\");",
+    "tabPanel.toolPanel.clearBulkAnalisysPlotResults();",
+    "for (i in result.plot_configs)",
+    "var plotConfigResults = result.plot_configs[i];",
+    "var dirpath = outdir + \"/\" + plotConfigResults.plotId;",
+    "var plotConfigsFlt = plotConfigs.filter(function(plotConfigs) { return plotConfigs.id == plotConfigResults.plotId; });",
+    "tabPanel.toolPanel.addBulkAnalisysPlotResults(plotConfigResults.plotId,",
+    "for (i in plotConfigResults.filenames)",
+    "filename: dirpath + \"/\" + filename,",
+    "bulkPlot: true",
+    "new LcPlot(",
+    "tabPanel.outputPanel.service.request_lightcurve",
+    "tabPanel.outputPanel.appendPlot(lcPlot, false);",
+    "tabPanel.projectConfig.addPlotId(lcPlot.id, \"BULK\");",
+    "lcPlot.hide();",
+)
+
 EXPECTED_FILE_SELECTOR_UPLOAD_TOKENS = (
     "var formData = new FormData(currentObj.$html.find('form')[0]);",
     "currentObj.uploadFn(function (response) {",
@@ -547,6 +590,11 @@ def get_ph_tab_panel_source():
 def get_agn_tab_panel_source():
     with open(AGN_TAB_PANEL_JS) as agn_tab_panel_file:
         return agn_tab_panel_file.read()
+
+
+def get_bulk_analisys_source():
+    with open(BULK_ANALISYS_JS) as bulk_analisys_file:
+        return bulk_analisys_file.read()
 
 
 def get_wf_tab_panel_source():
@@ -1033,6 +1081,27 @@ def test_agn_panel_restores_variance_defaults_from_project_duration():
 
     for token in EXPECTED_AGN_VARIANCE_RESTORE_TOKENS:
         assert_js_contains(update_defaults_body + constructor_body, token)
+
+
+def test_bulk_analysis_upload_flow_uses_intermediate_file_contract():
+    source = get_bulk_analisys_source()
+
+    for token in EXPECTED_BULK_UPLOAD_FLOW_TOKENS:
+        assert_js_contains(source, token)
+
+
+def test_bulk_analysis_request_payload_uses_selected_plot_configs():
+    source = get_bulk_analisys_source()
+
+    for token in EXPECTED_BULK_REQUEST_PAYLOAD_TOKENS:
+        assert_js_contains(source, token)
+
+
+def test_bulk_analysis_result_renders_bulk_lightcurve_plots():
+    source = get_bulk_analisys_source()
+
+    for token in EXPECTED_BULK_RESULT_RENDERING_TOKENS:
+        assert_js_contains(source, token)
 
 
 def test_file_selector_preserves_upload_and_local_file_payload_paths():
