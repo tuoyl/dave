@@ -824,6 +824,7 @@ def get_frontend_service_endpoints():
     frontend_endpoints.update(re.findall(r'make_ajax_call\("([^"]+)"', service_source))
     frontend_endpoints.update(re.findall(r'make_service_get_call\([^,]+,\s*"([^"]+)"', service_source))
     frontend_endpoints.update(re.findall(r'make_service_form_upload\([^,]+,\s*"([^"]+)"', service_source))
+    frontend_endpoints.update(re.findall(r'make_service_event_source_subscription\([^,]+,\s*"([^"]+)"', service_source))
     frontend_endpoints.update(re.findall(
         r'build_service_url\(\s*thisService\.base_url\s*,\s*"([^"]+)"',
         service_source))
@@ -994,7 +995,7 @@ def assert_service_method_transport(service_source, method, endpoint, transport)
     elif transport == "sse":
         pattern = (
             method_prefix
-            + r'[\s\S]*?new EventSource\(\s*build_service_url\(\s*thisService\.base_url\s*,\s*"%s"\)\)'
+            + r'[\s\S]*?make_service_event_source_subscription\(\s*thisService\.base_url\s*,\s*"%s"'
             % re.escape(endpoint)
         )
         assert re.search(pattern, service_source)
@@ -1041,7 +1042,7 @@ def assert_service_method_request_payload(service_source, method, endpoint, payl
         assert "application/json" in method_body
     elif payload_kind == "sse-none":
         assert re.search(
-            r'new EventSource\(\s*build_service_url\(\s*thisService\.base_url\s*,\s*"%s"\)\)'
+            r'make_service_event_source_subscription\(\s*thisService\.base_url\s*,\s*"%s"'
             % re.escape(endpoint),
             method_body,
         )
@@ -1419,6 +1420,7 @@ def test_frontend_service_constructor_normalizes_base_url():
     assert 'function format_service_log_payload(data)' in service_source
     assert 'function make_service_get_call(base_url, callName, data, fn, errorFn)' in service_source
     assert 'function make_service_form_upload(base_url, callName, successFn, progressFn, errorFn, formData)' in service_source
+    assert 'function make_service_event_source_subscription(base_url, callName, fn)' in service_source
     assert 'this.base_url = normalize_service_base_url(base_url);' in service_source
 
 
@@ -1573,13 +1575,16 @@ def test_direct_service_methods_preserve_response_handlers():
 
 
 def test_subscribe_service_method_preserves_message_handler():
-    method_body = get_service_method_body(get_service_source(), "subscribe_to_server_messages")
+    service_source = get_service_source()
+    method_body = get_service_method_body(service_source, "subscribe_to_server_messages")
 
-    assert 'new EventSource(build_service_url(thisService.base_url, "subscribe"))' in method_body
-    assert 'evtSrc.onmessage = function(e)' in method_body
-    assert 'fn(e.data);' in method_body
-    assert 'catch (ex)' in method_body
-    assert 'log("SERVER MSG ERROR: "' in method_body
+    assert 'return make_service_event_source_subscription(thisService.base_url, "subscribe", fn);' in method_body
+    assert 'new EventSource(build_service_url(base_url, callName))' in service_source
+    assert 'evtSrc.onmessage = function(e)' in service_source
+    assert 'fn(e.data);' in service_source
+    assert 'catch (ex)' in service_source
+    assert 'log("SERVER MSG ERROR: "' in service_source
+    assert 'return evtSrc;' in service_source
 
 
 def test_renderer_node_api_usage_is_explicitly_inventoried():

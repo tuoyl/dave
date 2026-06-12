@@ -397,15 +397,35 @@ function testSubscribeForwardsEventData() {
   var harness = loadServiceHarness();
   var seenMessage = null;
 
-  harness.service.subscribe_to_server_messages(function(message) {
+  var result = harness.service.subscribe_to_server_messages(function(message) {
     seenMessage = message;
   });
 
   assert.strictEqual(harness.eventSources.length, 1);
+  assert.strictEqual(result, harness.eventSources[0]);
   assert.strictEqual(harness.eventSources[0].url, 'http://dave.test/subscribe');
 
   harness.eventSources[0].onmessage({data: 'server-ready'});
   assert.strictEqual(seenMessage, 'server-ready');
+}
+
+
+function testSubscribeLogsHandlerErrors() {
+  var harness = loadServiceHarness();
+  var callbackError = new Error('callback failed');
+
+  harness.service.subscribe_to_server_messages(function() {
+    throw callbackError;
+  });
+
+  harness.eventSources[0].onmessage({data: 'server-ready'});
+
+  assert.ok(
+    harness.logs[harness.logs.length - 1].indexOf('SERVER MSG ERROR: ') === 0
+  );
+  assert.ok(
+    harness.logs[harness.logs.length - 1].indexOf('callback failed') !== -1
+  );
 }
 
 
@@ -423,5 +443,6 @@ testAppendFileWrapperForwardsParamsOnSuccessAndErrorFnOnFailure();
 testApplyRmfWrapperUsesSameCallbackForSuccessAndFailure();
 testAjaxJsonRequestWrappersForwardEndpointAndPayload();
 testSubscribeForwardsEventData();
+testSubscribeLogsHandlerErrors();
 
 console.log('frontend_service_runtime tests passed');

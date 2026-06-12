@@ -58,6 +58,19 @@ function make_service_form_upload(base_url, callName, successFn, progressFn, err
 }
 
 
+function make_service_event_source_subscription(base_url, callName, fn) {
+  var evtSrc = new EventSource(build_service_url(base_url, callName));
+  evtSrc.onmessage = function(e) {
+      try {
+        fn(e.data);
+      } catch (ex){
+        log("SERVER MSG ERROR: " + e + ", error: " + ex);
+      }
+  };
+  return evtSrc;
+}
+
+
 function Service (base_url) {
 
   var thisService = this;
@@ -222,14 +235,7 @@ function Service (base_url) {
   };
 
   this.subscribe_to_server_messages = function (fn) {
-    var evtSrc = new EventSource(build_service_url(thisService.base_url, "subscribe"));
-    evtSrc.onmessage = function(e) {
-        try {
-          fn(e.data);
-        } catch (ex){
-          log("SERVER MSG ERROR: " + e + ", error: " + ex);
-        }
-    };
+    return make_service_event_source_subscription(thisService.base_url, "subscribe", fn);
   };
 
   log("Service ready!");
