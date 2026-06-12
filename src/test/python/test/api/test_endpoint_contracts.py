@@ -1099,6 +1099,42 @@ def test_json_contracts_reject_invalid_prior_numeric_params(endpoint, field, exp
     assert_invalid_json_schema(response, field_path, "float")
 
 
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(prior_field_schema_cases()))
+def test_json_contracts_reject_inverted_uniform_prior_ranges(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [{"amplitude": {"type": "uniform", "min": 2, "max": 1}}]
+    field_path = "%s[0].amplitude.max" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "prior_range")
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(prior_field_schema_cases()))
+def test_json_contracts_reject_non_positive_normal_prior_sigma(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [{"amplitude": {"type": "normal", "mean": 1, "sigma": 0}}]
+    field_path = "%s[0].amplitude.sigma" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "positive_float")
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(prior_field_schema_cases()))
+def test_json_contracts_reject_negative_lognormal_prior_sigma(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [{"amplitude": {"type": "lognormal", "mean": 1, "sigma": -0.1}}]
+    field_path = "%s[0].amplitude.sigma" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "positive_float")
+
+
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(sampling_params_field_schema_cases()))
 def test_json_contracts_reject_invalid_sampling_param_values(endpoint, field, expected_schema):
     client = get_test_client()

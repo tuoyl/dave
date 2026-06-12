@@ -448,6 +448,14 @@ def _validate_prior_list(value, field_name):
                     _raise_invalid_json_field_schema(required_path, "prior_item")
                 _parse_schema_float(prior[required_field], required_path)
 
+            if prior["type"] == "uniform":
+                minimum = _parse_schema_float(prior["min"], "%s.min" % param_path)
+                maximum = _parse_schema_float(prior["max"], "%s.max" % param_path)
+                if minimum > maximum:
+                    _raise_invalid_json_field_schema("%s.max" % param_path, "prior_range")
+            elif prior["type"] in {"normal", "lognormal"}:
+                _parse_positive_schema_float(prior["sigma"], "%s.sigma" % param_path)
+
 
 def _validate_sampling_params(value, field_name):
     for param_name in ("nwalkers", "niter", "burnin", "threads", "nsamples"):
@@ -505,6 +513,13 @@ def _parse_schema_float(value, field_path):
         return _parse_number(value, field_path, float, "float")
     except RequestValidationError:
         _raise_invalid_json_field_schema(field_path, "float")
+
+
+def _parse_positive_schema_float(value, field_path):
+    parsed = _parse_schema_float(value, field_path)
+    if parsed <= 0:
+        _raise_invalid_json_field_schema(field_path, "positive_float")
+    return parsed
 
 
 def _parse_schema_int(value, field_path):
