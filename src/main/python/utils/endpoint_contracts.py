@@ -754,12 +754,14 @@ SUCCESS_RESPONSE_CONTRACTS = {
             "chunk_mean_lengths",
             "confidences",
         ),
+        "strictly_increasing_series": ("time", "gti_start", "gti_stop"),
         "string_series": ("warnings",),
     },
     "get_power_density_spectrum": {
         "kind": "series-list",
         "series": ("frequency", "power", "duration", "warnings"),
         "numeric_series": ("frequency", "power", "duration"),
+        "strictly_increasing_series": ("frequency",),
         "string_series": ("warnings",),
     },
     "get_fit_powerspectrum_result": {
@@ -783,6 +785,7 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "kind": "series-list",
         "series": ("frequency", "power_by_time", "time", "duration", "warnings"),
         "numeric_series": ("frequency", "time", "duration"),
+        "strictly_increasing_series": ("frequency", "time"),
         "numeric_value_object_series": ("power_by_time",),
         "string_series": ("warnings",),
     },
@@ -790,6 +793,7 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "kind": "series-list",
         "series": ("frequency", "power", "duration", "warnings"),
         "numeric_series": ("frequency", "power", "duration"),
+        "strictly_increasing_series": ("frequency",),
         "string_series": ("warnings",),
     },
     "get_fit_lomb_scargle_result": {
@@ -816,6 +820,7 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "kind": "series-list",
         "series": ("frequency", "statistic", "candidate_frequency", "candidate_statistic"),
         "numeric_series": ("frequency", "statistic", "candidate_frequency", "candidate_statistic"),
+        "strictly_increasing_series": ("frequency",),
     },
     "get_phaseogram": {
         "kind": "series-list",
@@ -837,11 +842,13 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "kind": "series-list",
         "series": ("total_count_rate", "color_ratio", "time", "gti_start", "gti_stop"),
         "numeric_series": ("total_count_rate", "color_ratio", "time", "gti_start", "gti_stop"),
+        "strictly_increasing_series": ("time", "gti_start", "gti_stop"),
     },
     "get_cross_spectrum": {
         "kind": "series-list",
         "series": ("frequency", "power", "time_lag", "coherence", "duration", "warnings"),
         "numeric_series": ("frequency", "power", "duration"),
+        "strictly_increasing_series": ("frequency",),
         "numeric_matrix_series": ("time_lag", "coherence"),
         "string_series": ("warnings",),
     },
@@ -849,11 +856,13 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "kind": "series-list",
         "series": ("energy", "covariance"),
         "numeric_series": ("energy", "covariance"),
+        "strictly_increasing_series": ("energy",),
     },
     "get_phase_lag_spectrum": {
         "kind": "series-list",
         "series": ("energy", "phase_lag", "duration", "warnings", "frequency_range"),
         "numeric_series": ("energy", "phase_lag", "duration", "frequency_range"),
+        "strictly_increasing_series": ("energy", "frequency_range"),
         "string_series": ("warnings",),
     },
     "get_rms_spectrum": {
@@ -861,6 +870,7 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "series": ("energy", "rms", "duration", "warnings", "frequency_range", "auto_white_noise"),
         "scalar_series": ("auto_white_noise",),
         "numeric_series": ("energy", "rms", "duration", "frequency_range"),
+        "strictly_increasing_series": ("energy", "frequency_range"),
         "string_series": ("warnings",),
     },
     "get_rms_vs_countrate": {
@@ -868,6 +878,7 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "series": ("count_rate", "rms", "duration", "warnings", "frequency_range", "auto_white_noise"),
         "scalar_series": ("auto_white_noise",),
         "numeric_series": ("count_rate", "rms", "duration", "frequency_range"),
+        "strictly_increasing_series": ("count_rate", "frequency_range"),
         "string_series": ("warnings",),
     },
     "get_joined_lightcurves": {

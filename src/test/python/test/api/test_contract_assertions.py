@@ -143,6 +143,18 @@ def test_series_list_contract_rejects_non_increasing_declared_numeric_series():
         assert_success_response_contract("get_phaseogram", payload)
 
 
+def test_series_list_contract_rejects_non_increasing_declared_frequency_axis():
+    payload = [
+        {"values": [0.1, 0.2, 0.2]},
+        {"values": [1.0, 2.0, 3.0], "error_values": [1.0, 2.0, 3.0]},
+        {"values": [1024.0]},
+        {"values": [""]},
+    ]
+
+    with pytest.raises(AssertionError, match="values must be strictly increasing"):
+        assert_success_response_contract("get_power_density_spectrum", payload)
+
+
 def test_series_list_contract_rejects_non_numeric_declared_numeric_error_values():
     payload = [
         {"values": []},
