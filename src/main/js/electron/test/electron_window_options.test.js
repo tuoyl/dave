@@ -13,6 +13,10 @@ function testBuildWindowOptionsDefaults() {
   assert.strictEqual(options.icon, 'resources/resources/static/img/icon.png');
   assert.strictEqual(options.show, undefined);
   assert.strictEqual(options.webPreferences.nodeIntegration, false);
+  assert.strictEqual(options.webPreferences.nodeIntegrationInWorker, false);
+  assert.strictEqual(options.webPreferences.enableRemoteModule, false);
+  assert.strictEqual(options.webPreferences.webSecurity, true);
+  assert.strictEqual(options.webPreferences.allowRunningInsecureContent, false);
   assert.strictEqual(options.webPreferences.preload, path.join('/opt/dave/electron', 'preload.js'));
 }
 
@@ -36,8 +40,23 @@ function testBuildWindowOptionsReturnsFreshObjects() {
 }
 
 
+function testBuildWindowOptionsDoesNotAllowSecurityEnvOverrides() {
+  var options = WindowOptions.buildWindowOptions('/opt/dave/electron', {
+    DAVE_ELECTRON_HIDE_WINDOW: '1',
+    DAVE_ELECTRON_NODE_INTEGRATION: '1',
+    DAVE_ELECTRON_ENABLE_REMOTE_MODULE: '1',
+    DAVE_ELECTRON_ALLOW_INSECURE_CONTENT: '1',
+  });
+
+  assert.strictEqual(options.webPreferences.nodeIntegration, false);
+  assert.strictEqual(options.webPreferences.enableRemoteModule, false);
+  assert.strictEqual(options.webPreferences.allowRunningInsecureContent, false);
+}
+
+
 testBuildWindowOptionsDefaults();
 testBuildWindowOptionsCanHideWindow();
 testBuildWindowOptionsReturnsFreshObjects();
+testBuildWindowOptionsDoesNotAllowSecurityEnvOverrides();
 
 console.log('electron_window_options tests passed');

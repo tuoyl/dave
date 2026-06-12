@@ -11,6 +11,10 @@ function buildWindowOptions(baseDir, env) {
     icon: 'resources/resources/static/img/icon.png',
     webPreferences: {
       nodeIntegration: false,
+      nodeIntegrationInWorker: false,
+      enableRemoteModule: false,
+      webSecurity: true,
+      allowRunningInsecureContent: false,
       preload: path.join(baseDir, 'preload.js'),
     },
   };

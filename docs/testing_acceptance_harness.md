@@ -173,8 +173,8 @@ npm --prefix src/main/js/electron run check-node-runtime
 Current `npm test` coverage:
 
 - Electron configuration loading and normalization;
-- Electron BrowserWindow options, hidden-window smoke flag, and preload path
-  construction;
+- Electron BrowserWindow options, security flags, hidden-window smoke flag, and
+  preload path construction;
 - Electron application menu template roles and callbacks;
 - preload script syntax for the renderer bridge;
 - preload bridge contextBridge/fallback API installation;
