@@ -70,9 +70,16 @@ if __name__ == '__main__':
 else:
     logsdir, scriptdir, server_port, build_version = parse_server_args(())
 
-logging.basicConfig(filename=logsdir + '/flaskserver.log', level=logging.DEBUG)
-logging.info("Logs file is " + logsdir + "/flaskserver.log")
-logging.info("Templates dir is " + scriptdir + "/../resources/templates")
+def configure_server_logging(logs_directory, scripts_directory):
+    logs_path = os.path.join(logs_directory, 'flaskserver.log')
+    templates_path = os.path.join(scripts_directory, "../resources/templates")
+    logging.basicConfig(filename=logs_path, level=logging.DEBUG)
+    logging.info("Logs file is " + logs_path)
+    logging.info("Templates dir is " + templates_path)
+    return logs_path, templates_path
+
+
+configure_server_logging(logsdir, scriptdir)
 
 UPLOADS_TARGET = os.path.join(APP_ROOT, 'uploadeddataset')
 

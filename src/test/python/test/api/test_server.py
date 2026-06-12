@@ -160,6 +160,32 @@ def test_parse_server_args_ignores_empty_legacy_values():
     ]) == (".", server.APP_ROOT, 5000, "0")
 
 
+def test_configure_server_logging_uses_log_and_template_paths(monkeypatch):
+    calls = []
+
+    def basic_config(**kwargs):
+        calls.append(("basicConfig", kwargs))
+
+    def info(message):
+        calls.append(("info", message))
+
+    monkeypatch.setattr(server.logging, "basicConfig", basic_config)
+    monkeypatch.setattr(server.logging, "info", info)
+
+    logs_path, templates_path = server.configure_server_logging(
+        "/tmp/dave-logs",
+        "/tmp/dave-script",
+    )
+
+    assert logs_path == "/tmp/dave-logs/flaskserver.log"
+    assert templates_path == "/tmp/dave-script/../resources/templates"
+    assert calls == [
+        ("basicConfig", {"filename": logs_path, "level": server.logging.DEBUG}),
+        ("info", "Logs file is " + logs_path),
+        ("info", "Templates dir is " + templates_path),
+    ]
+
+
 def test_run_server_starts_gevent_and_flask_app(monkeypatch):
     calls = []
 
