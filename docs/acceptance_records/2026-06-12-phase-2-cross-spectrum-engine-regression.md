@@ -64,5 +64,6 @@ cross-spectrum low-`n_ave`/sqrt, and phase-lag low-`n_ave` warnings.
   `2026-06-12-phase-2-cross-spectrum-external-gti-regression.md`.
 - Non-identical source inputs are now covered by
   `2026-06-12-phase-2-cross-spectrum-filtered-second-source-regression.md`.
-- Future slices should add engine coverage for alternate normalizations and
-  background subtraction.
+- Fractional normalization is now covered by
+  `2026-06-12-phase-2-cross-spectrum-fractional-normalization-regression.md`.
+- Future slices should add engine coverage for background subtraction.

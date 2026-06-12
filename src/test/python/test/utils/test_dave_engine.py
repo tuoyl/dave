@@ -2108,6 +2108,72 @@ def test_get_cross_spectrum_handles_filtered_second_source():
     DsCache.clear()
 
 
+def test_get_cross_spectrum_respects_fractional_normalization():
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+
+    result = DaveEngine.get_cross_spectrum(
+        destination,
+        "",
+        "",
+        [],
+        axis,
+        16,
+        destination,
+        "",
+        "",
+        [],
+        axis,
+        16,
+        1,
+        0,
+        "frac",
+        "Sng",
+    )
+
+    assert len(result) == 6
+    assert [sorted(item.keys()) for item in result] == [
+        ["values"],
+        ["error_values", "values"],
+        ["values"],
+        ["values"],
+        ["values"],
+        ["values"],
+    ]
+    assert len(result[0]["values"]) == 31
+    assert len(result[1]["values"]) == 31
+    assert len(result[1]["error_values"]) == 31
+    np.testing.assert_allclose(
+        result[0]["values"][:5],
+        [0.000977, 0.001953, 0.00293, 0.003906, 0.004883],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["values"][:5],
+        [0.087167, 3.733146, 1.274303, 0.047277, 0.61634],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["error_values"][:5],
+        [0.087167, 3.733146, 1.274303, 0.047277, 0.61634],
+        rtol=1e-6,
+    )
+    assert len(result[2]["values"]) == 2
+    np.testing.assert_allclose(result[2]["values"][0], [0.0] * 31)
+    assert len(result[2]["values"][1]) == 0
+    assert len(result[3]["values"]) == 2
+    np.testing.assert_allclose(result[3]["values"][0], [1.0] * 31)
+    assert len(result[3]["values"][1]) == 0
+    np.testing.assert_allclose(result[4]["values"], [1024.0, 1024.0])
+    assert len(result[5]["values"]) == 0
+
+    DsCache.clear()
+
+
 def test_get_divided_lightcurves_from_colors_returns_source_and_ratio_grids():
     DsCache.clear()
     destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
