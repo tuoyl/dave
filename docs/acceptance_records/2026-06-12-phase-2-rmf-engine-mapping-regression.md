@@ -56,5 +56,8 @@ time sorting, and HENDRICS FITS lightcurve warnings.
 ## Known Gaps
 
 - RMF mapping coverage now checks deterministic channel midpoint mapping and
-  cache invalidation. Future slices should still add end-to-end checks through
-  covariance, lag-energy, and RMS workflows using RMF-enriched event data.
+  cache invalidation.
+- Partial RMF files with unmapped event channels are now covered by
+  `2026-06-12-phase-2-rmf-unmapped-channel-regression.md`.
+- End-to-end RMF-enriched covariance, lag-energy, RMS, and RMS-vs-countrate
+  workflow regressions are covered by their dedicated Phase 2 engine records.

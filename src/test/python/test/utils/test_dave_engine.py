@@ -154,6 +154,29 @@ def test_apply_rmf_file_to_dataset_maps_channels_to_event_energy(tmp_path):
     DsCache.clear()
 
 
+def test_apply_rmf_file_to_dataset_zeros_unmapped_channels(tmp_path):
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    rmf_destination = write_minimal_rmf_file(tmp_path / "partial.rmf", channels=10)
+    dataset, cache_key = DaveReader.get_file_dataset(destination)
+    pha_values = np.array(dataset.tables["EVENTS"].columns["PHA"].values)
+
+    channel_energy = DaveEngine.apply_rmf_file_to_dataset(destination, rmf_destination, "PHA")
+
+    assert channel_energy == [channel + 0.5 for channel in range(10)]
+
+    cached_dataset = DsCache.get(cache_key)
+    energy_values = np.array(cached_dataset.tables["EVENTS"].columns["E"].values)
+    expected_energy_values = np.where(pha_values < 10, pha_values + 0.5, 0)
+
+    assert len(energy_values) == len(pha_values)
+    assert np.count_nonzero(energy_values == 0) == np.count_nonzero(pha_values >= 10)
+    assert np.count_nonzero(energy_values > 0) == np.count_nonzero(pha_values < 10)
+    np.testing.assert_allclose(energy_values, expected_energy_values)
+
+    DsCache.clear()
+
+
 def test_get_bootstrap_results_returns_finite_parameter_and_power_errors():
     DsCache.clear()
     destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
