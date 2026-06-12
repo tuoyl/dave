@@ -5,6 +5,7 @@ var PreloadBridge = require('../preload_bridge');
 
 
 var PRELOAD_SMOKE_MAIN_JS = path.join(__dirname, 'preload_smoke_main.js');
+var FRONTEND_FILE_SELECTOR_SMOKE_MAIN_JS = path.join(__dirname, 'frontend_file_selector_renderer_smoke_main.js');
 var FRONTEND_OUTPUT_PANEL_SMOKE_MAIN_JS = path.join(__dirname, 'frontend_output_panel_renderer_smoke_main.js');
 var FRONTEND_PLOT_SMOKE_MAIN_JS = path.join(__dirname, 'frontend_plot_renderer_smoke_main.js');
 var FRONTEND_SERVICE_SMOKE_MAIN_JS = path.join(__dirname, 'frontend_service_renderer_smoke_main.js');
@@ -56,6 +57,14 @@ function preloadSmokeEventNames() {
 
 function frontendServiceSmokeEventNames() {
   return smokeEventNames(FRONTEND_SERVICE_SMOKE_MAIN_JS, /frontend-service-smoke-[a-z-]+/g);
+}
+
+
+function frontendFileSelectorSmokeEventNames() {
+  return smokeEventNames(
+    FRONTEND_FILE_SELECTOR_SMOKE_MAIN_JS,
+    /frontend-file-selector-smoke-[a-z-]+/g
+  );
 }
 
 
@@ -129,6 +138,17 @@ function testPreloadSmokeEventsMatchBridgeAllowlist() {
 
 function testFrontendServiceSmokeEventsMatchBridgeAllowlist() {
   frontendServiceSmokeEventNames().forEach(function(eventName) {
+    assert.strictEqual(
+      PreloadBridge.isAllowedIpcEvent(eventName),
+      true,
+      eventName + ' must be allowed by preload bridge'
+    );
+  });
+}
+
+
+function testFrontendFileSelectorSmokeEventsMatchBridgeAllowlist() {
+  frontendFileSelectorSmokeEventNames().forEach(function(eventName) {
     assert.strictEqual(
       PreloadBridge.isAllowedIpcEvent(eventName),
       true,
@@ -216,6 +236,7 @@ testAllowedIpcEventsIncludeRendererEvents();
 testAllowedIpcEventsIncludePreloadSmokeEvents();
 testPreloadSmokeEventsMatchBridgeAllowlist();
 testFrontendServiceSmokeEventsMatchBridgeAllowlist();
+testFrontendFileSelectorSmokeEventsMatchBridgeAllowlist();
 testFrontendPlotSmokeEventsMatchBridgeAllowlist();
 testFrontendOutputPanelSmokeEventsMatchBridgeAllowlist();
 testFrontendSliderSelectorSmokeEventsMatchBridgeAllowlist();

@@ -14,6 +14,7 @@
     "smoke-config-error": "node test/electron_config_error_smoke.test.js",
     "smoke-connection-retry-limit": "node test/electron_connection_retry_limit_smoke.test.js",
     "smoke-environment-startup-path-error": "node test/electron_environment_startup_path_error_smoke.test.js",
+    "smoke-frontend-file-selector": "node test/electron_frontend_file_selector_smoke.test.js",
     "smoke-frontend-output-panel": "node test/electron_frontend_output_panel_smoke.test.js",
     "smoke-frontend-plot": "node test/electron_frontend_plot_smoke.test.js",
     "smoke-frontend-service": "node test/electron_frontend_service_smoke.test.js",

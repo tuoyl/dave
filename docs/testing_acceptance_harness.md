@@ -214,6 +214,7 @@ npm --prefix src/main/js/electron run smoke-app-startup
 npm --prefix src/main/js/electron run smoke-config-error
 npm --prefix src/main/js/electron run smoke-connection-retry-limit
 npm --prefix src/main/js/electron run smoke-environment-startup-path-error
+npm --prefix src/main/js/electron run smoke-frontend-file-selector
 npm --prefix src/main/js/electron run smoke-frontend-output-panel
 npm --prefix src/main/js/electron run smoke-frontend-plot
 npm --prefix src/main/js/electron run smoke-frontend-service
@@ -296,6 +297,12 @@ with a temporary environment startup configuration whose `environment.path`
 points at a missing file while Python startup is disabled. It verifies that
 Electron reports the configuration error through the splash UI before trying to
 spawn the environment launcher.
+
+`smoke-frontend-file-selector` starts a hidden Electron renderer, loads the
+legacy file-selector script with controlled DOM, upload, `FileReader`, and
+dialog globals, and verifies local Electron file paths, remote upload fallback,
+bulk text-file parsing, progress/error handling, multi-file toggles, and
+button/label state without starting the Python backend.
 
 `smoke-frontend-output-panel` starts a hidden Electron renderer, loads the
 legacy output-panel script with controlled DOM/jQuery globals, and verifies plot

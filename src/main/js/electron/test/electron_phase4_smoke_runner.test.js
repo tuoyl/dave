@@ -171,6 +171,16 @@ function testDefaultChecksIncludeFrontendServiceSmoke() {
 }
 
 
+function testDefaultChecksIncludeFrontendFileSelectorSmoke() {
+  var matches = SmokeRunner.DEFAULT_CHECKS.filter(function(check) {
+    return check.name === 'smoke-frontend-file-selector';
+  });
+
+  assert.strictEqual(matches.length, 1);
+  assert.strictEqual(matches[0].script, 'electron_frontend_file_selector_smoke.test.js');
+}
+
+
 function testDefaultChecksIncludeFrontendPlotSmoke() {
   var matches = SmokeRunner.DEFAULT_CHECKS.filter(function(check) {
     return check.name === 'smoke-frontend-plot';
@@ -203,6 +213,7 @@ function testDefaultChecksIncludeFrontendSliderSelectorSmoke() {
 
 function testFrontendRendererSmokeWrappersWaitForChildRunnerExit() {
   [
+    'electron_frontend_file_selector_smoke.test.js',
     'electron_frontend_output_panel_smoke.test.js',
     'electron_frontend_plot_smoke.test.js',
     'electron_frontend_service_smoke.test.js',
@@ -569,6 +580,7 @@ testDefaultChecksMatchPackageSmokeScripts();
 testDefaultChecksIncludePortConflictSmoke();
 testDefaultChecksIncludePythonServerShutdownSmoke();
 testDefaultChecksIncludeFrontendServiceSmoke();
+testDefaultChecksIncludeFrontendFileSelectorSmoke();
 testDefaultChecksIncludeFrontendPlotSmoke();
 testDefaultChecksIncludeFrontendOutputPanelSmoke();
 testDefaultChecksIncludeFrontendSliderSelectorSmoke();

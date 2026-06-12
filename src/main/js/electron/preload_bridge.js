@@ -2,6 +2,8 @@ var ALLOWED_IPC_EVENTS = [
   'connectedToServer',
   'disableLogError',
   'enableLogError',
+  'frontend-file-selector-smoke-fail',
+  'frontend-file-selector-smoke-ok',
   'frontend-output-panel-smoke-fail',
   'frontend-output-panel-smoke-ok',
   'frontend-plot-smoke-fail',
