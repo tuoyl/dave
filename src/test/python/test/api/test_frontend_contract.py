@@ -313,6 +313,38 @@ EXPECTED_PHASEOGRAM_CONTROL_PAYLOAD_METHODS = {
     ),
 }
 
+EXPECTED_PHASEOGRAM_CANDIDATE_FLOW_TOKENS = (
+    "if (!isNull(currentObj.psPlot.candidateFreqs) && currentObj.psPlot.candidateFreqs.length > 0)",
+    "currentObj.candFreqChooser.html(\"\");",
+    "var candFreq = currentObj.psPlot.candidateFreqs[i];",
+    "currentObj.candFreqChooser.append(option);",
+    "currentObj.candFreqChooser.selectmenu({",
+    "currentObj.onCandFreqChooserChanged();",
+    "var freqRange = currentObj.psPlot.plotConfig.freq_range;",
+    "currentObj.freqSelector.setMinMaxValues(freqRange[0],",
+    "setSectionState (currentObj.pulseSearchSection, false);",
+    "setVisibility(currentObj.toolPanel.$html.find(\".phaseogram\"), true);",
+    "currentObj.prPlot.show();",
+    "currentObj.phPlot.show();",
+    "currentObj.prPlot.hide();",
+    "currentObj.phPlot.hide();",
+    "setVisibility(currentObj.toolPanel.$html.find(\".phaseogram\"), false);",
+)
+
+EXPECTED_PHASEOGRAM_CANDIDATE_SELECTION_TOKENS = (
+    "var candFreqIdx = parseInt(currentObj.candFreqChooser.val());",
+    "var candFreq = currentObj.psPlot.candidateFreqs[candFreqIdx];",
+    "currentObj.candidateFrequency = candFreq.freq;",
+    "currentObj.freqSelector.setValues(currentObj.candidateFrequency);",
+    "currentObj.onFreqSelectorValuesChanged();",
+)
+
+EXPECTED_PHASEOGRAM_RESPONSE_ROUTING_TOKENS = (
+    "currentObj.phPlot.setData([ data[0], data[1], data[2] ]);",
+    "currentObj.prPlot.setData([ data[3], data[4], data[5] ]);",
+    "currentObj.outputPanel.setPlotsReadyState(true);",
+)
+
 EXPECTED_AGN_PLOT_FACTORY_TOKENS = (
     "this.agnPlot = new AgnPlot(",
     "$.extend(true, {}, plotConfig)",
@@ -923,6 +955,24 @@ def test_ph_panel_controls_update_phaseogram_payload_fields():
 
         for token in tokens:
             assert_js_contains(method_body, token)
+
+
+def test_ph_panel_candidate_frequency_flow_updates_phaseogram_payload():
+    candidate_flow_body = get_ph_tab_panel_method_body("onCandidateFrequenciesFound")
+    selection_body = get_ph_tab_panel_method_body("onCandFreqChooserChanged")
+
+    for token in EXPECTED_PHASEOGRAM_CANDIDATE_FLOW_TOKENS:
+        assert_js_contains(candidate_flow_body, token)
+
+    for token in EXPECTED_PHASEOGRAM_CANDIDATE_SELECTION_TOKENS:
+        assert_js_contains(selection_body, token)
+
+
+def test_ph_panel_phaseogram_response_routes_profile_and_phaseogram_series():
+    method_body = get_ph_tab_panel_method_body("getPhaseogramFromServer")
+
+    for token in EXPECTED_PHASEOGRAM_RESPONSE_ROUTING_TOKENS:
+        assert_js_contains(method_body, token)
 
 
 def test_agn_panel_plot_factories_bind_lightcurve_payload_source():
