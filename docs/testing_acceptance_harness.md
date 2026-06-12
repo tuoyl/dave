@@ -245,9 +245,9 @@ Current `npm test` coverage:
 - Electron Node/npm runtime target parsing and upgrade gate diagnostics;
 - Electron dependency boundary checks for deprecated `request` and
   `request-promise` usage;
-- Electron config environment overrides for Python command, server URL, logs,
-  connection retry interval, HTTP timeout, max connection retries, and
-  environment launch settings;
+- Electron config environment overrides for Python command, server URL, script
+  directory, build version, logs, connection retry interval, HTTP timeout, max
+  connection retries, and environment launch settings;
 - Electron startup path validation before spawning Python or environment
   scripts;
 - Electron Python server URL validation before startup;

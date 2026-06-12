@@ -64,7 +64,9 @@ function normalizeConfig(rawConfig, baseDir) {
     pythonEnabled: toBoolean(rawConfig.python && rawConfig.python.enabled),
     pythonCommand: rawConfig.python && rawConfig.python.command,
     pythonPath: resolveFromBase(baseDir, rawConfig.python && rawConfig.python.path),
+    pythonScriptDir: resolveFromBase(baseDir, rawConfig.python && rawConfig.python.scriptDir),
     pythonUrl: rawConfig.python && rawConfig.python.url,
+    buildVersion: rawConfig.buildVersion,
     logDebugMode: toBoolean(rawConfig.logDebugMode),
     splash_path: rawConfig.splash_path,
     logsPath: rawConfig.logsPath,
@@ -95,7 +97,9 @@ function copyConfig(config) {
     pythonEnabled: config.pythonEnabled,
     pythonCommand: config.pythonCommand,
     pythonPath: config.pythonPath,
+    pythonScriptDir: config.pythonScriptDir,
     pythonUrl: config.pythonUrl,
+    buildVersion: config.buildVersion,
     logDebugMode: config.logDebugMode,
     splash_path: config.splash_path,
     logsPath: config.logsPath,
@@ -156,8 +160,14 @@ function applyEnvironmentOverrides(config, env, baseDir) {
   if (hasValue(source.DAVE_ELECTRON_PYTHON_PATH)) {
     updated.pythonPath = resolveFromBase(baseDir, source.DAVE_ELECTRON_PYTHON_PATH);
   }
+  if (hasValue(source.DAVE_ELECTRON_PYTHON_SCRIPT_DIR)) {
+    updated.pythonScriptDir = resolveFromBase(baseDir, source.DAVE_ELECTRON_PYTHON_SCRIPT_DIR);
+  }
   if (hasValue(source.DAVE_ELECTRON_PYTHON_URL)) {
     updated.pythonUrl = source.DAVE_ELECTRON_PYTHON_URL;
+  }
+  if (hasValue(source.DAVE_ELECTRON_BUILD_VERSION)) {
+    updated.buildVersion = source.DAVE_ELECTRON_BUILD_VERSION;
   }
   if (hasValue(source.DAVE_ELECTRON_LOG_DEBUG_MODE)) {
     updated.logDebugMode = toBoolean(source.DAVE_ELECTRON_LOG_DEBUG_MODE);

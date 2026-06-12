@@ -61,8 +61,10 @@ function testNormalizeConfig() {
       enabled: 'false',
       command: '/opt/conda/envs/dave/bin/python',
       path: '../../python/server.py',
+      scriptDir: '../../python',
       url: 'http://localhost:5000',
     },
+    buildVersion: 'DEV_BUILD',
     logDebugMode: 'true',
     logsPath: '$HOME/dave/flaskserver.log',
     splash_path: '/../../resources/templates/splash_page.html',
@@ -75,7 +77,9 @@ function testNormalizeConfig() {
   assert.strictEqual(config.pythonCommand, '/opt/conda/envs/dave/bin/python');
   assert.strictEqual(config.envScriptPath, path.join(baseDir, '../../resources/bash/activate_and_launch_dev.bash'));
   assert.strictEqual(config.pythonPath, path.join(baseDir, '../../python/server.py'));
+  assert.strictEqual(config.pythonScriptDir, path.join(baseDir, '../../python'));
   assert.strictEqual(config.pythonUrl, 'http://localhost:5000');
+  assert.strictEqual(config.buildVersion, 'DEV_BUILD');
   assert.strictEqual(config.logsPath, '$HOME/dave/flaskserver.log');
   assert.strictEqual(config.splash_path, '/../../resources/templates/splash_page.html');
   assert.strictEqual(config.connectionRetryIntervalMs, ElectronConfig.DEFAULT_CONNECTION_RETRY_INTERVAL_MS);
@@ -211,7 +215,9 @@ function testApplyEnvironmentOverrides() {
     DAVE_PYTHON_COMMAND: '/legacy/python',
     DAVE_ELECTRON_PYTHON_COMMAND: '/modern/python',
     DAVE_ELECTRON_PYTHON_PATH: '../server.py',
+    DAVE_ELECTRON_PYTHON_SCRIPT_DIR: '../python',
     DAVE_ELECTRON_PYTHON_URL: 'http://127.0.0.1:6111',
+    DAVE_ELECTRON_BUILD_VERSION: 'smoke-build',
     DAVE_ELECTRON_LOG_DEBUG_MODE: 'false',
     DAVE_ELECTRON_LOG_PATH: '/tmp/dave-custom.log',
     DAVE_ELECTRON_RETRY_INTERVAL_MS: '1250',
@@ -224,7 +230,9 @@ function testApplyEnvironmentOverrides() {
   assert.strictEqual(updated.pythonEnabled, true);
   assert.strictEqual(updated.pythonCommand, '/modern/python');
   assert.strictEqual(updated.pythonPath, path.join(baseDir, '../server.py'));
+  assert.strictEqual(updated.pythonScriptDir, path.join(baseDir, '../python'));
   assert.strictEqual(updated.pythonUrl, 'http://127.0.0.1:6111');
+  assert.strictEqual(updated.buildVersion, 'smoke-build');
   assert.strictEqual(updated.logDebugMode, false);
   assert.strictEqual(updated.logsPath, '/tmp/dave-custom.log');
   assert.strictEqual(updated.connectionRetryIntervalMs, 1250);
