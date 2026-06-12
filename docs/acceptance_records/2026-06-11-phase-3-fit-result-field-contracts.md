@@ -48,4 +48,5 @@ Fit-result responses now fail contract assertions when:
   priors, bounds, or units.
 - Statistic contracts do not yet validate finiteness, ranges, or scientific
   tolerance.
-- Bootstrap parameter-error dictionaries still need their own schema contract.
+- Bootstrap parameter-error dictionaries were closed by
+  `2026-06-12-phase-3-bootstrap-parameter-error-positive-contract.md`.

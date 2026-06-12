@@ -313,6 +313,16 @@ def test_series_list_contract_rejects_numeric_value_object_series_error_values()
         assert_success_response_contract("get_dynamical_spectrum", payload)
 
 
+def test_series_list_contract_allows_parameter_error_objects():
+    payload = [
+        {"values": [{"index": 0, "name": "amplitude", "err": [0.1]}]},
+        {"values": [0.0, 1.0]},
+        {"values": [0.2, 0.3]},
+    ]
+
+    assert_success_response_contract("get_bootstrap_results", payload)
+
+
 def test_series_list_contract_rejects_invalid_parameter_error_objects():
     payload = [
         {"values": [{"index": 0, "name": "amplitude", "err": ["not-numeric"]}]},
