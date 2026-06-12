@@ -453,6 +453,52 @@ def test_simulate_lightcurve_from_model_returns_lightcurve():
     assert np.all(np.isfinite(lightcurve.counts))
 
 
+@pytest.mark.filterwarnings("ignore:.*Stingray only uses poisson err_dist.*:UserWarning")
+def test_simulate_lightcurve_from_model_is_deterministic_for_seed():
+    first_lightcurve = simulate_lightcurve_from_model(
+        models.Const1D(amplitude=1.0),
+        n_bins=128,
+        dt=1.0,
+        mean=10.0,
+        rms=0.1,
+        red_noise=1,
+        random_state=1,
+    )
+    second_lightcurve = simulate_lightcurve_from_model(
+        models.Const1D(amplitude=1.0),
+        n_bins=128,
+        dt=1.0,
+        mean=10.0,
+        rms=0.1,
+        red_noise=1,
+        random_state=1,
+    )
+
+    np.testing.assert_allclose(first_lightcurve.counts, second_lightcurve.counts, rtol=0, atol=0)
+
+
+@pytest.mark.filterwarnings("ignore:.*Stingray only uses poisson err_dist.*:UserWarning")
+def test_simulate_lightcurve_from_model_preserves_global_random_state_for_seed():
+    np.random.seed(12345)
+    state_before = np.random.get_state()
+
+    simulate_lightcurve_from_model(
+        models.Const1D(amplitude=1.0),
+        n_bins=128,
+        dt=1.0,
+        mean=10.0,
+        rms=0.1,
+        red_noise=1,
+        random_state=1,
+    )
+
+    state_after = np.random.get_state()
+
+    assert state_after[0] == state_before[0]
+    np.testing.assert_array_equal(state_after[1], state_before[1])
+    assert state_after[2:] == state_before[2:]
+
+
 def test_psd_modeling_adapters_fit_constant_model():
     power_spectrum = make_power_spectrum()
     power_spectrum.freq = np.array([1.0, 2.0, 3.0, 4.0])

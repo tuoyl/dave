@@ -319,7 +319,17 @@ def simulate_lightcurve_from_model(model, n_bins, dt, mean, rms, red_noise,
         red_noise=red_noise,
         random_state=random_state,
     )
-    return the_simulator.simulate(model)
+    if random_state is None or not isinstance(random_state, (int, np.integer)):
+        return the_simulator.simulate(model)
+
+    state = np.random.get_state()
+    try:
+        # Current Stingray Timmer-Koenig simulation uses global np.random
+        # internally, so preserve and restore global state around seeded calls.
+        np.random.seed(int(random_state))
+        return the_simulator.simulate(model)
+    finally:
+        np.random.set_state(state)
 
 
 def make_psd_posterior(frequency, power, model, priors, m):

@@ -59,8 +59,10 @@ low-segment/Poisson simulation warnings.
 
 ## Known Gaps
 
-- The Bootstrap path is not yet a deterministic golden numeric regression
-  across repeated calls, even when a seed is supplied. This slice intentionally
+- The simulator adapter now honors integer seeds deterministically in
+  `2026-06-12-phase-2-simulator-seed-determinism.md`. The full Bootstrap path is
+  still not a deterministic golden numeric regression across repeated calls
+  because the downstream fitting path can still vary. This slice intentionally
   records stable structural and finite-value invariants only. A later Bootstrap
-  algorithm slice should decide whether and how to make the simulator/fitting
-  path reproducible enough for confidence-value golden tests.
+  algorithm slice should decide whether and how to make the fitting path
+  reproducible enough for confidence-value golden tests.
