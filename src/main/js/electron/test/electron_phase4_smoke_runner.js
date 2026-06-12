@@ -38,6 +38,13 @@ function hasPythonCommand(env) {
 }
 
 
+function needsPythonCommand(checks) {
+  return (checks || DEFAULT_CHECKS).some(function(check) {
+    return Boolean(check.usesPythonCommand);
+  });
+}
+
+
 function copyEnvironment(source) {
   var env = {};
   Object.keys(source || {}).forEach(function(key) {
@@ -87,7 +94,7 @@ function runSmokeChecks(options) {
   var stdout = opts.stdout || process.stdout;
   var stderr = opts.stderr || process.stderr;
 
-  if (!hasPythonCommand(env)) {
+  if (needsPythonCommand(checks) && !hasPythonCommand(env)) {
     stderr.write(
       'smoke-phase4 requires DAVE_PYTHON_COMMAND or PYTHON to point at the DAVE development Python.\n'
     );
@@ -137,6 +144,7 @@ module.exports = {
   buildSmokeEnv: buildSmokeEnv,
   checkNames: checkNames,
   hasPythonCommand: hasPythonCommand,
+  needsPythonCommand: needsPythonCommand,
   listSmokeChecks: listSmokeChecks,
   runSmokeChecks: runSmokeChecks,
 };

@@ -23,6 +23,18 @@ function testHasPythonCommand() {
 }
 
 
+function testNeedsPythonCommandOnlyWhenAnyCheckUsesPython() {
+  assert.strictEqual(SmokeRunner.needsPythonCommand([
+    {name: 'smoke-preload', script: 'preload.js'},
+  ]), false);
+  assert.strictEqual(SmokeRunner.needsPythonCommand([
+    {name: 'smoke-preload', script: 'preload.js'},
+    {name: 'smoke-python-server', script: 'python.js', usesPythonCommand: true},
+  ]), true);
+  assert.strictEqual(SmokeRunner.needsPythonCommand(), true);
+}
+
+
 function testBuildSmokeEnvRemovesPythonForNonPythonChecks() {
   var source = {
     DAVE_PYTHON_COMMAND: '/env/bin/python',
@@ -122,13 +134,13 @@ function testPackageTestSyntaxChecksElectronMainEntrypoint() {
 }
 
 
-function testRunSmokeChecksFailsFastWithoutPython() {
+function testRunSmokeChecksFailsFastWithoutPythonWhenNeeded() {
   var stdout = makeWriter();
   var stderr = makeWriter();
   var calls = [];
 
   var status = SmokeRunner.runSmokeChecks({
-    checks: [{name: 'unused', script: 'unused.js'}],
+    checks: [{name: 'smoke-python-server', script: 'python.js', usesPythonCommand: true}],
     env: {},
     nodePath: '/node',
     spawnSync: function() {
@@ -144,6 +156,38 @@ function testRunSmokeChecksFailsFastWithoutPython() {
   assert.strictEqual(calls.length, 0);
   assert.strictEqual(stdout.text, '');
   assert.ok(stderr.text.indexOf('requires DAVE_PYTHON_COMMAND or PYTHON') !== -1);
+}
+
+
+function testRunSmokeChecksAllowsNonPythonSubsetWithoutPython() {
+  var stdout = makeWriter();
+  var stderr = makeWriter();
+  var calls = [];
+
+  var status = SmokeRunner.runSmokeChecks({
+    checks: [{name: 'smoke-preload', script: 'preload.js'}],
+    env: {},
+    nodePath: '/node',
+    spawnSync: function(command, args, options) {
+      calls.push({
+        command: command,
+        args: args,
+        env: options.env,
+      });
+      return {status: 0, stdout: '', stderr: ''};
+    },
+    stderr: stderr,
+    stdout: stdout,
+    testDir: '/repo/test',
+  });
+
+  assert.strictEqual(status, 0);
+  assert.strictEqual(calls.length, 1);
+  assert.deepStrictEqual(calls[0].args, [path.join('/repo/test', 'preload.js')]);
+  assert.deepStrictEqual(calls[0].env, {});
+  assert.strictEqual(stderr.text, '');
+  assert.ok(stdout.text.indexOf('Running smoke-preload') !== -1);
+  assert.ok(stdout.text.indexOf('electron phase 4 smoke checks passed') !== -1);
 }
 
 
@@ -249,6 +293,7 @@ function testRunSmokeChecksStopsAfterFirstNonZeroExit() {
 
 
 testHasPythonCommand();
+testNeedsPythonCommandOnlyWhenAnyCheckUsesPython();
 testBuildSmokeEnvRemovesPythonForNonPythonChecks();
 testBuildSmokeEnvKeepsPythonForPythonServerCheck();
 testCheckNamesReturnsConfiguredCheckNames();
@@ -257,7 +302,8 @@ testDefaultChecksHaveUniqueNames();
 testDefaultCheckScriptsExist();
 testDefaultChecksMatchPackageSmokeScripts();
 testPackageTestSyntaxChecksElectronMainEntrypoint();
-testRunSmokeChecksFailsFastWithoutPython();
+testRunSmokeChecksFailsFastWithoutPythonWhenNeeded();
+testRunSmokeChecksAllowsNonPythonSubsetWithoutPython();
 testRunSmokeChecksUsesIsolatedEnvPerCheck();
 testRunSmokeChecksReportsSignalTermination();
 testRunSmokeChecksStopsAfterFirstNonZeroExit();
