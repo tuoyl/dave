@@ -30,6 +30,7 @@ from utils.request_validation import (
     require_json_field_types,
     require_json_keys,
     require_query_args,
+    parse_bounded_positive_int,
     parse_float,
     parse_int,
     parse_positive_float,
@@ -245,7 +246,8 @@ def get_covariance_spectrum():
     return DaveEndpoint.get_covariance_spectrum(payload['filename'],
             payload['bck_filename'], payload['gti_filename'], payload['filters'],
             UPLOADS_TARGET, parse_float(payload['dt'], 'dt'), payload['ref_band_interest'],
-            payload['energy_range'], parse_positive_int(payload['n_bands'], 'n_bands'),
+            payload['energy_range'],
+            parse_bounded_positive_int(payload['n_bands'], 'n_bands', CONFIG.MAX_PLOT_POINTS),
             parse_float(payload['std'], 'std'))
 
 
@@ -257,7 +259,8 @@ def get_phase_lag_spectrum():
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
             parse_float(payload['nsegm'], 'nsegm'), parse_float(payload['segment_size'], 'segment_size'),
             payload['norm'], payload['type'], parse_float(payload['df'], 'df'),
-            payload['freq_range'], payload['energy_range'], parse_positive_int(payload['n_bands'], 'n_bands'))
+            payload['freq_range'], payload['energy_range'],
+            parse_bounded_positive_int(payload['n_bands'], 'n_bands', CONFIG.MAX_PLOT_POINTS))
 
 
 @app.route('/get_rms_spectrum', methods=['POST'])
@@ -268,7 +271,8 @@ def get_rms_spectrum():
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
             parse_float(payload['nsegm'], 'nsegm'), parse_float(payload['segment_size'], 'segment_size'),
             payload['norm'], payload['type'], parse_float(payload['df'], 'df'),
-            payload['freq_range'], payload['energy_range'], parse_positive_int(payload['n_bands'], 'n_bands'),
+            payload['freq_range'], payload['energy_range'],
+            parse_bounded_positive_int(payload['n_bands'], 'n_bands', CONFIG.MAX_PLOT_POINTS),
             parse_float(payload['white_noise'], 'white_noise'))
 
 
@@ -278,7 +282,8 @@ def get_rms_vs_countrate():
     return DaveEndpoint.get_rms_vs_countrate(payload['filename'],
             payload['bck_filename'], payload['gti_filename'], UPLOADS_TARGET,
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
-            parse_positive_int(payload['n_bands'], 'n_bands'), parse_float(payload['df'], 'df'),
+            parse_bounded_positive_int(payload['n_bands'], 'n_bands', CONFIG.MAX_PLOT_POINTS),
+            parse_float(payload['df'], 'df'),
             payload['freq_range'], payload['energy_range'],
             parse_float(payload['white_noise'], 'white_noise'))
 
@@ -316,7 +321,7 @@ def get_bootstrap_results():
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
             parse_float(payload['nsegm'], 'nsegm'), parse_float(payload['segment_size'], 'segment_size'),
             payload['norm'], payload['type'], parse_float(payload['df'], 'df'),
-            payload['models'], parse_positive_int(payload['n_iter'], 'n_iter'),
+            payload['models'], parse_bounded_positive_int(payload['n_iter'], 'n_iter', 100000),
             parse_float(payload['mean'], 'mean'), parse_int(payload['red_noise'], 'red_noise'),
             parse_int(payload['seed'], 'seed'))
 

@@ -581,6 +581,19 @@ def parse_positive_int(value, field_name):
     return parsed
 
 
+def parse_bounded_positive_int(value, field_name, max_value):
+    parsed = parse_positive_int(value, field_name)
+    if parsed > max_value:
+        raise RequestValidationError(
+            "Invalid numeric field '%s': expected positive_integer_range" % field_name,
+            "invalid_numeric_field",
+            "json",
+            [field_name],
+            "positive_integer_range",
+        )
+    return parsed
+
+
 def _parse_number(value, field_name, number_type, type_name):
     try:
         if isinstance(value, bool):

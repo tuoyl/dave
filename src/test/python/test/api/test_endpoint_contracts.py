@@ -1,5 +1,6 @@
 import pytest
 
+from config import CONFIG
 from test.api.api_fixture import (
     append_file_payload,
     bootstrap_results_payload,
@@ -123,6 +124,17 @@ def positive_route_integer_cases():
 
 def positive_route_float_cases():
     yield "get_pulse_search", "segment_size"
+
+
+def bounded_positive_route_integer_cases():
+    for endpoint in (
+        "get_covariance_spectrum",
+        "get_phase_lag_spectrum",
+        "get_rms_spectrum",
+        "get_rms_vs_countrate",
+    ):
+        yield endpoint, "n_bands", CONFIG.MAX_PLOT_POINTS
+    yield "get_bootstrap_results", "n_iter", 100000
 
 
 def declared_json_fields(endpoint):
@@ -551,6 +563,23 @@ def test_route_contracts_reject_negative_positive_float_controls(endpoint, field
         "Invalid numeric field '%s': expected positive_float" % field,
         expected_fields=[field],
         expected_type="positive_float",
+    )
+
+
+@pytest.mark.parametrize("endpoint, field, max_value", list(bounded_positive_route_integer_cases()))
+def test_route_contracts_reject_over_max_positive_integer_controls(endpoint, field, max_value):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = max_value + 1
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_request_validation_error(
+        response,
+        "invalid_numeric_field",
+        "Invalid numeric field '%s': expected positive_integer_range" % field,
+        expected_fields=[field],
+        expected_type="positive_integer_range",
     )
 
 
