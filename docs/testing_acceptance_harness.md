@@ -275,6 +275,8 @@ Current Phase 4 Electron dependency baseline:
 - `electron_dependency_contract.test.js` verifies that top-level Electron
   dependencies and dev dependencies remain locked to the same versions in
   `npm-shrinkwrap.json`;
+- `electron_package_test_contract.test.js` verifies that `npm test`
+  syntax-checks every first-party Electron `.js` file outside `node_modules`;
 - dependency changes must happen in dedicated slices and rerun the runtime and
   preload smoke commands.
 
