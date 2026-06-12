@@ -814,6 +814,13 @@ def test_require_json_field_types_reports_invalid_type():
     )
 
 
+def test_require_json_field_types_reports_unknown_type_names():
+    with pytest.raises(ValueError) as exc_info:
+        require_json_field_types({"axis": []}, {"not_a_type": ("axis",)})
+
+    assert str(exc_info.value) == "Unknown JSON field type: not_a_type"
+
+
 def test_require_json_field_schemas_reports_unknown_schema_names():
     with pytest.raises(ValueError) as exc_info:
         require_json_field_schemas({"axis": []}, {"not_a_schema": ("axis",)})

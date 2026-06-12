@@ -137,7 +137,7 @@ def require_json_field_types(payload, field_types):
         "string": str,
     }
     for type_name, field_names in field_types.items():
-        expected_type = expected_types[type_name]
+        expected_type = _get_json_field_type(expected_types, type_name)
         for field_name in field_names:
             if field_name not in payload:
                 continue
@@ -150,6 +150,13 @@ def require_json_field_types(payload, field_types):
                     type_name,
                 )
     return payload
+
+
+def _get_json_field_type(expected_types, type_name):
+    try:
+        return expected_types[type_name]
+    except KeyError:
+        raise ValueError("Unknown JSON field type: %s" % type_name)
 
 
 def require_json_field_schemas(payload, field_schemas):
