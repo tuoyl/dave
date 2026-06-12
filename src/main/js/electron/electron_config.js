@@ -26,6 +26,9 @@ function resolveFromBase(baseDir, value) {
   if (typeof value !== 'string') {
     return value;
   }
+  if (value.length === 0) {
+    return value;
+  }
   if (path.isAbsolute(value)) {
     return value;
   }
@@ -100,6 +103,13 @@ function hasValue(value) {
 }
 
 
+function requireNonEmptyString(value, fieldName) {
+  if (!hasValue(value)) {
+    throw new Error('Missing required Electron config value: ' + fieldName);
+  }
+}
+
+
 function applyEnvironmentOverrides(config, env, baseDir) {
   var source = env || {};
   var updated = copyConfig(config);
@@ -145,6 +155,11 @@ function applyEnvironmentOverrides(config, env, baseDir) {
 
 function validateConfig(config) {
   ServerRuntime.getPythonServerPort(config.pythonUrl);
+  if (config.pythonEnabled) {
+    requireNonEmptyString(config.pythonPath, 'python.path');
+  } else if (config.envEnabled) {
+    requireNonEmptyString(config.envScriptPath, 'environment.path');
+  }
   return config;
 }
 
@@ -173,6 +188,7 @@ module.exports = {
   loadConfig: loadConfig,
   normalizeConfig: normalizeConfig,
   parsePositiveInteger: parsePositiveInteger,
+  requireNonEmptyString: requireNonEmptyString,
   toBoolean: toBoolean,
   validateConfig: validateConfig,
 };

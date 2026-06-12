@@ -26,6 +26,17 @@ function testPositiveIntegerParsing() {
 }
 
 
+function testRequiredStringValidation() {
+  ElectronConfig.requireNonEmptyString('/opt/dave/server.py', 'python.path');
+  assert.throws(function () {
+    ElectronConfig.requireNonEmptyString('', 'python.path');
+  }, /Missing required Electron config value: python.path/);
+  assert.throws(function () {
+    ElectronConfig.requireNonEmptyString(undefined, 'environment.path');
+  }, /Missing required Electron config value: environment.path/);
+}
+
+
 function testNormalizeConfig() {
   var baseDir = '/opt/dave/electron';
   var config = ElectronConfig.normalizeConfig({
@@ -77,6 +88,28 @@ function testNormalizeConfigUsesExplicitConnectionRetryInterval() {
   }, '/opt/dave/electron');
 
   assert.strictEqual(config.connectionRetryIntervalMs, 1250);
+}
+
+
+function testNormalizeConfigPreservesEmptyPaths() {
+  var config = ElectronConfig.normalizeConfig({
+    environment: {
+      enabled: 'false',
+      path: '',
+    },
+    python: {
+      enabled: 'false',
+      command: '',
+      path: '',
+      url: 'http://localhost:5000',
+    },
+    logDebugMode: 'false',
+    logsPath: '/tmp/flaskserver.log',
+    splash_path: '/../../resources/templates/splash_page.html',
+  }, '/opt/dave/electron');
+
+  assert.strictEqual(config.envScriptPath, '');
+  assert.strictEqual(config.pythonPath, '');
 }
 
 
@@ -183,6 +216,45 @@ function testValidateConfigRejectsInvalidPythonUrl() {
 }
 
 
+function testValidateConfigRequiresPythonPathWhenPythonEnabled() {
+  assert.throws(function () {
+    ElectronConfig.validateConfig({
+      pythonUrl: 'http://localhost:5000',
+      pythonEnabled: true,
+      envEnabled: true,
+      pythonPath: '',
+      envScriptPath: '/opt/dave/env.bash',
+    });
+  }, /Missing required Electron config value: python.path/);
+}
+
+
+function testValidateConfigRequiresEnvironmentPathWhenOnlyEnvironmentEnabled() {
+  assert.throws(function () {
+    ElectronConfig.validateConfig({
+      pythonUrl: 'http://localhost:5000',
+      pythonEnabled: false,
+      envEnabled: true,
+      pythonPath: '',
+      envScriptPath: '',
+    });
+  }, /Missing required Electron config value: environment.path/);
+}
+
+
+function testValidateConfigAllowsDisabledServerModes() {
+  var config = {
+    pythonUrl: 'http://localhost:5000',
+    pythonEnabled: false,
+    envEnabled: false,
+    pythonPath: '',
+    envScriptPath: '',
+  };
+
+  assert.strictEqual(ElectronConfig.validateConfig(config), config);
+}
+
+
 function testLoadConfigFromCurrentFile() {
   var baseDir = path.resolve(__dirname, '..');
   var config = ElectronConfig.loadConfig(path.join(baseDir, 'config.js'), baseDir, {});
@@ -230,13 +302,18 @@ function testLoadConfigReturnsErrorForInvalidRetryIntervalOverride() {
 
 testBooleanConversion();
 testPositiveIntegerParsing();
+testRequiredStringValidation();
 testNormalizeConfig();
 testNormalizeConfigUsesExplicitConnectionRetryInterval();
+testNormalizeConfigPreservesEmptyPaths();
 testGetConfigPath();
 testApplyEnvironmentOverrides();
 testLegacyPythonCommandOverride();
 testBuildErrorConfigUsesDefaultSplashPath();
 testValidateConfigRejectsInvalidPythonUrl();
+testValidateConfigRequiresPythonPathWhenPythonEnabled();
+testValidateConfigRequiresEnvironmentPathWhenOnlyEnvironmentEnabled();
+testValidateConfigAllowsDisabledServerModes();
 testLoadConfigFromCurrentFile();
 testLoadConfigReturnsErrorForMissingFile();
 testLoadConfigReturnsErrorForInvalidPythonUrlOverride();
