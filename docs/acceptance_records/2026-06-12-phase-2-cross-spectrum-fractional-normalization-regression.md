@@ -49,4 +49,5 @@ cross-spectrum low-`n_ave`/sqrt, and phase-lag low-`n_ave` warnings.
 
 ## Known Gaps
 
-- Future Cross spectrum slices should add coverage for background subtraction.
+- Background subtraction is now covered by
+  `2026-06-12-phase-2-cross-spectrum-background-regression.md`.
