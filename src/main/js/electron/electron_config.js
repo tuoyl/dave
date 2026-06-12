@@ -1,4 +1,5 @@
 var path = require('path');
+var fs = require('fs');
 var HttpClient = require('./http_client');
 var ServerRuntime = require('./server_runtime');
 
@@ -125,6 +126,14 @@ function requireNonEmptyString(value, fieldName) {
 }
 
 
+function requireExistingPath(value, fieldName) {
+  requireNonEmptyString(value, fieldName);
+  if (!fs.existsSync(value)) {
+    throw new Error('Missing Electron config path: ' + fieldName + ' (' + value + ')');
+  }
+}
+
+
 function applyEnvironmentOverrides(config, env, baseDir) {
   var source = env || {};
   var updated = copyConfig(config);
@@ -185,9 +194,9 @@ function applyEnvironmentOverrides(config, env, baseDir) {
 function validateConfig(config) {
   ServerRuntime.getPythonServerPort(config.pythonUrl);
   if (config.pythonEnabled) {
-    requireNonEmptyString(config.pythonPath, 'python.path');
+    requireExistingPath(config.pythonPath, 'python.path');
   } else if (config.envEnabled) {
-    requireNonEmptyString(config.envScriptPath, 'environment.path');
+    requireExistingPath(config.envScriptPath, 'environment.path');
   }
   return config;
 }
@@ -219,6 +228,7 @@ module.exports = {
   loadConfig: loadConfig,
   normalizeConfig: normalizeConfig,
   parsePositiveInteger: parsePositiveInteger,
+  requireExistingPath: requireExistingPath,
   requireNonEmptyString: requireNonEmptyString,
   toBoolean: toBoolean,
   validateConfig: validateConfig,

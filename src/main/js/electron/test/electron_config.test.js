@@ -37,6 +37,19 @@ function testRequiredStringValidation() {
 }
 
 
+function testExistingPathValidation() {
+  var currentFile = __filename;
+
+  assert.strictEqual(ElectronConfig.requireExistingPath(currentFile, 'python.path'), undefined);
+  assert.throws(function () {
+    ElectronConfig.requireExistingPath('', 'python.path');
+  }, /Missing required Electron config value: python.path/);
+  assert.throws(function () {
+    ElectronConfig.requireExistingPath('/no/such/dave/server.py', 'python.path');
+  }, /Missing Electron config path: python\.path/);
+}
+
+
 function testNormalizeConfig() {
   var baseDir = '/opt/dave/electron';
   var config = ElectronConfig.normalizeConfig({
@@ -281,6 +294,19 @@ function testValidateConfigRequiresPythonPathWhenPythonEnabled() {
 }
 
 
+function testValidateConfigRequiresExistingPythonPathWhenPythonEnabled() {
+  assert.throws(function () {
+    ElectronConfig.validateConfig({
+      pythonUrl: 'http://localhost:5000',
+      pythonEnabled: true,
+      envEnabled: true,
+      pythonPath: '/no/such/dave/server.py',
+      envScriptPath: __filename,
+    });
+  }, /Missing Electron config path: python\.path/);
+}
+
+
 function testValidateConfigRequiresEnvironmentPathWhenOnlyEnvironmentEnabled() {
   assert.throws(function () {
     ElectronConfig.validateConfig({
@@ -294,12 +320,38 @@ function testValidateConfigRequiresEnvironmentPathWhenOnlyEnvironmentEnabled() {
 }
 
 
+function testValidateConfigRequiresExistingEnvironmentPathWhenOnlyEnvironmentEnabled() {
+  assert.throws(function () {
+    ElectronConfig.validateConfig({
+      pythonUrl: 'http://localhost:5000',
+      pythonEnabled: false,
+      envEnabled: true,
+      pythonPath: '',
+      envScriptPath: '/no/such/dave/env.bash',
+    });
+  }, /Missing Electron config path: environment\.path/);
+}
+
+
 function testValidateConfigAllowsDisabledServerModes() {
   var config = {
     pythonUrl: 'http://localhost:5000',
     pythonEnabled: false,
     envEnabled: false,
     pythonPath: '',
+    envScriptPath: '',
+  };
+
+  assert.strictEqual(ElectronConfig.validateConfig(config), config);
+}
+
+
+function testValidateConfigAllowsExistingStartupPath() {
+  var config = {
+    pythonUrl: 'http://localhost:5000',
+    pythonEnabled: true,
+    envEnabled: false,
+    pythonPath: __filename,
     envScriptPath: '',
   };
 
@@ -378,9 +430,22 @@ function testLoadConfigReturnsErrorForInvalidMaxConnectionRetriesOverride() {
 }
 
 
+function testLoadConfigReturnsErrorForMissingPythonPathOverride() {
+  var baseDir = path.resolve(__dirname, '..');
+  var config = ElectronConfig.loadConfig(path.join(baseDir, 'config.js'), baseDir, {
+    DAVE_ELECTRON_PYTHON_PATH: '/no/such/dave/server.py',
+  });
+
+  assert(config.error instanceof Error);
+  assert.ok(String(config.error).indexOf('Missing Electron config path: python.path') !== -1);
+  assert.strictEqual(config.splash_path, ElectronConfig.DEFAULT_SPLASH_PATH);
+}
+
+
 testBooleanConversion();
 testPositiveIntegerParsing();
 testRequiredStringValidation();
+testExistingPathValidation();
 testNormalizeConfig();
 testNormalizeConfigUsesExplicitConnectionRetryInterval();
 testNormalizeConfigUsesExplicitHttpTimeout();
@@ -392,10 +457,14 @@ testLegacyPythonCommandOverride();
 testBuildErrorConfigUsesDefaultSplashPath();
 testValidateConfigRejectsInvalidPythonUrl();
 testValidateConfigRequiresPythonPathWhenPythonEnabled();
+testValidateConfigRequiresExistingPythonPathWhenPythonEnabled();
 testValidateConfigRequiresEnvironmentPathWhenOnlyEnvironmentEnabled();
+testValidateConfigRequiresExistingEnvironmentPathWhenOnlyEnvironmentEnabled();
 testValidateConfigAllowsDisabledServerModes();
+testValidateConfigAllowsExistingStartupPath();
 testLoadConfigFromCurrentFile();
 testLoadConfigReturnsErrorForMissingFile();
+testLoadConfigReturnsErrorForMissingPythonPathOverride();
 testLoadConfigReturnsErrorForInvalidPythonUrlOverride();
 testLoadConfigReturnsErrorForInvalidRetryIntervalOverride();
 testLoadConfigReturnsErrorForInvalidHttpTimeoutOverride();
