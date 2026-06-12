@@ -182,6 +182,8 @@ Current `npm test` coverage:
 - preload bridge contextBridge/fallback API installation;
 - Electron runtime diagnostics for smoke-test readiness;
 - Electron Node/npm runtime target parsing and upgrade gate diagnostics;
+- Electron dependency boundary checks for deprecated `request` and
+  `request-promise` usage;
 - Electron config environment overrides for Python command, server URL, logs,
   connection retry interval, HTTP timeout, max connection retries, and
   environment launch settings;
