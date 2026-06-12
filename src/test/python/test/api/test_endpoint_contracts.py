@@ -1,7 +1,9 @@
 import os
 import re
+from io import BytesIO
 
 import pytest
+from flask import Flask, request
 
 from config import CONFIG
 from test.api.api_fixture import (
@@ -61,11 +63,16 @@ from utils.request_validation import (
     parse_int,
     parse_positive_float,
     parse_positive_int,
+    require_form_files,
+    require_json_field_types,
+    require_json_keys,
+    require_query_args,
 )
 
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../.."))
 TEST_SERVER_PY = os.path.join(REPO_ROOT, "src", "test", "python", "test", "api", "test_server.py")
+REQUEST_VALIDATION_APP = Flask("request-validation-tests")
 
 NUMERIC_PAYLOAD_FACTORIES = {
     "get_bootstrap_results": bootstrap_results_payload,
@@ -546,6 +553,25 @@ def assert_parse_error(error, field_name, expected_type):
     }
 
 
+def assert_validation_payload(
+        error,
+        error_code,
+        message,
+        location,
+        fields=None,
+        expected_type=None):
+    payload = {
+        "error": message,
+        "code": error_code,
+        "location": location,
+        "fields": fields or [],
+    }
+    if expected_type is not None:
+        payload["expected_type"] = expected_type
+
+    assert error.to_payload() == payload
+
+
 def test_numeric_parse_helpers_convert_frontend_string_values_once():
     assert parse_float("1.5", "dt") == 1.5
     assert parse_int("7", "nph") == 7
@@ -582,6 +608,139 @@ def test_numeric_parse_helpers_raise_structured_request_validation_errors(
         parser(value, field_name)
 
     assert_parse_error(exc_info.value, field_name, expected_type)
+
+
+def test_require_query_args_returns_args_when_fields_are_present():
+    with REQUEST_VALIDATION_APP.test_request_context("/dataset?filename=events.fits"):
+        args = require_query_args(request, "filename")
+
+    assert args["filename"] == "events.fits"
+
+
+def test_require_query_args_reports_missing_fields():
+    with REQUEST_VALIDATION_APP.test_request_context("/dataset"):
+        with pytest.raises(RequestValidationError) as exc_info:
+            require_query_args(request, "filename", "hdu")
+
+    assert_validation_payload(
+        exc_info.value,
+        "missing_query_parameter",
+        "Missing query parameter(s): filename, hdu",
+        "query",
+        ["filename", "hdu"],
+    )
+
+
+def test_require_form_files_returns_files_when_fields_are_present():
+    data = {"file": (BytesIO(b"event data"), "events.fits")}
+    with REQUEST_VALIDATION_APP.test_request_context(
+            "/upload",
+            method="POST",
+            data=data,
+            content_type="multipart/form-data"):
+        files = require_form_files(request, "file")
+
+    assert files.getlist("file")[0].filename == "events.fits"
+
+
+def test_require_form_files_reports_missing_fields():
+    with REQUEST_VALIDATION_APP.test_request_context(
+            "/upload",
+            method="POST",
+            data={},
+            content_type="multipart/form-data"):
+        with pytest.raises(RequestValidationError) as exc_info:
+            require_form_files(request, "file")
+
+    assert_validation_payload(
+        exc_info.value,
+        "missing_form_file",
+        "Missing form file field(s): file",
+        "form",
+        ["file"],
+    )
+
+
+def test_require_json_keys_returns_payload_when_fields_are_present():
+    with REQUEST_VALIDATION_APP.test_request_context(
+            "/plot",
+            method="POST",
+            json={"filename": "events.fits", "axis": []}):
+        payload = require_json_keys(request, "filename")
+
+    assert payload == {"filename": "events.fits", "axis": []}
+
+
+def test_require_json_keys_reports_missing_json_body():
+    with REQUEST_VALIDATION_APP.test_request_context("/plot", method="POST"):
+        with pytest.raises(RequestValidationError) as exc_info:
+            require_json_keys(request, "filename")
+
+    assert_validation_payload(
+        exc_info.value,
+        "expected_json_body",
+        "Expected JSON request body",
+        "body",
+    )
+
+
+def test_require_json_keys_reports_non_object_json_body():
+    with REQUEST_VALIDATION_APP.test_request_context("/plot", method="POST", json=[]):
+        with pytest.raises(RequestValidationError) as exc_info:
+            require_json_keys(request, "filename")
+
+    assert_validation_payload(
+        exc_info.value,
+        "expected_json_object",
+        "Expected JSON object request body",
+        "body",
+    )
+
+
+def test_require_json_keys_reports_missing_fields():
+    with REQUEST_VALIDATION_APP.test_request_context(
+            "/plot",
+            method="POST",
+            json={"filename": "events.fits"}):
+        with pytest.raises(RequestValidationError) as exc_info:
+            require_json_keys(request, "filename", "axes")
+
+    assert_validation_payload(
+        exc_info.value,
+        "missing_json_field",
+        "Missing JSON field(s): axes",
+        "json",
+        ["axes"],
+    )
+
+
+def test_require_json_field_types_returns_payload_when_types_match():
+    payload = {"axis": [], "settings": {}, "filename": "events.fits"}
+
+    validated = require_json_field_types(
+        payload,
+        {
+            "list": ("axis",),
+            "object": ("settings",),
+            "string": ("filename",),
+        },
+    )
+
+    assert validated is payload
+
+
+def test_require_json_field_types_reports_invalid_type():
+    with pytest.raises(RequestValidationError) as exc_info:
+        require_json_field_types({"axis": {}}, {"list": ("axis",)})
+
+    assert_validation_payload(
+        exc_info.value,
+        "invalid_json_field_type",
+        "Invalid JSON field 'axis': expected list",
+        "json",
+        ["axis"],
+        "list",
+    )
 
 
 @pytest.mark.parametrize("endpoint, required_fields", sorted(QUERY_REQUIRED_FIELDS.items()))
