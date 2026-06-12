@@ -126,10 +126,11 @@ SCIENCE_WORKFLOW_COVERAGE: Tuple[WorkflowCoverage, ...] = (
     WorkflowCoverage(
         "Lag-energy spectrum",
         (
+            "src/test/python/test/utils/test_dave_engine.py",
             "src/test/python/test/utils/test_stingray_compat.py",
             "src/test/python/test/api/test_server.py",
         ),
-        "Adapter energy-bin checks and API route contracts.",
+        "Engine RMF-enriched phase-lag numeric checks, adapter energy-bin checks, and API route contracts.",
     ),
     WorkflowCoverage(
         "RMS spectrum",
