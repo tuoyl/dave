@@ -232,12 +232,14 @@ function testDatasetSchemaWrapperForwardsParamsOnSuccessAndErrorFnOnFailure() {
   var params = {selected: 'spectrum'};
   function error() {}
 
-  harness.service.get_dataset_schema('obs.evt', function(response, callbackParams) {
+  var result = harness.service.get_dataset_schema('obs.evt', function(response, callbackParams) {
     seenResponse = response;
     seenParams = callbackParams;
   }, error, params);
 
   assert.strictEqual(harness.getCalls.length, 1);
+  assert.strictEqual(typeof result.done, 'function');
+  assert.strictEqual(typeof result.fail, 'function');
   assert.strictEqual(harness.getCalls[0].url, 'http://dave.test/get_dataset_schema');
   assert.strictEqual(harness.getCalls[0].data.filename, 'obs.evt');
   assert.strictEqual(harness.getCalls[0].failCallback, error);
@@ -252,9 +254,11 @@ function testDatasetHeaderWrapperUsesSameCallbackForSuccessAndFailure() {
   var harness = loadServiceHarness();
   function callback() {}
 
-  harness.service.get_dataset_header('obs.evt', callback);
+  var result = harness.service.get_dataset_header('obs.evt', callback);
 
   assert.strictEqual(harness.getCalls.length, 1);
+  assert.strictEqual(typeof result.done, 'function');
+  assert.strictEqual(typeof result.fail, 'function');
   assert.strictEqual(harness.getCalls[0].url, 'http://dave.test/get_dataset_header');
   assert.strictEqual(harness.getCalls[0].data.filename, 'obs.evt');
   assert.strictEqual(harness.getCalls[0].doneCallback, callback);
@@ -292,9 +296,11 @@ function testApplyRmfWrapperUsesSameCallbackForSuccessAndFailure() {
   var harness = loadServiceHarness();
   function callback() {}
 
-  harness.service.apply_rmf_file_to_dataset('obs.evt', 'cal.rmf', 'PI', callback);
+  var result = harness.service.apply_rmf_file_to_dataset('obs.evt', 'cal.rmf', 'PI', callback);
 
   assert.strictEqual(harness.getCalls.length, 1);
+  assert.strictEqual(typeof result.done, 'function');
+  assert.strictEqual(typeof result.fail, 'function');
   assert.strictEqual(harness.getCalls[0].url, 'http://dave.test/apply_rmf_file_to_dataset');
   assert.strictEqual(harness.getCalls[0].data.filename, 'obs.evt');
   assert.strictEqual(harness.getCalls[0].data.rmf_filename, 'cal.rmf');

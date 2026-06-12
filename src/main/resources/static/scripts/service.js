@@ -24,6 +24,13 @@ function format_service_log_payload(data) {
 }
 
 
+function make_service_get_call(base_url, callName, data, fn, errorFn) {
+  return $.get(build_service_url(base_url, callName), data)
+    .done(fn)
+    .fail(errorFn);
+}
+
+
 function Service (base_url) {
 
   var thisService = this;
@@ -54,18 +61,22 @@ function Service (base_url) {
             return myXhr;
         }
      });
-   };
+  };
 
   this.get_dataset_schema  = function ( filename, fn, errorFn, params ) {
-    $.get( build_service_url(thisService.base_url, "get_dataset_schema"), { filename: filename } )
-      .done(function(res){fn(res, params);})
-      .fail(errorFn);
+    return make_service_get_call(thisService.base_url,
+                                 "get_dataset_schema",
+                                 { filename: filename },
+                                 function(res){fn(res, params);},
+                                 errorFn);
   };
 
   this.get_dataset_header  = function ( filename, fn ) {
-    $.get( build_service_url(thisService.base_url, "get_dataset_header"), { filename: filename } )
-      .done(fn)
-      .fail(fn);
+    return make_service_get_call(thisService.base_url,
+                                 "get_dataset_header",
+                                 { filename: filename },
+                                 fn,
+                                 fn);
   };
 
   this.append_file_to_dataset  = function ( filename, nextfile, fn, errorFn, params ) {
@@ -76,11 +87,13 @@ function Service (base_url) {
   };
 
   this.apply_rmf_file_to_dataset  = function ( filename, rmf_filename, column, fn ) {
-    $.get( build_service_url(thisService.base_url, "apply_rmf_file_to_dataset"), { filename: filename,
-                                                                  rmf_filename: rmf_filename,
-                                                                  column: column } )
-      .done(fn)
-      .fail(fn);
+    return make_service_get_call(thisService.base_url,
+                                 "apply_rmf_file_to_dataset",
+                                 { filename: filename,
+                                   rmf_filename: rmf_filename,
+                                   column: column },
+                                 fn,
+                                 fn);
   };
 
   this.make_ajax_call = function (callName, data, fn, errorFn) {
