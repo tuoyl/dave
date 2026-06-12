@@ -1428,6 +1428,7 @@ def test_frontend_service_constructor_normalizes_base_url():
     assert 'function resolve_service_error_handler(fn, errorFn)' in service_source
     assert 'function notify_service_ajax_exception(e, fn, errorFn)' in service_source
     assert 'function build_service_json_ajax_options(base_url, callName, data, fn, errorFn)' in service_source
+    assert 'function forward_service_response_with_params(fn, params)' in service_source
     assert 'this.base_url = normalize_service_base_url(base_url);' in service_source
 
 
@@ -1576,11 +1577,12 @@ def test_direct_service_methods_preserve_response_handlers():
     assert re.search(r'\berror\s*:\s*errorFn\b', service_source)
     assert re.search(r'addEventListener\(\s*[\'"]progress[\'"]\s*,\s*progressFn\s*,\s*false\s*\)', service_source)
     assert_js_contains(schema_body, 'make_service_get_call(thisService.base_url, "get_dataset_schema",')
-    assert 'function(res){fn(res, params);}' in schema_body
+    assert 'forward_service_response_with_params(fn, params)' in schema_body
+    assert 'function(res){fn(res, params);}' in service_source
     assert re.search(r'make_service_get_call\([\s\S]*errorFn\)', schema_body)
     assert_js_contains(header_body, 'make_service_get_call(thisService.base_url, "get_dataset_header",')
     assert re.search(r'make_service_get_call\([\s\S]*fn,\s*fn\)', header_body)
-    assert 'function(res){fn(res, params);}' in append_body
+    assert 'forward_service_response_with_params(fn, params)' in append_body
     assert re.search(r'make_ajax_call\("append_file_to_dataset"[\s\S]*errorFn\)', append_body)
     assert_js_contains(rmf_body, 'make_service_get_call(thisService.base_url, "apply_rmf_file_to_dataset",')
     assert re.search(r'make_service_get_call\([\s\S]*fn,\s*fn\)', rmf_body)

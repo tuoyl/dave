@@ -93,6 +93,11 @@ function build_service_json_ajax_options(base_url, callName, data, fn, errorFn) 
 }
 
 
+function forward_service_response_with_params(fn, params) {
+  return function(res){fn(res, params);};
+}
+
+
 function Service (base_url) {
 
   var thisService = this;
@@ -112,7 +117,7 @@ function Service (base_url) {
     return make_service_get_call(thisService.base_url,
                                  "get_dataset_schema",
                                  { filename: filename },
-                                 function(res){fn(res, params);},
+                                 forward_service_response_with_params(fn, params),
                                  errorFn);
   };
 
@@ -127,7 +132,7 @@ function Service (base_url) {
   this.append_file_to_dataset  = function ( filename, nextfile, fn, errorFn, params ) {
     return thisService.make_ajax_call("append_file_to_dataset",
                                       { filename: filename, nextfile: nextfile },
-                                        function(res){fn(res, params);},
+                                        forward_service_response_with_params(fn, params),
                                         errorFn);
   };
 
