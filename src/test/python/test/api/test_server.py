@@ -135,6 +135,32 @@ def test_create_app_isolated_instance_registers_routes_and_json_errors():
     )
 
 
+def test_run_server_starts_gevent_and_flask_app(monkeypatch):
+    calls = []
+
+    class FakeApp(object):
+        def run(self, **kwargs):
+            calls.append(("run", kwargs))
+            return "ran"
+
+    fake_app = FakeApp()
+
+    def start(port, flask_app):
+        calls.append(("start", port, flask_app))
+
+    monkeypatch.setattr(server.GeHelper, "start", start)
+    monkeypatch.setattr(server, "server_port", 6789)
+    monkeypatch.setattr(CONFIG, "DEBUG_MODE", True)
+
+    result = server.run_server(fake_app)
+
+    assert result == "ran"
+    assert calls == [
+        ("start", 6789, fake_app),
+        ("run", {"debug": True, "threaded": True}),
+    ]
+
+
 def test_http_error_handler_returns_json_when_primary_response_fails(monkeypatch):
     app = create_app(testing=True)
 

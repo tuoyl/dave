@@ -493,8 +493,12 @@ def register_error_handlers(flask_app):
         flask_app.register_error_handler(error, http_error_handler)
 
 
+def run_server(flask_app=app):
+    GeHelper.start(server_port, flask_app)
+    return flask_app.run(debug=CONFIG.DEBUG_MODE, threaded=True)
+
+
 register_error_handlers(app)
 
 if __name__ == '__main__':
-    GeHelper.start(server_port, app)
-    app.run(debug=CONFIG.DEBUG_MODE, threaded=True)  # Use app.run(host='0.0.0.0') for listen on all interfaces
+    run_server(app)
