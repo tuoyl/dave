@@ -7,9 +7,10 @@ Date: 2026-06-12
 - Added `smoke-frontend-plot` as a Phase 4 smoke check.
 - The smoke launches Electron with a hidden `BrowserWindow`, loads the legacy
   `config.js`, `plotter.js`, `plot.js`, `plotWithSettings.js`, `lcPlot.js`,
-  `pdsPlot.js`, `freqRangePlot.js`, `profilePlot.js`, `confidencePlot.js`,
-  and `pulseSearchPlot.js` scripts in the renderer, and injects controlled
-  jQuery, Plotly-adjacent, logging, and tab lookup globals.
+  `pdsPlot.js`, `freqRangePlot.js`, `dynSpPlot.js`, `phPlot.js`,
+  `profilePlot.js`, `confidencePlot.js`, and `pulseSearchPlot.js` scripts in
+  the renderer, and injects controlled jQuery, Plotly-adjacent, logging, and
+  tab lookup globals.
 - Verifies representative `Plot.getPlotlyConfig` behavior for:
   - 2D scatter/line payload generation with error bars;
   - log-axis preparation;
@@ -25,6 +26,10 @@ Date: 2026-06-12
     payload generation;
   - `PDSPlot` error-bar propagation and frequency-weighted label generation;
   - `FreqRangePlot` selected-frequency exclusion shape payload generation.
+- Expanded the smoke to cover representative timing visualization payloads:
+  - `DynSpPlot` 2D heatmap z-matrix generation and 3D log-axis surface
+    payload generation;
+  - `PhPlot` phaseogram heatmap payload generation and guide-line overlays.
 - Added the smoke to `package.json`, the Phase 4 aggregate smoke runner, preload
   IPC allowlist synchronization, and the testing acceptance harness.
 - Did not change production frontend or backend behavior.
@@ -62,7 +67,7 @@ git diff --check
 - The smoke uses controlled jQuery and helper globals. It does not drive full
   tab panels, Plotly rendering, real hover/selection events, upload controls, or
   complete analysis workflows.
-- Specialized plot subclasses with heavier tab-panel, selector, fit-model, or
-  settings interactions remain covered by static frontend contracts and
-  backend/API response contracts until dedicated renderer or workflow smokes are
-  added.
+- Specialized plot subclasses with heavier tab-panel, selector, fit-model,
+  color-scale editor, or settings interactions remain covered by static
+  frontend contracts and backend/API response contracts until dedicated renderer
+  or workflow smokes are added.

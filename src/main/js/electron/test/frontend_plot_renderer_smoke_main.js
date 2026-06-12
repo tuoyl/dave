@@ -21,6 +21,8 @@ var plotWithSettingsSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'plo
 var lcPlotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'lcPlot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
 var pdsPlotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'pdsPlot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
 var freqRangePlotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'freqRangePlot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
+var dynSpPlotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'dynSpPlot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
+var phPlotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'phPlot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
 var profilePlotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'profilePlot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
 var confidencePlotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'confidencePlot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
 var pulseSearchPlotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'pulseSearchPlot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
@@ -59,6 +61,7 @@ function rendererHarnessScript() {
     '  JQueryElement.prototype.find = function() { return new JQueryElement(""); };',
     '  JQueryElement.prototype.length = 0;',
     '  JQueryElement.prototype.click = function(callback) { this.clickCallback = callback; return this; };',
+    '  JQueryElement.prototype.unbind = function() { return this; };',
     '  JQueryElement.prototype.remove = function() { this.removed = true; return this; };',
     '  JQueryElement.prototype.html = function(value) { this.htmlValue = value; return this; };',
     '  JQueryElement.prototype.append = function(value) { this.childNodes.push(value); return this; };',
@@ -249,6 +252,37 @@ function rendererAssertionsScript() {
     '    ]);',
     '    assert(freqConfig.layout.shapes.length === 2, "frequency-range exclusion shape drifted");',
     '    assert(freqConfig.layout.shapes[0].x1 === 1.5, "frequency-range lower exclusion drifted");',
+    '    var dynConfigObject = makeSubclassConfig("2d");',
+    '    var dynPlot = new DynSpPlot("dyn", dynConfigObject, null, null, null, null, "", false);',
+    '    dynPlot.plotConfig.plotStyle = "2d";',
+    '    var dyn2dConfig = dynPlot.getPlotlyConfig([',
+    '      {values: [1, 2]},',
+    '      {values: [{values: [10, 20]}, {values: [30, 40]}]},',
+    '      {values: [100, 200]}',
+    '    ]);',
+    '    assert(dyn2dConfig.data[0].type === "heatmap", "dynsp 2d trace type drifted");',
+    '    assert(dyn2dConfig.data[0].z[1][0] === 20, "dynsp 2d z transpose drifted");',
+    '    dynPlot.plotConfig.plotStyle = "3d";',
+    '    dynPlot.plotConfig.zAxisType = "log";',
+    '    var dyn3dConfig = dynPlot.getPlotlyConfig([',
+    '      {values: [1, 2]},',
+    '      {values: [{values: [10, 20]}, {values: [30, 40]}]},',
+    '      {values: [100, 200]}',
+    '    ]);',
+    '    assert(dyn3dConfig.data[0].type === "surface", "dynsp 3d trace type drifted");',
+    '    assert(dyn3dConfig.layout.scene.zaxis.type === "log", "dynsp 3d z-axis type drifted");',
+    '    var phaseConfigObject = makeSubclassConfig("2d");',
+    '    var phasePlot = new PhPlot("phaseogram", phaseConfigObject, null, null, null, null, "", false);',
+    '    phasePlot.showLines = true;',
+    '    phasePlot.plotConfig.tmp_df = 0.1;',
+    '    var phaseConfig = phasePlot.getPlotlyConfig([',
+    '      {values: [[1, 2], [3, 4]]},',
+    '      {values: [0, 0.5]},',
+    '      {values: [10, 20]}',
+    '    ]);',
+    '    assert(phaseConfig.data[0].type === "heatmap", "phaseogram heatmap type drifted");',
+    '    assert(phaseConfig.data.length === 6, "phaseogram guide-line count drifted");',
+    '    assert(phaseConfig.layout.xaxis.range[1] === 2.0, "phaseogram line x-range drifted");',
     '    window.daveElectron.send("frontend-plot-smoke-ok");',
     '  } catch (ex) {',
     '    console.error(ex && ex.stack ? ex.stack : String(ex));',
@@ -297,6 +331,8 @@ function createSmokeWindow() {
       '<script>' + lcPlotSource + '</script>' +
       '<script>' + pdsPlotSource + '</script>' +
       '<script>' + freqRangePlotSource + '</script>' +
+      '<script>' + dynSpPlotSource + '</script>' +
+      '<script>' + phPlotSource + '</script>' +
       '<script>' + profilePlotSource + '</script>' +
       '<script>' + confidencePlotSource + '</script>' +
       '<script>' + pulseSearchPlotSource + '</script>' +
