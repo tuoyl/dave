@@ -161,6 +161,26 @@ function testSmokeTimeoutOverrideIsDocumented() {
 }
 
 
+function testDefaultSmokeChecksAreDocumented() {
+  var testingHarness = fs.readFileSync(
+    path.join(DOCS_ROOT, 'testing_acceptance_harness.md'),
+    'utf8'
+  );
+
+  SmokeRunner.DEFAULT_CHECKS.forEach(function(check) {
+    var command = 'npm --prefix src/main/js/electron run ' + check.name;
+    assert.ok(
+      testingHarness.indexOf(command) !== -1,
+      'testing harness must document command: ' + command
+    );
+    assert.ok(
+      testingHarness.indexOf('`' + check.name + '`') !== -1,
+      'testing harness must describe check: ' + check.name
+    );
+  });
+}
+
+
 function testRunSmokeChecksFailsFastWithoutPythonWhenNeeded() {
   var stdout = makeWriter();
   var stderr = makeWriter();
@@ -385,6 +405,7 @@ testDefaultCheckScriptsExist();
 testDefaultChecksMatchPackageSmokeScripts();
 testPackageTestSyntaxChecksElectronMainEntrypoint();
 testSmokeTimeoutOverrideIsDocumented();
+testDefaultSmokeChecksAreDocumented();
 testRunSmokeChecksFailsFastWithoutPythonWhenNeeded();
 testRunSmokeChecksAllowsNonPythonSubsetWithoutPython();
 testRunSmokeChecksUsesIsolatedEnvPerCheck();
