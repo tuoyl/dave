@@ -46,6 +46,6 @@ and low-`n_ave` cross-spectrum warnings.
 
 ## Known Gaps
 
-- RMS spectrum still needs broader coverage for alternate energy ranges.
+- RMS spectrum alternate energy range behavior is now covered separately.
 - Multi-interval GTIs still need a separate design decision because single-PDS
   Stingray paths can require one contiguous GTI interval.
