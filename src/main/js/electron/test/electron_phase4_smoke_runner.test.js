@@ -4,6 +4,7 @@ var path = require('path');
 
 var Package = require('../package.json');
 var SmokeRunner = require('./electron_phase4_smoke_runner');
+var TestRunner = require('./electron_test_runner');
 
 var DOCS_ROOT = path.join(__dirname, '..', '..', '..', '..', '..', 'docs');
 var AGENTS_MD = path.join(__dirname, '..', '..', '..', '..', '..', 'AGENTS.md');
@@ -140,19 +141,25 @@ function testDefaultChecksMatchPackageSmokeScripts() {
 
 
 function testPackageTestSyntaxChecksElectronMainEntrypoint() {
+  var rootDir = path.join(__dirname, '..');
+  var targets = TestRunner.syntaxCheckTargets(rootDir);
+
   assert.ok(
-    Package.scripts.test.indexOf('node --check main.js') !== -1,
-    'npm test must syntax-check the Electron main process entrypoint'
+    targets.indexOf('main.js') !== -1,
+    'electron test runner must syntax-check the Electron main process entrypoint'
   );
 }
 
 
 function testPackageTestSyntaxChecksDefaultSmokeScripts() {
+  var rootDir = path.join(__dirname, '..');
+  var targets = TestRunner.syntaxCheckTargets(rootDir);
+
   SmokeRunner.DEFAULT_CHECKS.forEach(function(check) {
-    var expected = 'node --check test/' + check.script;
+    var expected = 'test/' + check.script;
     assert.ok(
-      Package.scripts.test.indexOf(expected) !== -1,
-      'npm test must syntax-check default smoke script: ' + check.script
+      targets.indexOf(expected) !== -1,
+      'electron test runner must syntax-check default smoke script: ' + check.script
     );
   });
 }

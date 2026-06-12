@@ -187,6 +187,8 @@ npm --prefix src/main/js/electron run check-node-runtime
 
 Current `npm test` coverage:
 
+- Electron test runner syntax-check discovery for every first-party `.js` file
+  outside `node_modules`;
 - Electron configuration loading and normalization;
 - Electron BrowserWindow options, security flags, hidden-window smoke flag, and
   preload path construction;
@@ -288,8 +290,9 @@ Current Phase 4 Electron dependency baseline:
 - `electron_dependency_contract.test.js` verifies that top-level Electron
   dependencies and dev dependencies remain locked to the same versions in
   `npm-shrinkwrap.json`;
-- `electron_package_test_contract.test.js` verifies that `npm test`
-  syntax-checks every first-party Electron `.js` file outside `node_modules`;
+- `electron_package_test_contract.test.js` verifies that `npm test` runs the
+  Electron test runner, and that the runner syntax-checks every first-party
+  Electron `.js` file outside `node_modules`;
 - dependency changes must happen in dedicated slices and rerun the runtime and
   preload smoke commands.
 
