@@ -32,6 +32,7 @@ from utils.request_validation import (
     require_json_field_types,
     require_json_keys,
     require_query_args,
+    parse_bounded_positive_float,
     parse_bounded_positive_int,
     parse_float,
     parse_int,
@@ -386,7 +387,7 @@ def get_pulse_search():
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
             payload['freq_range'], payload['mode'], parse_positive_int(payload['oversampling'], 'oversampling'),
             parse_positive_int(payload['nharm'], 'nharm'), parse_positive_int(payload['nbin'], 'nbin'),
-            parse_positive_float(payload['segment_size'], 'segment_size'))
+            parse_bounded_positive_float(payload['segment_size'], 'segment_size', 100000))
 
 
 @app.route('/get_phaseogram', methods=['POST'])

@@ -36,6 +36,7 @@ Result:
 
 ## Known Gaps
 
-- Frontend contract parity for Pulse Search control bounds is still incomplete.
+- Frontend max-bound parity for Pulse Search `segment_size` is covered by
+  `2026-06-12-phase-3-pulse-search-segment-size-bounds-contract.md`.
 - Frequency-range suitability remains dataset-dependent and needs scientific
   workflow coverage before deeper validation.

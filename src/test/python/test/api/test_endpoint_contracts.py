@@ -131,6 +131,10 @@ def positive_route_float_cases():
     yield "get_pulse_search", "segment_size"
 
 
+def bounded_positive_route_float_cases():
+    yield "get_pulse_search", "segment_size", 100000
+
+
 def bounded_positive_route_integer_cases():
     for endpoint in ("get_fit_lomb_scargle_result", "get_lomb_scargle_results"):
         for field in ("nyquist_factor", "samples_per_peak"):
@@ -622,6 +626,23 @@ def test_route_contracts_reject_negative_positive_float_controls(endpoint, field
         "Invalid numeric field '%s': expected positive_float" % field,
         expected_fields=[field],
         expected_type="positive_float",
+    )
+
+
+@pytest.mark.parametrize("endpoint, field, max_value", list(bounded_positive_route_float_cases()))
+def test_route_contracts_reject_over_max_positive_float_controls(endpoint, field, max_value):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = max_value + 1
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_request_validation_error(
+        response,
+        "invalid_numeric_field",
+        "Invalid numeric field '%s': expected positive_float_range" % field,
+        expected_fields=[field],
+        expected_type="positive_float_range",
     )
 
 

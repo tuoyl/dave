@@ -616,6 +616,19 @@ def parse_positive_float(value, field_name):
     return parsed
 
 
+def parse_bounded_positive_float(value, field_name, max_value):
+    parsed = parse_positive_float(value, field_name)
+    if parsed > max_value:
+        raise RequestValidationError(
+            "Invalid numeric field '%s': expected positive_float_range" % field_name,
+            "invalid_numeric_field",
+            "json",
+            [field_name],
+            "positive_float_range",
+        )
+    return parsed
+
+
 def parse_int(value, field_name):
     return _parse_number(value, field_name, int, "integer")
 
