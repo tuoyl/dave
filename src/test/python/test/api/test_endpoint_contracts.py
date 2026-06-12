@@ -717,6 +717,17 @@ def test_json_contracts_reject_invalid_lightcurve_variance_option_values(endpoin
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(plot_config_field_schema_cases()))
+def test_json_contracts_reject_empty_plot_config_lists(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = []
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field, "plot_config_list")
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(plot_config_field_schema_cases()))
 def test_json_contracts_reject_plot_configs_without_required_keys(endpoint, field, expected_schema):
     client = get_test_client()
     payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()

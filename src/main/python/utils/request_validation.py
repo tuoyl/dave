@@ -263,6 +263,9 @@ def _validate_filter_list(value, field_name):
 def _validate_plot_config_list(value, field_name):
     supported_plot_classes = ("LcPlot",)
 
+    if not value:
+        _raise_invalid_json_field_schema(field_name, "plot_config_list")
+
     for index, plot_config in enumerate(value):
         item_path = "%s[%s]" % (field_name, index)
         if not isinstance(plot_config, dict):
