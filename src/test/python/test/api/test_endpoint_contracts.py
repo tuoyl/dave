@@ -1076,6 +1076,29 @@ def test_json_contracts_reject_blank_prior_types(endpoint, field, expected_schem
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(prior_field_schema_cases()))
+def test_json_contracts_reject_empty_prior_lists(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = []
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field, "prior_list")
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(prior_field_schema_cases()))
+def test_json_contracts_reject_empty_prior_maps(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [{}]
+    field_path = "%s[0]" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "prior_map")
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(prior_field_schema_cases()))
 def test_json_contracts_reject_priors_without_required_params(endpoint, field, expected_schema):
     client = get_test_client()
     payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()

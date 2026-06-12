@@ -422,10 +422,15 @@ def _validate_prior_list(value, field_name):
         "lognormal": ("mean", "sigma"),
     }
 
+    if not value:
+        _raise_invalid_json_field_schema(field_name, "prior_list")
+
     for model_index, model_priors in enumerate(value):
         model_path = "%s[%s]" % (field_name, model_index)
         if not isinstance(model_priors, dict):
             _raise_invalid_json_field_schema(model_path, "object")
+        if not model_priors:
+            _raise_invalid_json_field_schema(model_path, "prior_map")
 
         for param_name, prior in model_priors.items():
             param_path = "%s.%s" % (model_path, param_name)
