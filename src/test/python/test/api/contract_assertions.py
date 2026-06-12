@@ -417,11 +417,19 @@ def assert_success_response_contract(endpoint, payload):
         )
     elif kind == "bulk-analysis-result":
         assert isinstance(payload, dict), "%s response must be an object" % endpoint
+        assert set(payload) == {"outdir", "plot_configs"}, (
+            "%s response has unexpected fields: %s"
+            % (endpoint, sorted(set(payload) - {"outdir", "plot_configs"}))
+        )
         assert isinstance(payload.get("outdir"), str)
         assert payload["outdir"].strip(), "%s response outdir must not be blank" % endpoint
         assert isinstance(payload.get("plot_configs"), list)
         for item in payload["plot_configs"]:
             assert isinstance(item, dict)
+            assert set(item) == {"plotId", "filenames"}, (
+                "%s response plot config has unexpected fields: %s"
+                % (endpoint, sorted(set(item) - {"plotId", "filenames"}))
+            )
             assert isinstance(item.get("plotId"), str)
             assert item["plotId"].strip(), "%s response plotId must not be blank" % endpoint
             assert isinstance(item.get("filenames"), list)
