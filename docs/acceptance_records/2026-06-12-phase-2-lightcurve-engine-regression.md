@@ -58,5 +58,6 @@ RMS-vs-countrate covariance, and phase-lag low-`n_ave` warnings.
 
 - The direct engine regression covers the current unfiltered event fixture path
   with baseline and mean-flux enabled. Filtered event input is now covered
-  separately. Future slices should add engine coverage for GTI inputs,
-  background subtraction, explicit variance options, and FITS lightcurve inputs.
+  separately. External GTI input is now covered separately. Future slices should
+  add engine coverage for background subtraction, explicit variance options,
+  and FITS lightcurve inputs.

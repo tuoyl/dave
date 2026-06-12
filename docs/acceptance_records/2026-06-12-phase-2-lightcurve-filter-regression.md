@@ -45,5 +45,6 @@ simulation, and low-`n_ave` phase-lag/cross-spectrum warnings.
 
 ## Known Gaps
 
-- Future slices should add Light curve generation coverage for GTI inputs,
-  background subtraction, explicit variance options, and FITS lightcurve inputs.
+- External GTI input is now covered separately. Future slices should add Light
+  curve generation coverage for background subtraction, explicit variance
+  options, and FITS lightcurve inputs.
