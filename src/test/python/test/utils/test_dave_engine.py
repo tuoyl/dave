@@ -496,6 +496,53 @@ def test_get_lomb_scargle_results_returns_frequency_power_grid():
     DsCache.clear()
 
 
+def test_get_lomb_scargle_results_respects_psd_normalization():
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+
+    result = DaveEngine.get_lomb_scargle_results(
+        destination,
+        "",
+        "",
+        [],
+        axis,
+        16,
+        [0.001, 0.02],
+        1,
+        "psd",
+        1,
+    )
+
+    assert len(result) == 4
+    assert [sorted(item.keys()) for item in result] == [
+        ["values"],
+        ["error_values", "values"],
+        ["values"],
+        ["values"],
+    ]
+    assert len(result[0]["values"]) == 20
+    assert len(result[1]["values"]) == 20
+    assert len(result[1]["error_values"]) == 0
+    np.testing.assert_allclose(
+        result[0]["values"][:5],
+        [0.001, 0.001992, 0.002984, 0.003976, 0.004968],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["values"][:5],
+        [0.83019, 27.65509, 10.566956, 1.135949, 3.992469],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(result[2]["values"], [1024.0])
+    assert result[3]["values"] == [""]
+
+    DsCache.clear()
+
+
 def test_get_pulse_search_returns_frequency_statistic_grid():
     DsCache.clear()
     destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")

@@ -57,5 +57,7 @@ and phase-lag low-`n_ave` warnings.
 ## Known Gaps
 
 - The direct engine regression covers the current fixture frequency-grid path.
-  Future slices should add Lomb-Scargle coverage for alternate normalization,
-  frequency-range, binning, GTI, and background inputs.
+- PSD normalization is now covered by
+  `2026-06-12-phase-2-lomb-scargle-psd-normalization-regression.md`.
+- Future slices should still add Lomb-Scargle coverage for alternate frequency
+  ranges, binning, GTI inputs, and background inputs.
