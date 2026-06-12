@@ -129,6 +129,20 @@ def test_series_list_contract_rejects_boolean_declared_numeric_values():
         assert_success_response_contract("get_power_density_spectrum", payload)
 
 
+def test_series_list_contract_rejects_non_increasing_declared_numeric_series():
+    payload = [
+        {"values": [[1.0] * 3] * 8},
+        {"values": [0.0, 0.5, 0.5, 1.0]},
+        {"values": [float(index) for index in range(9)]},
+        {"values": [0.25, 0.75, 1.25]},
+        {"values": [float(index) for index in range(8)]},
+        {"values": [0.0, 1.0]},
+    ]
+
+    with pytest.raises(AssertionError, match="values must be strictly increasing"):
+        assert_success_response_contract("get_phaseogram", payload)
+
+
 def test_series_list_contract_rejects_non_numeric_declared_numeric_error_values():
     payload = [
         {"values": []},
@@ -277,11 +291,11 @@ def test_series_list_contract_rejects_declared_numeric_matrix_row_count_drift():
 
 def test_series_list_contract_rejects_declared_series_length_relation_drift():
     payload = [
-        {"values": [[1.0] * 32] * 8},
-        {"values": [0.0] * 33},
-        {"values": [0.0] * 9},
-        {"values": [0.0] * 31},
-        {"values": [0.0] * 8},
+        {"values": [[1.0] * 31] * 8},
+        {"values": [float(index) for index in range(33)]},
+        {"values": [float(index) for index in range(9)]},
+        {"values": [float(index) for index in range(31)]},
+        {"values": [float(index) for index in range(8)]},
         {"values": [0.0, 1.0]},
     ]
 
@@ -292,10 +306,10 @@ def test_series_list_contract_rejects_declared_series_length_relation_drift():
 def test_series_list_contract_rejects_declared_matrix_dimension_drift():
     payload = [
         {"values": [[1.0] * 31] * 8},
-        {"values": [0.0] * 33},
-        {"values": [0.0] * 9},
-        {"values": [0.0] * 32},
-        {"values": [0.0] * 8},
+        {"values": [float(index) for index in range(33)]},
+        {"values": [float(index) for index in range(9)]},
+        {"values": [float(index) for index in range(32)]},
+        {"values": [float(index) for index in range(8)]},
         {"values": [0.0, 1.0]},
     ]
 

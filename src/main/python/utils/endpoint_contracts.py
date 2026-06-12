@@ -821,6 +821,7 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "kind": "series-list",
         "series": ("phaseogram", "phases", "times", "mean_phases", "profile", "error_dist"),
         "numeric_series": ("phases", "times", "mean_phases", "profile", "error_dist"),
+        "strictly_increasing_series": ("phases", "times", "mean_phases"),
         "numeric_matrix_series": ("phaseogram",),
         "rectangular_numeric_matrix_series": ("phaseogram",),
         "matrix_row_counts": {"phaseogram": 8},

@@ -52,6 +52,7 @@ def _assert_series_payload(endpoint, payload, contract):
     matrix_row_counts = contract.get("matrix_row_counts", {})
     matrix_dimensions = contract.get("matrix_dimensions", {})
     series_length_relations = contract.get("series_length_relations", ())
+    strictly_increasing_series = set(contract.get("strictly_increasing_series", ()))
     numeric_value_object_series = set(contract.get("numeric_value_object_series", ()))
     parameter_error_object_series = set(contract.get("parameter_error_object_series", ()))
     string_series = set(contract.get("string_series", ()))
@@ -90,6 +91,10 @@ def _assert_series_payload(endpoint, payload, contract):
                 assert all(_is_finite_number(value) for value in item["values"]), (
                     "%s series %s values must be finite" % (endpoint, index)
                 )
+                if series_name in strictly_increasing_series:
+                    assert all(
+                        left < right for left, right in zip(item["values"], item["values"][1:])
+                    ), "%s series %s values must be strictly increasing" % (endpoint, index)
             if series_name in numeric_matrix_series:
                 _assert_numeric_matrix(endpoint, index, item["values"])
             if series_name in rectangular_numeric_matrix_series:

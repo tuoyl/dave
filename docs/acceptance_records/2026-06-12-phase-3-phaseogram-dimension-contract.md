@@ -60,6 +60,6 @@ conda run -n dave-dev python tools/run_api_contract_checks.py
 
 ## Known Gaps
 
-- The contract now locks the current Phaseogram dimension relationships, but it
-  does not yet validate numerical monotonicity, physical units, or tolerances of
-  the phase/time axes.
+- Numerical monotonicity for Phaseogram axes was closed by
+  `2026-06-12-phase-3-strictly-increasing-series-contract.md`. Physical units
+  and tolerances remain future work.
