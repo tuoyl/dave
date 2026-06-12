@@ -4,20 +4,7 @@ var os = require('os');
 var path = require('path');
 
 var JavaScriptFiles = require('./js_file_helpers');
-
-
-function cleanupDirectory(directoryPath) {
-  fs.readdirSync(directoryPath).forEach(function(name) {
-    var filePath = path.join(directoryPath, name);
-    var stat = fs.statSync(filePath);
-    if (stat.isDirectory()) {
-      cleanupDirectory(filePath);
-      fs.rmdirSync(filePath);
-    } else {
-      fs.unlinkSync(filePath);
-    }
-  });
-}
+var TempDirHelpers = require('./temp_dir_helpers');
 
 
 function testFirstPartyJavaScriptFilesSkipsNodeModulesAndNonJavaScriptFiles() {
@@ -44,8 +31,7 @@ function testFirstPartyJavaScriptFilesSkipsNodeModulesAndNonJavaScriptFiles() {
 
     assert.deepStrictEqual(files, ['main.js', 'src/nested.js']);
   } finally {
-    cleanupDirectory(tempDir);
-    fs.rmdirSync(tempDir);
+    TempDirHelpers.removeDirectoryRecursive(tempDir);
   }
 }
 
