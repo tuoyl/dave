@@ -124,9 +124,15 @@ def test_intermediate_file_type_checks_stay_behind_stingray_compat():
     assert "from stingray.lightcurve import Lightcurve" not in source
     assert "from stingray.events import EventList" not in source
     assert "from stingray.crossspectrum import Crossspectrum" not in source
+    assert "from hendrics.io import save_lcurve" not in source
+    assert "from hendrics.io import save_events" not in source
+    assert "from hendrics.io import save_pds" not in source
+    assert "from hendrics.io import get_file_type" not in source
     assert "is_lightcurve" in source
     assert "is_event_list" in source
     assert "is_cross_spectrum" in source
+    assert "save_intermediate_object" in source
+    assert "load_intermediate_object" in source
 
 
 @given(text())

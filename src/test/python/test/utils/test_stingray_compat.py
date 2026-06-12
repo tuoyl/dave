@@ -17,6 +17,7 @@ from utils.stingray_compat import (
     is_event_list,
     is_lightcurve,
     join_gti_intervals,
+    load_intermediate_object,
     make_averaged_cross_spectrum,
     make_covariance_spectrum,
     make_cross_spectrum,
@@ -29,6 +30,7 @@ from utils.stingray_compat import (
     make_psd_log_likelihood,
     make_psd_parameter_estimator,
     make_psd_posterior,
+    save_intermediate_object,
     simulate_lightcurve_from_model,
 )
 
@@ -79,6 +81,26 @@ def test_stingray_type_helpers_classify_adapter_objects():
     assert not is_lightcurve(event_list)
     assert is_cross_spectrum(cross_spectrum)
     assert not is_cross_spectrum(lightcurve)
+
+
+def test_intermediate_object_helpers_save_and_load_lightcurve(tmp_path):
+    filename = str(tmp_path / "adapter_lc.p")
+    lightcurve = make_lightcurve(np.arange(0.5, 8.5), np.full(8, 4.0))
+
+    assert save_intermediate_object(lightcurve, filename)
+
+    loaded = load_intermediate_object(filename)
+
+    assert is_lightcurve(loaded)
+    np.testing.assert_allclose(loaded.time, lightcurve.time)
+    np.testing.assert_allclose(loaded.counts, lightcurve.counts)
+
+
+def test_intermediate_object_save_rejects_unknown_objects(tmp_path):
+    path = tmp_path / "unknown.p"
+
+    assert not save_intermediate_object(object(), str(path))
+    assert not path.exists()
 
 
 def test_gti_adapter_operations():

@@ -51,6 +51,11 @@ try:
     from hendrics.io import load_events_and_gtis as _hendrics_load_events_and_gtis
 except ImportError:  # Modern HENDRICS exposes load_events instead.
     _hendrics_load_events_and_gtis = None
+from hendrics.io import get_file_type as _get_intermediate_file_type
+from hendrics.io import load_data as _load_intermediate_data
+from hendrics.io import save_events as _save_events
+from hendrics.io import save_lcurve as _save_lcurve
+from hendrics.io import save_pds as _save_pds
 
 
 def make_event_list(time, gti=None, pi=None, energy=None):
@@ -90,6 +95,29 @@ def is_lightcurve(value):
 def is_cross_spectrum(value):
     """Return whether a value is a Stingray Crossspectrum."""
     return isinstance(value, _Crossspectrum)
+
+
+def save_intermediate_object(stingray_object, filename):
+    """Save a supported Stingray object through the selected HENDRICS API."""
+    if is_lightcurve(stingray_object):
+        _save_lcurve(stingray_object, filename)
+        return True
+    if is_event_list(stingray_object):
+        _save_events(stingray_object, filename)
+        return True
+    if is_cross_spectrum(stingray_object):
+        _save_pds(stingray_object, filename)
+        return True
+    return False
+
+
+def load_intermediate_object(filename):
+    """Load an intermediate Stingray object through the selected HENDRICS API."""
+    try:
+        _ftype, contents = _get_intermediate_file_type(filename)
+        return contents
+    except Exception:
+        return _load_intermediate_data(filename)
 
 
 def join_gti_intervals(gti_0, gti_1):

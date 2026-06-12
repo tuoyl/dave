@@ -15,7 +15,9 @@ from utils.stingray_compat import (
     is_cross_spectrum,
     is_event_list,
     is_lightcurve,
+    load_intermediate_object,
     load_events_and_gtis,
+    save_intermediate_object,
 )
 
 import utils.dataset_cache as DsCache
@@ -390,15 +392,7 @@ def get_stingray_object(destination, time_offset=0):
 
 def save_to_intermediate_file(stingray_object, fname):
     """Save Stingray object to intermediate file."""
-    from hendrics.io import save_lcurve, save_events, save_pds
-    if is_lightcurve(stingray_object):
-        save_lcurve(stingray_object, fname)
-    elif is_event_list(stingray_object):
-        save_events(stingray_object, fname)
-    # This also work for Powerspectrum and AveragedCrosspowerspectrum, clearly
-    elif is_cross_spectrum(stingray_object):
-        save_pds(stingray_object, fname)
-    else:
+    if not save_intermediate_object(stingray_object, fname):
         logging.error("save_to_intermediate_file: Unknown object type: %s" % type(stingray_object).__name__)
         return False
 
@@ -408,14 +402,9 @@ def save_to_intermediate_file(stingray_object, fname):
 def load_dataset_from_intermediate_file(fname):
     """Save Stingray object to intermediate file."""
 
-    from hendrics.io import get_file_type
-
     # This will return an EventList, a light curve, a Powerspectrum, ...
     # depending on the contents of the file
-    try:
-        ftype, contents = get_file_type(fname)
-    except:
-        contents = load_data(fname)
+    contents = load_intermediate_object(fname)
 
     if is_lightcurve(contents):
         return DataSet.get_lightcurve_dataset_from_stingray_Lightcurve(contents)
