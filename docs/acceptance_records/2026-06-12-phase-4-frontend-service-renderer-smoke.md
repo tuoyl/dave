@@ -10,6 +10,7 @@
   - `make_ajax_call` URL and success/error callback wiring;
   - upload form URL and progress callback registration;
   - dataset-header GET callback reuse;
+  - JSON request wrapper endpoint, callback, and payload forwarding;
   - SSE message forwarding.
 - Added IPC bridge allowlist entries used only by the smoke.
 - A later preload bridge meta-test reads the renderer smoke main file and keeps
@@ -35,6 +36,8 @@ Result:
 
 This gives the Service callback contract a real Electron renderer smoke path in
 addition to the static Python source checks and the Node VM unit harness.
+The JSON wrapper coverage was expanded in
+`2026-06-12-phase-4-frontend-service-renderer-json-wrappers.md`.
 
 ## Known Gaps
 
