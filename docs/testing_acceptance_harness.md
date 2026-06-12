@@ -163,6 +163,7 @@ The current aggregate phases are:
 - `science-runner-tests`
 - `model-regressions`
 - `utils-regressions`
+- `science-api-route-contracts`
 
 Long-term target command after the scientific test package is split out:
 

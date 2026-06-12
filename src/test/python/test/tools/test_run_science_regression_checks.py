@@ -4,6 +4,7 @@ import os
 import subprocess
 
 from tools.run_science_regression_checks import (
+    SCIENCE_API_TEST_MODULES,
     SCIENCE_REGRESSION_CHECKS,
     SCIENCE_WORKFLOW_COVERAGE,
     Check,
@@ -67,6 +68,7 @@ def test_science_regression_checks_include_expected_phases():
         "science-runner-tests",
         "model-regressions",
         "utils-regressions",
+        "science-api-route-contracts",
     ]
 
 
@@ -117,6 +119,25 @@ def test_compile_phase_covers_core_science_modules():
     assert "src/main/python/model/dataset.py" in compile_paths
 
 
+def test_compile_phase_covers_science_api_route_contract_tests():
+    compile_check = SCIENCE_REGRESSION_CHECKS[0]
+    compile_paths = set(compile_check.args[2:])
+
+    assert set(SCIENCE_API_TEST_MODULES).issubset(compile_paths)
+
+
+def test_science_runner_executes_science_api_route_contract_tests():
+    route_contract_check = SCIENCE_REGRESSION_CHECKS[-1]
+
+    assert route_contract_check.name == "science-api-route-contracts"
+    assert route_contract_check.args == (
+        "-m",
+        "pytest",
+        "src/test/python/test/api/test_server.py",
+        "-q",
+    )
+
+
 def test_science_workflow_inventory_matches_testing_harness_matrix():
     assert tuple(workflow.name for workflow in SCIENCE_WORKFLOW_COVERAGE) == documented_science_workflows()
 
@@ -145,12 +166,11 @@ def test_bootstrap_workflow_inventory_includes_simulator_adapter_coverage():
 
 def test_science_workflow_inventory_references_current_test_files():
     current_test_paths = set(science_test_files())
-    api_contract_paths = {"src/test/python/test/api/test_server.py"}
     unexpected_paths = []
 
     for workflow in SCIENCE_WORKFLOW_COVERAGE:
         for test_path in workflow.test_paths:
-            if test_path not in current_test_paths and test_path not in api_contract_paths:
+            if test_path not in current_test_paths and test_path not in SCIENCE_API_TEST_MODULES:
                 unexpected_paths.append("%s: %s" % (workflow.name, test_path))
 
     assert not unexpected_paths

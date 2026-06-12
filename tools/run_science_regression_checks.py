@@ -44,6 +44,9 @@ SCIENCE_HELPER_MODULES = (
     "src/main/python/utils/model_helper.py",
     "src/main/python/utils/stingray_compat.py",
 )
+SCIENCE_API_TEST_MODULES = (
+    "src/test/python/test/api/test_server.py",
+)
 SCIENCE_WORKFLOW_COVERAGE: Tuple[WorkflowCoverage, ...] = (
     WorkflowCoverage(
         "FITS events reading",
@@ -241,7 +244,12 @@ def tools_test_files() -> Tuple[str, ...]:
 def science_compile_paths() -> Tuple[str, ...]:
     return (
         "tools/run_science_regression_checks.py",
-    ) + SCIENCE_HELPER_MODULES + science_test_files() + tools_test_files()
+    ) + (
+        SCIENCE_HELPER_MODULES
+        + science_test_files()
+        + SCIENCE_API_TEST_MODULES
+        + tools_test_files()
+    )
 
 
 SCIENCE_REGRESSION_CHECKS: Tuple[Check, ...] = (
@@ -260,6 +268,10 @@ SCIENCE_REGRESSION_CHECKS: Tuple[Check, ...] = (
     Check(
         "utils-regressions",
         ("-m", "pytest", "src/test/python/test/utils", "-q"),
+    ),
+    Check(
+        "science-api-route-contracts",
+        ("-m", "pytest", "src/test/python/test/api/test_server.py", "-q"),
     ),
 )
 
