@@ -45,6 +45,24 @@ def write_event_file_with_backscale(source_path, path, backscale, step=None):
     return str(path)
 
 
+def write_time_shifted_event_file(source_path, path, shift):
+    with fits.open(source_path) as hdulist:
+        hdulist["EVENTS"].data["TIME"] += shift
+        original_tstart = float(
+            hdulist["EVENTS"].header.get("TSTART", hdulist["EVENTS"].data["TIME"][0] - shift)
+        )
+        original_tstop = float(
+            hdulist["EVENTS"].header.get("TSTOP", hdulist["EVENTS"].data["TIME"][-1] - shift)
+        )
+        hdulist["EVENTS"].header["TSTART"] = original_tstart + shift
+        hdulist["EVENTS"].header["TSTOP"] = original_tstop + shift
+        gti_name = "GTI" if "GTI" in hdulist else "STDGTI"
+        hdulist[gti_name].data["START"] += shift
+        hdulist[gti_name].data["STOP"] += shift
+        hdulist.writeto(str(path))
+    return str(path)
+
+
 def write_truncated_lightcurve_file(source_path, path, rows):
     with fits.open(source_path) as hdulist:
         hdulist["RATE"].data = hdulist["RATE"].data[:rows]
@@ -117,6 +135,44 @@ def test_get_divided_lightcurve_ds(s):
     if FileUtils.is_valid_file(destination):
         result = DaveEngine.get_divided_lightcurve_ds(destination, destination, "", "")
         assert len(result) > 0
+
+
+def test_append_file_to_dataset_joins_shifted_event_file(tmp_path):
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    next_destination = write_time_shifted_event_file(
+        destination,
+        tmp_path / "shifted.evt",
+        shift=2048.0,
+    )
+
+    cache_key = DaveEngine.append_file_to_dataset(destination, next_destination)
+    dataset, _ = DaveReader.get_file_dataset(cache_key)
+
+    assert cache_key
+    assert DsCache.contains(cache_key)
+    assert dataset is not None
+    assert sorted(dataset.tables.keys()) == ["EVENTS", "GTI"]
+    event_times = dataset.tables["EVENTS"].columns["TIME"].values
+    event_pha = dataset.tables["EVENTS"].columns["PHA"].values
+    gti_start = dataset.tables["GTI"].columns["START"].values
+    gti_stop = dataset.tables["GTI"].columns["STOP"].values
+    assert len(event_times) == 1998
+    assert len(event_pha) == 1998
+    np.testing.assert_allclose(
+        event_times[:5],
+        [0.0, 1.238438, 1.548233, 2.553081, 3.192244],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        event_times[-5:],
+        [3065.260066, 3065.681443, 3065.721777, 3065.783001, 3071.351532],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(gti_start, [-0.236356, 2047.763644], rtol=1e-6, atol=1e-6)
+    np.testing.assert_allclose(gti_stop, [1024.763644, 3072.763644], rtol=1e-6, atol=1e-6)
+
+    DsCache.clear()
 
 
 @given(text(min_size=1))

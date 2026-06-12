@@ -421,6 +421,8 @@ def add_time_offset_to_dataset(dataset, time_offset):
 
         hdutable = get_hdutable_from_dataset(dataset)
         if hdutable:
-            hdutable.columns[CONFIG.TIME_COLUMN].values = hdutable.columns[CONFIG.TIME_COLUMN].values + time_offset
+            hdutable.columns[CONFIG.TIME_COLUMN].values = (
+                np.asarray(hdutable.columns[CONFIG.TIME_COLUMN].values) + time_offset
+            )
 
     return dataset

@@ -51,6 +51,7 @@ Results:
 ## Residual Risk
 
 - This slice appends the same event fixture to itself to verify response and
-  cache behavior. Later scientific regression tests should cover appending
-  distinct files, time offsets, incompatible types, and light curve bin-size
-  mismatches.
+  cache behavior. Distinct shifted event-file append behavior is now covered by
+  `2026-06-12-phase-2-append-shifted-event-regression.md`. Incompatible types
+  and light curve bin-size mismatches remain future append-file regression
+  slices.
