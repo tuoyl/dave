@@ -147,6 +147,36 @@ function testBuildLogTailPlan() {
 }
 
 
+function testBuildPythonServerArgsUsesDefaults() {
+  assert.deepStrictEqual(
+    Runtime.buildPythonServerArgs({
+      pythonPath: '/opt/dave/server.py',
+    }, '5000'),
+    ['/opt/dave/server.py', '.', '..', '5000', 'PY_ENV']
+  );
+}
+
+
+function testBuildPythonServerArgsAcceptsOverrides() {
+  assert.deepStrictEqual(
+    Runtime.buildPythonServerArgs({
+      pythonPath: '/opt/dave/server.py',
+    }, '6789', {
+      logPath: '/tmp/dave/flaskserver.log',
+      scriptDir: '/opt/dave/src/main/python',
+      buildVersion: 'dev-build',
+    }),
+    [
+      '/opt/dave/server.py',
+      '/tmp/dave',
+      '/opt/dave/src/main/python',
+      '6789',
+      'dev-build',
+    ]
+  );
+}
+
+
 function testBuildPythonLaunchPlan() {
   var plan = Runtime.buildServerLaunchPlan({
     pythonUrl: 'http://localhost:5000',
@@ -449,6 +479,8 @@ testEnsureDirectoryExistsReturnsExistingDirectory();
 testEnsureDirectoryExistsCreatesNestedDirectory();
 testEnsureDirectoryExistsRejectsFilePath();
 testBuildLogTailPlan();
+testBuildPythonServerArgsUsesDefaults();
+testBuildPythonServerArgsAcceptsOverrides();
 testBuildPythonLaunchPlan();
 testBuildEnvironmentLaunchPlan();
 testBuildDisabledLaunchPlan();

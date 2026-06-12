@@ -193,7 +193,11 @@ function plotDataPayload() {
     bck_filename: '',
     gti_filename: '',
     filters: [],
-    styles: { type: 'scatter' },
+    styles: {
+      type: 'scatter',
+      labels: ['TIME', 'PI', 'ENERGY'],
+      title: 'Events',
+    },
     axis: eventAxis(),
   };
 }

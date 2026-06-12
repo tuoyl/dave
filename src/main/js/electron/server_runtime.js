@@ -138,6 +138,18 @@ function buildLogTailPlan(logFilePath, logFileExists) {
 }
 
 
+function buildPythonServerArgs(config, port, options) {
+  var opts = options || {};
+  return [
+    config.pythonPath,
+    getLogDirectory(opts.logPath),
+    opts.scriptDir || "..",
+    port,
+    opts.buildVersion || "PY_ENV",
+  ];
+}
+
+
 function buildServerLaunchPlan(config, options) {
   var opts = options || {};
   var port = getPythonServerPort(config.pythonUrl);
@@ -157,13 +169,7 @@ function buildServerLaunchPlan(config, options) {
       mode: "python",
       port: port,
       command: opts.pythonCommand || "python",
-      args: [
-        config.pythonPath,
-        getLogDirectory(opts.logPath),
-        opts.scriptDir || "..",
-        port,
-        opts.buildVersion || "PY_ENV",
-      ],
+      args: buildPythonServerArgs(config, port, opts),
       processName: "Python",
     };
   }
@@ -375,6 +381,7 @@ module.exports = {
   buildConnectionRetryLogMessage: buildConnectionRetryLogMessage,
   buildConnectionFailureAction: buildConnectionFailureAction,
   buildLogTailPlan: buildLogTailPlan,
+  buildPythonServerArgs: buildPythonServerArgs,
   directoryExists: directoryExists,
   ensureDirectoryExists: ensureDirectoryExists,
   buildLocalFileUrl: buildLocalFileUrl,
