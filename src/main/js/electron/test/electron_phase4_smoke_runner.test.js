@@ -181,6 +181,37 @@ function testDefaultChecksIncludeFrontendPlotSmoke() {
 }
 
 
+function testDefaultChecksIncludeFrontendOutputPanelSmoke() {
+  var matches = SmokeRunner.DEFAULT_CHECKS.filter(function(check) {
+    return check.name === 'smoke-frontend-output-panel';
+  });
+
+  assert.strictEqual(matches.length, 1);
+  assert.strictEqual(matches[0].script, 'electron_frontend_output_panel_smoke.test.js');
+}
+
+
+function testFrontendRendererSmokeWrappersWaitForChildRunnerExit() {
+  [
+    'electron_frontend_output_panel_smoke.test.js',
+    'electron_frontend_plot_smoke.test.js',
+    'electron_frontend_service_smoke.test.js',
+  ].forEach(function(scriptName) {
+    var source = fs.readFileSync(path.join(__dirname, scriptName), 'utf8');
+
+    assert.ok(
+      source.indexOf('SmokeChildRunner.runElectronSmokeChild({') !== -1,
+      scriptName + ' must delegate to the shared Electron smoke child runner'
+    );
+    assert.strictEqual(
+      /process\.exit\([^)]*runElectronSmokeChild|process\.exit\(result\.exitCode\)/.test(source),
+      false,
+      scriptName + ' must let the child runner exit asynchronously'
+    );
+  });
+}
+
+
 function testDefaultChecksIncludeEnvironmentStartupPathErrorSmoke() {
   var matches = SmokeRunner.DEFAULT_CHECKS.filter(function(check) {
     return check.name === 'smoke-environment-startup-path-error';
@@ -528,6 +559,8 @@ testDefaultChecksIncludePortConflictSmoke();
 testDefaultChecksIncludePythonServerShutdownSmoke();
 testDefaultChecksIncludeFrontendServiceSmoke();
 testDefaultChecksIncludeFrontendPlotSmoke();
+testDefaultChecksIncludeFrontendOutputPanelSmoke();
+testFrontendRendererSmokeWrappersWaitForChildRunnerExit();
 testDefaultChecksIncludeEnvironmentStartupPathErrorSmoke();
 testDefaultChecksIncludeStartupPathErrorSmoke();
 testPythonServerSmokeVerifiesShutdownPortClosure();

@@ -26,6 +26,10 @@ var DEFAULT_CHECKS = [
     script: 'electron_environment_startup_path_error_smoke.test.js',
   },
   {
+    name: 'smoke-frontend-output-panel',
+    script: 'electron_frontend_output_panel_smoke.test.js',
+  },
+  {
     name: 'smoke-frontend-plot',
     script: 'electron_frontend_plot_smoke.test.js',
   },

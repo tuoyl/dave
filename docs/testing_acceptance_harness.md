@@ -214,6 +214,7 @@ npm --prefix src/main/js/electron run smoke-app-startup
 npm --prefix src/main/js/electron run smoke-config-error
 npm --prefix src/main/js/electron run smoke-connection-retry-limit
 npm --prefix src/main/js/electron run smoke-environment-startup-path-error
+npm --prefix src/main/js/electron run smoke-frontend-output-panel
 npm --prefix src/main/js/electron run smoke-frontend-plot
 npm --prefix src/main/js/electron run smoke-frontend-service
 npm --prefix src/main/js/electron run smoke-log-directory-conflict
@@ -294,6 +295,11 @@ with a temporary environment startup configuration whose `environment.path`
 points at a missing file while Python startup is disabled. It verifies that
 Electron reports the configuration error through the splash UI before trying to
 spawn the environment launcher.
+
+`smoke-frontend-output-panel` starts a hidden Electron renderer, loads the
+legacy output-panel script with controlled DOM/jQuery globals, and verifies plot
+append/remove, config save/restore, resize, ready-state, broadcast, drag-drop,
+and dataset-refresh behavior without starting the Python backend.
 
 `smoke-frontend-plot` starts a hidden Electron renderer, loads the legacy
 plotting scripts with controlled jQuery and Plotly globals, and verifies
