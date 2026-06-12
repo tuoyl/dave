@@ -1,3 +1,4 @@
+import ast
 import os
 import re
 
@@ -69,6 +70,31 @@ def test_stingray_and_hendrics_imports_stay_behind_adapter():
         with open(python_file) as source_file:
             if DIRECT_STINGRAY_IMPORT_PATTERN.search(source_file.read()):
                 violations.append(os.path.relpath(python_file, MAIN_PYTHON))
+
+    assert not violations
+
+
+def test_stingray_compat_imports_external_symbols_as_private_aliases():
+    compat_path = os.path.join(MAIN_PYTHON, "utils", "stingray_compat.py")
+    with open(compat_path) as source_file:
+        syntax_tree = ast.parse(source_file.read(), filename=compat_path)
+
+    violations = []
+    for node in ast.walk(syntax_tree):
+        if isinstance(node, ast.ImportFrom):
+            module_name = node.module or ""
+            if module_name.split(".")[0] not in {"stingray", "hendrics"}:
+                continue
+            for alias in node.names:
+                if alias.name == "*":
+                    violations.append("wildcard import from {0}".format(module_name))
+                elif not alias.asname or not alias.asname.startswith("_"):
+                    violations.append("{0}.{1}".format(module_name, alias.name))
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name.split(".")[0] in {"stingray", "hendrics"}:
+                    if not alias.asname or not alias.asname.startswith("_"):
+                        violations.append(alias.name)
 
     assert not violations
 
