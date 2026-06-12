@@ -49,6 +49,7 @@ def _assert_series_payload(endpoint, payload, contract):
     numeric_series = set(contract.get("numeric_series", ()))
     numeric_matrix_series = set(contract.get("numeric_matrix_series", ()))
     rectangular_numeric_matrix_series = set(contract.get("rectangular_numeric_matrix_series", ()))
+    matrix_row_counts = contract.get("matrix_row_counts", {})
     numeric_value_object_series = set(contract.get("numeric_value_object_series", ()))
     parameter_error_object_series = set(contract.get("parameter_error_object_series", ()))
     string_series = set(contract.get("string_series", ()))
@@ -88,6 +89,11 @@ def _assert_series_payload(endpoint, payload, contract):
                 _assert_numeric_matrix(endpoint, index, item["values"])
             if series_name in rectangular_numeric_matrix_series:
                 _assert_rectangular_numeric_matrix(endpoint, index, item["values"])
+            if series_name in matrix_row_counts:
+                assert len(item["values"]) == matrix_row_counts[series_name], (
+                    "%s series %s values matrix row count changed: expected %s, got %s"
+                    % (endpoint, index, matrix_row_counts[series_name], len(item["values"]))
+                )
             if series_name in numeric_value_object_series:
                 assert all(
                     isinstance(row, dict)

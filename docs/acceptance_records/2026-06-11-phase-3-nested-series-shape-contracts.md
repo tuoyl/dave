@@ -45,7 +45,7 @@ Successful `series-list` responses now fail contract assertions when:
 
 - Parameter dictionaries and fit/model result objects still need dedicated
   schema checks.
-- Matrix contracts do not yet validate row counts, rectangularity, or scientific
-  dimensions.
+- Matrix contracts now validate rectangularity and can validate declared row
+  counts. Scientific dimensions beyond declared row counts remain future work.
 - Numeric checks still do not validate finiteness, tolerances, units, or
   monotonicity.

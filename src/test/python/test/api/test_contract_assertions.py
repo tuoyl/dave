@@ -261,6 +261,20 @@ def test_series_list_contract_rejects_ragged_declared_numeric_matrix_values():
         assert_success_response_contract("get_phaseogram", payload)
 
 
+def test_series_list_contract_rejects_declared_numeric_matrix_row_count_drift():
+    payload = [
+        {"values": [[1.0]] * 7},
+        {"values": []},
+        {"values": []},
+        {"values": []},
+        {"values": []},
+        {"values": []},
+    ]
+
+    with pytest.raises(AssertionError, match="values matrix row count changed"):
+        assert_success_response_contract("get_phaseogram", payload)
+
+
 def test_series_list_contract_rejects_non_numeric_declared_numeric_value_objects():
     payload = [
         {"values": []},
