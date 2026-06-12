@@ -51,5 +51,7 @@ cross-spectrum, and phase-lag low-`n_ave` warnings.
 
 ## Known Gaps
 
-- Future Power spectrum slices should still add engine coverage for rebinning,
-  alternate normalizations, and background subtraction.
+- Frequency rebinning is now covered by
+  `2026-06-12-phase-2-power-spectrum-rebinning-regression.md`.
+- Future Power spectrum slices should still add engine coverage for alternate
+  normalizations and background subtraction.

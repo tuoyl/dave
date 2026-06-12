@@ -61,5 +61,7 @@ and phase-lag low-`n_ave` warnings.
   Leahy-normalized fixture path.
 - Averaged spectra with external GTI input are now covered by
   `2026-06-12-phase-2-power-spectrum-external-gti-regression.md`.
-- Future slices should add engine coverage for rebinning, alternate
-  normalizations, and background subtraction.
+- Frequency rebinning is now covered by
+  `2026-06-12-phase-2-power-spectrum-rebinning-regression.md`.
+- Future slices should add engine coverage for alternate normalizations and
+  background subtraction.

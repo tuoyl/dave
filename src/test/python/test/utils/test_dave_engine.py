@@ -1730,6 +1730,56 @@ def test_get_power_density_spectrum_uses_external_gti():
     DsCache.clear()
 
 
+def test_get_power_density_spectrum_rebins_frequency_grid():
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+
+    result = DaveEngine.get_power_density_spectrum(
+        destination,
+        "",
+        "",
+        [],
+        axis,
+        16,
+        1,
+        0,
+        "leahy",
+        "Sng",
+        0.004,
+    )
+
+    assert len(result) == 4
+    assert [sorted(item.keys()) for item in result] == [
+        ["values"],
+        ["error_values", "values"],
+        ["values"],
+        ["values"],
+    ]
+    np.testing.assert_allclose(
+        result[0]["values"],
+        [0.002488, 0.006488, 0.010488, 0.014488, 0.018488, 0.022488, 0.026488],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["values"],
+        [1.23879, 1.218407, 0.810068, 0.662409, 1.392959, 2.921926, 1.410859],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["error_values"],
+        [0.939939, 0.715023, 0.413839, 0.39774, 0.785841, 1.402336, 0.797979],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(result[2]["values"], [1024.0])
+    assert result[3]["values"] == [""]
+
+    DsCache.clear()
+
+
 def test_get_cross_spectrum_returns_frequency_lag_and_coherence_grid():
     DsCache.clear()
     destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
