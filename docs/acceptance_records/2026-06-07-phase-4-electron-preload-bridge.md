@@ -66,8 +66,11 @@ Results:
 
 ## Residual Risk
 
-- This still needs an actual Electron GUI smoke test to prove preload behavior
-  inside the legacy Electron runtime.
+- A real Electron preload smoke harness now exists; see
+  `2026-06-07-phase-4-electron-preload-smoke-harness.md`.
+- The smoke command still depends on a usable local Electron runtime. Full GUI
+  workflow coverage for file selection and plot interaction remains separate
+  Phase 4 work.
 - Context isolation is not enabled in this slice because Electron 1.7 predates
   modern defaults; full renderer isolation should be handled with the future
   Electron upgrade.

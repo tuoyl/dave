@@ -1,5 +1,10 @@
 var assert = require('assert');
+var fs = require('fs');
+var path = require('path');
 var PreloadBridge = require('../preload_bridge');
+
+
+var PRELOAD_SMOKE_MAIN_JS = path.join(__dirname, 'preload_smoke_main.js');
 
 
 function createFakeElectron() {
@@ -24,6 +29,20 @@ function createFakeElectron() {
       },
     },
   };
+}
+
+
+function preloadSmokeEventNames() {
+  var source = fs.readFileSync(PRELOAD_SMOKE_MAIN_JS, 'utf8');
+  var eventNames = {};
+  var matches;
+  var pattern = /preload-smoke-[a-z-]+/g;
+
+  while ((matches = pattern.exec(source)) !== null) {
+    eventNames[matches[0]] = true;
+  }
+
+  return Object.keys(eventNames).sort();
 }
 
 
@@ -59,6 +78,17 @@ function testAllowedIpcEventsIncludePreloadSmokeEvents() {
     'preload-smoke-ok',
   ].forEach(function(eventName) {
     assert.strictEqual(PreloadBridge.isAllowedIpcEvent(eventName), true);
+  });
+}
+
+
+function testPreloadSmokeEventsMatchBridgeAllowlist() {
+  preloadSmokeEventNames().forEach(function(eventName) {
+    assert.strictEqual(
+      PreloadBridge.isAllowedIpcEvent(eventName),
+      true,
+      eventName + ' must be allowed by preload bridge'
+    );
   });
 }
 
@@ -106,6 +136,7 @@ function testInstallUsesContextBridgeWhenAvailable() {
 testCreateDaveElectronApi();
 testAllowedIpcEventsIncludeRendererEvents();
 testAllowedIpcEventsIncludePreloadSmokeEvents();
+testPreloadSmokeEventsMatchBridgeAllowlist();
 testRejectsUnsupportedIpcEvent();
 testInstallFallsBackToWindowApi();
 testInstallUsesContextBridgeWhenAvailable();
