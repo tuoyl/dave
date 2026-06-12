@@ -938,6 +938,60 @@ def test_get_phase_lag_spectrum_respects_frequency_range(tmp_path):
     DsCache.clear()
 
 
+def test_get_phase_lag_spectrum_preserves_legacy_background_noop_behavior(tmp_path):
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    rmf_destination = write_minimal_rmf_file(tmp_path / "minimal.rmf")
+    bck_destination = write_decimated_event_background(
+        destination,
+        tmp_path / "background.evt",
+        step=4,
+    )
+    DaveEngine.apply_rmf_file_to_dataset(destination, rmf_destination, "PHA")
+    DaveEngine.apply_rmf_file_to_dataset(bck_destination, rmf_destination, "PHA")
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+
+    without_background = DaveEngine.get_phase_lag_spectrum(
+        destination,
+        "",
+        "",
+        [],
+        axis,
+        16,
+        1,
+        128,
+        "leahy",
+        "Sng",
+        0,
+        [0.001, 0.02],
+        [0, 1024],
+        4,
+    )
+    with_background = DaveEngine.get_phase_lag_spectrum(
+        destination,
+        bck_destination,
+        "",
+        [],
+        axis,
+        16,
+        1,
+        128,
+        "leahy",
+        "Sng",
+        0,
+        [0.001, 0.02],
+        [0, 1024],
+        4,
+    )
+
+    assert_result_sections_allclose(with_background, without_background)
+
+    DsCache.clear()
+
+
 def test_get_dynamical_spectrum_returns_filtered_frequency_grid():
     DsCache.clear()
     destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
