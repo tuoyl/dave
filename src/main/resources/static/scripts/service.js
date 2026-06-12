@@ -71,6 +71,16 @@ function make_service_event_source_subscription(base_url, callName, fn) {
 }
 
 
+function resolve_service_error_handler(fn, errorFn) {
+  return isNull(errorFn) ? fn : errorFn;
+}
+
+
+function notify_service_ajax_exception(e, fn, errorFn) {
+  resolve_service_error_handler(fn, errorFn)({ "error" : e });
+}
+
+
 function Service (base_url) {
 
   var thisService = this;
@@ -130,14 +140,10 @@ function Service (base_url) {
          data: JSON.stringify(data, null, '\t'),
          contentType: 'application/json;charset=UTF-8',
          success: fn,
-         error: isNull(errorFn) ? fn : errorFn
+         error: resolve_service_error_handler(fn, errorFn)
       });
     } catch (e) {
-      if (isNull(errorFn)) {
-        fn({ "error" : e });
-      } else {
-        errorFn({ "error" : e });
-      }
+      notify_service_ajax_exception(e, fn, errorFn);
       return null;
     }
   };

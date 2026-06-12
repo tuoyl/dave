@@ -198,6 +198,24 @@ function testMakeAjaxCallForwardsSynchronousAjaxExceptionToErrorFn() {
 }
 
 
+function testMakeAjaxCallForwardsSynchronousAjaxExceptionToSuccessFnWhenErrorFnIsMissing() {
+  var ajaxError = new Error('ajax failed before request');
+  var seenError = null;
+  var harness = loadServiceHarness({
+    ajax: function() {
+      throw ajaxError;
+    },
+  });
+
+  var result = harness.service.make_ajax_call('get_plot_data', {filename: 'x.evt'}, function(response) {
+    seenError = response.error;
+  });
+
+  assert.strictEqual(result, null);
+  assert.strictEqual(seenError, ajaxError);
+}
+
+
 function testUploadFormDataWiresCallbacksAndProgress() {
   var harness = loadServiceHarness();
   var formData = {fixture: 'form-data'};
@@ -436,6 +454,7 @@ testMakeAjaxCallLogsRequestPayload();
 testMakeAjaxCallLogsXValuesPayloadSummary();
 testMakeAjaxCallDoesNotLogNullPayload();
 testMakeAjaxCallForwardsSynchronousAjaxExceptionToErrorFn();
+testMakeAjaxCallForwardsSynchronousAjaxExceptionToSuccessFnWhenErrorFnIsMissing();
 testUploadFormDataWiresCallbacksAndProgress();
 testDatasetSchemaWrapperForwardsParamsOnSuccessAndErrorFnOnFailure();
 testDatasetHeaderWrapperUsesSameCallbackForSuccessAndFailure();

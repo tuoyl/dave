@@ -1421,6 +1421,8 @@ def test_frontend_service_constructor_normalizes_base_url():
     assert 'function make_service_get_call(base_url, callName, data, fn, errorFn)' in service_source
     assert 'function make_service_form_upload(base_url, callName, successFn, progressFn, errorFn, formData)' in service_source
     assert 'function make_service_event_source_subscription(base_url, callName, fn)' in service_source
+    assert 'function resolve_service_error_handler(fn, errorFn)' in service_source
+    assert 'function notify_service_ajax_exception(e, fn, errorFn)' in service_source
     assert 'this.base_url = normalize_service_base_url(base_url);' in service_source
 
 
@@ -1540,14 +1542,16 @@ def test_plot_style_type_contract_matches_generic_frontend_plot_branches():
 
 
 def test_make_ajax_call_response_callbacks_are_preserved():
-    method_body = get_service_method_body(get_service_source(), "make_ajax_call")
+    service_source = get_service_source()
+    method_body = get_service_method_body(service_source, "make_ajax_call")
 
     assert 'JSON.stringify(format_service_log_payload(data))' in method_body
     assert 'url : build_service_url(thisService.base_url, callName)' in method_body
     assert re.search(r'\bsuccess\s*:\s*fn\b', method_body)
-    assert re.search(r'\berror\s*:\s*isNull\(errorFn\)\s*\?\s*fn\s*:\s*errorFn\b', method_body)
-    assert 'fn({ "error" : e });' in method_body
-    assert 'errorFn({ "error" : e });' in method_body
+    assert re.search(r'\berror\s*:\s*resolve_service_error_handler\(fn,\s*errorFn\)', method_body)
+    assert 'return isNull(errorFn) ? fn : errorFn;' in service_source
+    assert 'notify_service_ajax_exception(e, fn, errorFn);' in method_body
+    assert 'resolve_service_error_handler(fn, errorFn)({ "error" : e });' in service_source
     assert re.search(r'return\s+null\s*;', method_body)
 
 
