@@ -12,6 +12,8 @@
   - point to existing static icon assets;
   - write artifacts to `../../../../build`.
 - Verifies `electron-packager` remains declared as a package dependency.
+- A later package contract also verifies the L6 release build commands remain
+  documented in `docs/testing_acceptance_harness.md`.
 - Did not run packaging or change production runtime behavior.
 
 ## Commands
