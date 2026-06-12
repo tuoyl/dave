@@ -185,7 +185,7 @@ Current `npm test` coverage:
 - Electron Python server URL validation before startup;
 - Electron child-process environment cleanup for smoke runners;
 - Python server startup plan construction;
-- built-in HTTP client success and non-2xx behavior;
+- built-in HTTP client success, non-2xx, callback, and timeout behavior;
 - port availability and port-conflict detection.
 
 These helper checks do not replace a full GUI smoke test.
