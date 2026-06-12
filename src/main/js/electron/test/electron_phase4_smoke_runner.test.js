@@ -108,6 +108,14 @@ function testDefaultChecksMatchPackageSmokeScripts() {
 }
 
 
+function testPackageTestSyntaxChecksElectronMainEntrypoint() {
+  assert.ok(
+    Package.scripts.test.indexOf('node --check main.js') !== -1,
+    'npm test must syntax-check the Electron main process entrypoint'
+  );
+}
+
+
 function testRunSmokeChecksFailsFastWithoutPython() {
   var stdout = makeWriter();
   var stderr = makeWriter();
@@ -186,6 +194,7 @@ testListSmokeChecksPrintsConfiguredCheckNames();
 testDefaultChecksHaveUniqueNames();
 testDefaultCheckScriptsExist();
 testDefaultChecksMatchPackageSmokeScripts();
+testPackageTestSyntaxChecksElectronMainEntrypoint();
 testRunSmokeChecksFailsFastWithoutPython();
 testRunSmokeChecksUsesIsolatedEnvPerCheck();
 
