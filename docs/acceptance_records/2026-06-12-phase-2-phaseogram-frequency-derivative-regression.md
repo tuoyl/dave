@@ -51,5 +51,7 @@ cross-spectrum, and phase-lag low-`n_ave` warnings.
 
 - Binary time-delay correction is now covered by
   `2026-06-12-phase-2-phaseogram-binary-correction-regression.md`.
-- Future slices should still add Phaseogram engine coverage for GTIs and
-  background inputs.
+- External GTI filtering is now covered by
+  `2026-06-12-phase-2-phaseogram-external-gti-regression.md`.
+- Future slices should still add Phaseogram engine coverage or documented
+  compatibility behavior for background inputs.

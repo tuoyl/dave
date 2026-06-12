@@ -850,6 +850,72 @@ def test_get_phaseogram_applies_binary_time_delay_correction():
     DsCache.clear()
 
 
+def test_get_phaseogram_applies_external_gti_dataset():
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    gti_destination = FileUtils.get_destination(TEST_RESOURCES, "test_Gtis.evt")
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+
+    result = DaveEngine.get_phaseogram(
+        destination,
+        "",
+        gti_destination,
+        [],
+        axis,
+        16,
+        0.01,
+        16,
+        8,
+        0,
+        0,
+    )
+
+    assert len(result) == 6
+    assert [sorted(item.keys()) for item in result] == [["values"]] * 6
+    assert len(result[0]["values"]) == 8
+    assert [len(row) for row in result[0]["values"]] == [32] * 8
+    assert len(result[1]["values"]) == 33
+    assert len(result[2]["values"]) == 9
+    assert len(result[3]["values"]) == 32
+    assert len(result[4]["values"]) == 8
+    assert len(result[5]["values"]) == 2
+    np.testing.assert_allclose(
+        result[0]["values"][0][:12],
+        [12.0, 13.0, 13.0, 17.0, 10.0, 5.0, 4.0, 1.0, 3.0, 5.0, 4.0, 5.0],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[0]["values"][3][:12],
+        [7.0, 2.0, 0.0, 0.0, 8.0, 4.0, 6.0, 4.0, 9.0, 5.0, 5.0, 7.0],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["values"][:6],
+        [0.0, 0.0625, 0.125, 0.1875, 0.25, 0.3125],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[2]["values"][:4],
+        [0.0, 127.222875, 254.44575, 381.668625],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[4]["values"],
+        [246.0, 190.0, 0.0, 160.0, 204.0, 0.0, 134.0, 250.0],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[5]["values"],
+        [135.848227, 161.192949],
+        rtol=1e-6,
+    )
+
+    DsCache.clear()
+
+
 def test_get_lightcurve_returns_time_rate_and_baseline_grid():
     DsCache.clear()
     destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
