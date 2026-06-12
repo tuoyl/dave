@@ -236,6 +236,27 @@ EXPECTED_FIT_PAYLOAD_METHOD_CONTRACTS = {
     ),
 }
 
+EXPECTED_FIT_RESPONSE_ROUTING_CONTRACTS = {
+    "onFitClicked": (
+        "var data = JSON.parse(jsdata);",
+        "currentObj.modelSelector.setEstimation(data[0].values, true);",
+        "data[1].values.count = currentObj.plot.data[0].values.length;",
+        "currentObj.addInfoPanel(data[1].values, null);",
+    ),
+    "applyBootstrap": (
+        "var data = JSON.parse(jsdata);",
+        "currentObj.modelSelector.setEstimation(data[0].values, false);",
+        "currentObj.plot.setErrorData(data[1].values, data[2].values);",
+    ),
+    "launchBayesianParEst": (
+        "var data = JSON.parse(jsdata);",
+        "currentObj.modelSelector.setEstimation(data[0].values, true);",
+        "data[1].values.count = currentObj.plot.data[0].values.length;",
+        "currentObj.addInfoPanel(data[1].values, (data.length > 2) ? data[2].values : null);",
+        "currentObj.toolPanel.showPanel(\"loadPanel\");",
+    ),
+}
+
 EXPECTED_FIT_PLOT_FACTORY_TOKENS = (
     "this.fitCallFn = this.service.request_fit_powerspectrum_result;",
     "var dataCallFn = this.service.request_power_density_spectrum;",
@@ -247,6 +268,16 @@ EXPECTED_FIT_PLOT_FACTORY_TOKENS = (
     "dataCallFn",
     "this.service.request_plot_data_from_models",
     "this.addPlot(this.plot, !isNull(plotConfig.autoRefresh) ? plotConfig.autoRefresh : true);",
+)
+
+EXPECTED_FIT_INFO_PANEL_SAMPLE_TOKENS = (
+    "this.infoPanel = new InfoPanel(\"infoPanel\", \"Fitting statistics\", statsData, sampleData, null);",
+    "if (!isNull(this.headerComments) && !isNull(this.headerComments.acceptance))",
+    "this.$html.addClass(\"fullScreen\");",
+    "for (var i=0; i<this.headerComments.mean.length; i++){",
+    "var splitStr = currentObj.paramNames[i].split(\"-\");",
+    "this.headerComments.ci[0][i].toFixed(5)",
+    "this.headerComments.img",
 )
 
 EXPECTED_PH_PLOT_FACTORY_TOKENS = (
@@ -993,10 +1024,25 @@ def test_fit_panel_payload_methods_extend_plot_config_before_service_calls():
             assert_js_contains(method_body, token)
 
 
+def test_fit_panel_response_handlers_route_estimations_statistics_and_errors():
+    for method, tokens in EXPECTED_FIT_RESPONSE_ROUTING_CONTRACTS.items():
+        method_body = get_fit_tab_panel_method_body(method)
+
+        for token in tokens:
+            assert_js_contains(method_body, token)
+
+
 def test_fit_plot_factory_selects_service_methods_by_plot_type():
     method_body = get_fit_tab_panel_method_body("createFitPlot")
 
     for token in EXPECTED_FIT_PLOT_FACTORY_TOKENS:
+        assert_js_contains(method_body, token)
+
+
+def test_fit_info_panel_renders_mcmc_sample_summary_from_response_comments():
+    method_body = get_fit_tab_panel_method_body("addInfoPanel")
+
+    for token in EXPECTED_FIT_INFO_PANEL_SAMPLE_TOKENS:
         assert_js_contains(method_body, token)
 
 
