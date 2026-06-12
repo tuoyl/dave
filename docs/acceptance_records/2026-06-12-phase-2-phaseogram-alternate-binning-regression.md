@@ -49,5 +49,7 @@ cross-spectrum, and phase-lag low-`n_ave` warnings.
 
 - Frequency derivatives are now covered by
   `2026-06-12-phase-2-phaseogram-frequency-derivative-regression.md`.
-- Future slices should still add Phaseogram engine coverage for binary
-  parameters, GTIs, and background inputs.
+- Binary time-delay correction is now covered by
+  `2026-06-12-phase-2-phaseogram-binary-correction-regression.md`.
+- Future slices should still add Phaseogram engine coverage for GTIs and
+  background inputs.
