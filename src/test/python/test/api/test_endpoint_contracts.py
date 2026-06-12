@@ -231,6 +231,7 @@ SUCCESS_RESPONSE_ALLOWED_KEYS_BY_KIND = {
     "plain-text": {"contains", "kind"},
     "series-list": {
         "kind",
+        "matrix_dimensions",
         "matrix_row_counts",
         "numeric_matrix_series",
         "numeric_series",
@@ -239,6 +240,7 @@ SUCCESS_RESPONSE_ALLOWED_KEYS_BY_KIND = {
         "rectangular_numeric_matrix_series",
         "scalar_series",
         "series",
+        "series_length_relations",
         "string_series",
     },
     "sse-stream": {"initial_comment", "kind"},
@@ -1612,6 +1614,20 @@ def test_success_response_contracts_belong_to_declared_endpoints():
                     isinstance(count, int) and not isinstance(count, bool) and count > 0
                     for count in contract["matrix_row_counts"].values()
                 )
+            if "series_length_relations" in contract:
+                for left, right, offset in contract["series_length_relations"]:
+                    assert left in contract["series"]
+                    assert right in contract["series"]
+                    assert isinstance(offset, int) and not isinstance(offset, bool)
+            if "matrix_dimensions" in contract:
+                assert set(contract["matrix_dimensions"]).issubset(contract["series"])
+                assert set(contract["matrix_dimensions"]).issubset(
+                    contract.get("rectangular_numeric_matrix_series", ())
+                )
+                for dimensions in contract["matrix_dimensions"].values():
+                    assert set(dimensions) == {"rows", "columns"}
+                    assert dimensions["rows"] in contract["series"]
+                    assert dimensions["columns"] in contract["series"]
             if "numeric_value_object_series" in contract:
                 assert set(contract["numeric_value_object_series"]).issubset(contract["series"])
             if "parameter_error_object_series" in contract:

@@ -824,6 +824,13 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "numeric_matrix_series": ("phaseogram",),
         "rectangular_numeric_matrix_series": ("phaseogram",),
         "matrix_row_counts": {"phaseogram": 8},
+        "series_length_relations": (
+            ("mean_phases", "phases", -1),
+            ("profile", "times", -1),
+        ),
+        "matrix_dimensions": {
+            "phaseogram": {"rows": "profile", "columns": "mean_phases"},
+        },
     },
     "get_divided_lightcurves_from_colors": {
         "kind": "series-list",

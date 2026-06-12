@@ -275,6 +275,34 @@ def test_series_list_contract_rejects_declared_numeric_matrix_row_count_drift():
         assert_success_response_contract("get_phaseogram", payload)
 
 
+def test_series_list_contract_rejects_declared_series_length_relation_drift():
+    payload = [
+        {"values": [[1.0] * 32] * 8},
+        {"values": [0.0] * 33},
+        {"values": [0.0] * 9},
+        {"values": [0.0] * 31},
+        {"values": [0.0] * 8},
+        {"values": [0.0, 1.0]},
+    ]
+
+    with pytest.raises(AssertionError, match="mean_phases length must equal phases length -1"):
+        assert_success_response_contract("get_phaseogram", payload)
+
+
+def test_series_list_contract_rejects_declared_matrix_dimension_drift():
+    payload = [
+        {"values": [[1.0] * 31] * 8},
+        {"values": [0.0] * 33},
+        {"values": [0.0] * 9},
+        {"values": [0.0] * 32},
+        {"values": [0.0] * 8},
+        {"values": [0.0, 1.0]},
+    ]
+
+    with pytest.raises(AssertionError, match="matrix phaseogram column count must match mean_phases"):
+        assert_success_response_contract("get_phaseogram", payload)
+
+
 def test_series_list_contract_rejects_non_numeric_declared_numeric_value_objects():
     payload = [
         {"values": []},

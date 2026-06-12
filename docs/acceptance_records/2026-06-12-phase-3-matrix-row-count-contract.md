@@ -50,7 +50,6 @@ conda run -n dave-dev python tools/run_api_contract_checks.py
 
 ## Known Gaps
 
-- The contract now locks the phaseogram row count, but it does not yet express
-  relationships between phase bins, time bins, profile length, and matrix
-  columns. Those scientific dimension relationships remain a later contract
-  slice.
+- Relationships between Phaseogram phase bins, time bins, profile length, and
+  matrix columns were closed by
+  `2026-06-12-phase-3-phaseogram-dimension-contract.md`.

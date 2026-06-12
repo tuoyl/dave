@@ -50,9 +50,13 @@ def _assert_series_payload(endpoint, payload, contract):
     numeric_matrix_series = set(contract.get("numeric_matrix_series", ()))
     rectangular_numeric_matrix_series = set(contract.get("rectangular_numeric_matrix_series", ()))
     matrix_row_counts = contract.get("matrix_row_counts", {})
+    matrix_dimensions = contract.get("matrix_dimensions", {})
+    series_length_relations = contract.get("series_length_relations", ())
     numeric_value_object_series = set(contract.get("numeric_value_object_series", ()))
     parameter_error_object_series = set(contract.get("parameter_error_object_series", ()))
     string_series = set(contract.get("string_series", ()))
+    series_lengths = {}
+    matrix_shapes = {}
 
     assert isinstance(payload, list), "%s response must be a series list" % endpoint
     assert len(payload) == len(series), (
@@ -78,6 +82,7 @@ def _assert_series_payload(endpoint, payload, contract):
             assert isinstance(item["values"], list), (
                 "%s series %s values must be a list" % (endpoint, index)
             )
+            series_lengths[series_name] = len(item["values"])
             if series_name in numeric_series:
                 assert all(_is_numeric(value) for value in item["values"]), (
                     "%s series %s values must be numeric" % (endpoint, index)
@@ -89,6 +94,7 @@ def _assert_series_payload(endpoint, payload, contract):
                 _assert_numeric_matrix(endpoint, index, item["values"])
             if series_name in rectangular_numeric_matrix_series:
                 _assert_rectangular_numeric_matrix(endpoint, index, item["values"])
+                matrix_shapes[series_name] = (len(item["values"]), len(item["values"][0]))
             if series_name in matrix_row_counts:
                 assert len(item["values"]) == matrix_row_counts[series_name], (
                     "%s series %s values matrix row count changed: expected %s, got %s"
@@ -152,6 +158,24 @@ def _assert_series_payload(endpoint, payload, contract):
                     assert all(_is_finite_number(value) for value in item["error_values"]), (
                         "%s series %s error_values must be finite" % (endpoint, index)
                     )
+
+    for left, right, offset in series_length_relations:
+        assert series_lengths[left] == series_lengths[right] + offset, (
+            "%s series %s length must equal %s length %+d"
+            % (endpoint, left, right, offset)
+        )
+    for matrix_series, dimensions in matrix_dimensions.items():
+        expected_rows = series_lengths[dimensions["rows"]]
+        expected_columns = series_lengths[dimensions["columns"]]
+        actual_rows, actual_columns = matrix_shapes[matrix_series]
+        assert actual_rows == expected_rows, (
+            "%s matrix %s row count must match %s length"
+            % (endpoint, matrix_series, dimensions["rows"])
+        )
+        assert actual_columns == expected_columns, (
+            "%s matrix %s column count must match %s length"
+            % (endpoint, matrix_series, dimensions["columns"])
+        )
 
 
 def _assert_fit_result(endpoint, payload, contract):
