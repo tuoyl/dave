@@ -301,6 +301,27 @@ def test_root_route_renders_application_shell():
     assert "text/html" in response.content_type
 
 
+def test_shutdown_route_reports_unavailable_server_shutdown_hook():
+    client = get_test_client()
+
+    response = client.get("/shutdown")
+
+    assert response.status_code == 503
+    assert response.get_data(as_text=True) == "Server shutdown unavailable"
+
+
+def test_shutdown_server_calls_werkzeug_shutdown_hook():
+    app = create_app(testing=True)
+    calls = []
+
+    with app.test_request_context(
+            "/shutdown",
+            environ_base={"werkzeug.server.shutdown": lambda: calls.append("shutdown")}):
+        assert server.shutdown_server() is True
+
+    assert calls == ["shutdown"]
+
+
 def test_get_dataset_schema_for_local_events_file():
     client = get_test_client()
 

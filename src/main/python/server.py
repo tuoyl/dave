@@ -449,8 +449,9 @@ def root():
 @app.route('/shutdown')
 def shutdown():
     logging.info('Server shutting down...')
-    shutdown_server()
-    return 'Server shutting down...'
+    if shutdown_server():
+        return 'Server shutting down...'
+    return 'Server shutdown unavailable', 503
 
 
 def get_version():
@@ -465,8 +466,9 @@ def shutdown_server():
     func = request.environ.get('werkzeug.server.shutdown')
     if func is None:
         logging.warning('shutdown_server: Not running with the Werkzeug Server')
-        exit()
+        return False
     func()
+    return True
 
 
 # Setting error handler
