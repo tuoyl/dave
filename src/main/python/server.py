@@ -316,7 +316,7 @@ def get_bootstrap_results():
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
             parse_float(payload['nsegm'], 'nsegm'), parse_float(payload['segment_size'], 'segment_size'),
             payload['norm'], payload['type'], parse_float(payload['df'], 'df'),
-            payload['models'], parse_int(payload['n_iter'], 'n_iter'),
+            payload['models'], parse_positive_int(payload['n_iter'], 'n_iter'),
             parse_float(payload['mean'], 'mean'), parse_int(payload['red_noise'], 'red_noise'),
             parse_int(payload['seed'], 'seed'))
 

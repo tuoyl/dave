@@ -118,6 +118,7 @@ def positive_route_integer_cases():
         "get_rms_vs_countrate",
     ):
         yield endpoint, "n_bands"
+    yield "get_bootstrap_results", "n_iter"
 
 
 def positive_route_float_cases():
