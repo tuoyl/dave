@@ -396,6 +396,63 @@ def test_get_rms_vs_countrate_returns_rmf_enriched_count_rate_bins(tmp_path):
     DsCache.clear()
 
 
+def test_get_rms_vs_countrate_respects_frequency_range(tmp_path):
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    rmf_destination = write_minimal_rmf_file(tmp_path / "minimal.rmf")
+    DaveEngine.apply_rmf_file_to_dataset(destination, rmf_destination, "PHA")
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+
+    result = DaveEngine.get_rms_vs_countrate(
+        destination,
+        "",
+        "",
+        [],
+        axis,
+        16,
+        4,
+        0,
+        [0.02, 0.04],
+        [0, 1024],
+        0,
+    )
+
+    assert len(result) == 6
+    assert [sorted(item.keys()) for item in result] == [
+        ["values"],
+        ["error_values", "values"],
+        ["values"],
+        ["values"],
+        ["values"],
+        ["values"],
+    ]
+    np.testing.assert_allclose(
+        result[0]["values"],
+        [0.908333, 0.9625, 1.016667, 1.033333],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["values"],
+        [0.126461, 0.141167, 0.147477, 0.203779],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["error_values"],
+        [0.040147, 0.040881, 0.051172, 0.062518],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(result[2]["values"], [1023.351532], rtol=1e-6)
+    assert len(result[3]["values"]) == 0
+    np.testing.assert_allclose(result[4]["values"], [0.02, 0.04])
+    assert np.isfinite(result[5]["values"])
+    assert result[5]["values"] > 0
+
+    DsCache.clear()
+
+
 def test_get_rms_vs_countrate_uses_external_single_gti(tmp_path):
     DsCache.clear()
     destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")

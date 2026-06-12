@@ -54,5 +54,6 @@ cross-spectrum low-`n_ave`/sqrt, and phase-lag low-`n_ave` warnings.
 
 - Multi-interval GTIs still surface Stingray's single-PDS GTI limitation in the
   automatic white-noise path.
-- Future RMS-vs-countrate slices should still add broader coverage for
-  alternate frequency ranges and background inputs.
+- Alternate frequency range handling is now covered separately. Future
+  RMS-vs-countrate slices should still add broader coverage for background
+  inputs.
