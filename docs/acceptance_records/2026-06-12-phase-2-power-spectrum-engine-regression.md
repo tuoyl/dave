@@ -58,6 +58,8 @@ and phase-lag low-`n_ave` warnings.
 ## Known Gaps
 
 - The direct engine regression covers the current single-segment
-  Leahy-normalized fixture path. Future slices should add engine coverage for
-  averaged spectra, rebinning, alternate normalizations, GTIs, and background
-  subtraction.
+  Leahy-normalized fixture path.
+- Averaged spectra with external GTI input are now covered by
+  `2026-06-12-phase-2-power-spectrum-external-gti-regression.md`.
+- Future slices should add engine coverage for rebinning, alternate
+  normalizations, and background subtraction.
