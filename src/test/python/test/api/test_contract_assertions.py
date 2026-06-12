@@ -379,6 +379,17 @@ def test_series_list_contract_rejects_boolean_parameter_error_objects():
         assert_success_response_contract("get_bootstrap_results", payload)
 
 
+def test_series_list_contract_rejects_non_integer_parameter_error_indexes():
+    payload = [
+        {"values": [{"index": 0.5, "name": "amplitude", "err": [0.1]}]},
+        {"values": []},
+        {"values": []},
+    ]
+
+    with pytest.raises(AssertionError, match="values must be parameter error objects"):
+        assert_success_response_contract("get_bootstrap_results", payload)
+
+
 def test_series_list_contract_rejects_non_finite_declared_scalar_series():
     payload = [
         {"values": []},

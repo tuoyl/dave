@@ -107,7 +107,8 @@ def _assert_series_payload(endpoint, payload, contract):
                 assert all(
                     isinstance(row, dict)
                     and set(row) == {"index", "name", "err"}
-                    and _is_numeric(row["index"])
+                    and isinstance(row["index"], int)
+                    and not isinstance(row["index"], bool)
                     and isinstance(row["name"], str)
                     and row["name"].strip()
                     and isinstance(row["err"], list)
@@ -116,8 +117,7 @@ def _assert_series_payload(endpoint, payload, contract):
                     for row in item["values"]
                 ), "%s series %s values must be parameter error objects" % (endpoint, index)
                 assert all(
-                    _is_finite_number(row["index"])
-                    and all(_is_finite_number(value) for value in row["err"])
+                    all(_is_finite_number(value) for value in row["err"])
                     for row in item["values"]
                 ), "%s series %s values must be finite parameter error objects" % (endpoint, index)
             if series_name in string_series:
