@@ -171,9 +171,10 @@ SCIENCE_WORKFLOW_COVERAGE: Tuple[WorkflowCoverage, ...] = (
         "Bootstrap",
         (
             "src/test/python/test/utils/test_dave_engine.py",
+            "src/test/python/test/utils/test_stingray_compat.py",
             "src/test/python/test/api/test_server.py",
         ),
-        "Engine output-shape/finite-value checks and API route contracts; deterministic confidence tests remain future work.",
+        "Engine output-shape/finite-value checks, deterministic simulator adapter checks, and API route contracts; deterministic fitted confidence values remain future work.",
     ),
     WorkflowCoverage(
         "Pulse search",

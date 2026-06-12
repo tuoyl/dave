@@ -379,7 +379,7 @@ Each workflow needs fixture coverage before refactoring its implementation.
 | RMS-vs-countrate | `dave_engine.py` | events with energy/PI | sorted count-rate bins, RMS values, white-noise handling |
 | Lomb-Scargle | `dave_engine.py` | uneven or light curve fixture | frequency range, power peaks |
 | Model fitting | `model_helper.py`, `dave_engine.py` | synthetic or fixture PDS | parameter names, fixed params, priors |
-| Bootstrap | `dave_engine.py` | deterministic seed | reproducible confidence output |
+| Bootstrap | `dave_engine.py`, `stingray_compat.py` | deterministic seed | reproducible simulation output, finite confidence output |
 | Pulse search | `dave_engine.py` | event fixture | statistic array, candidate peaks |
 | Phaseogram | `dave_engine.py` | event fixture | phase bins, time bins, binary params |
 | RMF mapping | `dave_engine.py` | event plus RMF fixture | E column values and cache invalidation |
@@ -393,7 +393,7 @@ Use strict comparisons for:
 - response keys;
 - table and column names;
 - frequency/time bin count;
-- deterministic seed output;
+- deterministic seeded simulation output;
 - error payload fields.
 
 Use tolerances for:

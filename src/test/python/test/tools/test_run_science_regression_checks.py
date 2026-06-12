@@ -113,6 +113,15 @@ def test_science_workflow_inventory_paths_exist():
     assert not missing_paths
 
 
+def test_bootstrap_workflow_inventory_includes_simulator_adapter_coverage():
+    bootstrap_workflow = next(
+        workflow for workflow in SCIENCE_WORKFLOW_COVERAGE if workflow.name == "Bootstrap"
+    )
+
+    assert "src/test/python/test/utils/test_stingray_compat.py" in bootstrap_workflow.test_paths
+    assert "deterministic simulator adapter checks" in bootstrap_workflow.coverage_note
+
+
 def test_science_workflow_inventory_references_current_test_files():
     current_test_paths = set(science_test_files())
     api_contract_paths = {"src/test/python/test/api/test_server.py"}

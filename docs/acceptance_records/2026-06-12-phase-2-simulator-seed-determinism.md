@@ -46,4 +46,5 @@ conda run -n dave-dev python tools/run_science_regression_checks.py
 
 - This closes deterministic simulation at the adapter boundary only. Bootstrap
   confidence outputs still include fitting-path variability and remain a
-  separate science-design slice.
+  separate science-design slice. Bootstrap workflow inventory is synchronized in
+  `2026-06-12-phase-2-bootstrap-simulator-coverage-inventory.md`.
