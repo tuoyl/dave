@@ -55,6 +55,12 @@ from utils.request_validation import (
     RequestValidationError,
     ROUTE_PARAM_LIMITS,
     SAMPLING_PARAM_LIMITS,
+    parse_bounded_positive_float,
+    parse_bounded_positive_int,
+    parse_float,
+    parse_int,
+    parse_positive_float,
+    parse_positive_int,
 )
 
 
@@ -528,6 +534,54 @@ def assert_invalid_json_schema(response, field_path, expected_type):
         expected_fields=[field_path],
         expected_type=expected_type,
     )
+
+
+def assert_parse_error(error, field_name, expected_type):
+    assert error.to_payload() == {
+        "error": "Invalid numeric field '%s': expected %s" % (field_name, expected_type),
+        "code": "invalid_numeric_field",
+        "location": "json",
+        "fields": [field_name],
+        "expected_type": expected_type,
+    }
+
+
+def test_numeric_parse_helpers_convert_frontend_string_values_once():
+    assert parse_float("1.5", "dt") == 1.5
+    assert parse_int("7", "nph") == 7
+    assert parse_positive_float("2.5", "segment_size") == 2.5
+    assert parse_positive_int("3", "niter") == 3
+    assert parse_bounded_positive_float("4.5", "segment_size", 5.0) == 4.5
+    assert parse_bounded_positive_int("4", "nph", 5) == 4
+
+
+@pytest.mark.parametrize(
+    "parser, value, field_name, expected_type",
+    (
+        (parse_float, True, "dt", "float"),
+        (parse_int, True, "nph", "integer"),
+        (parse_positive_float, 0, "segment_size", "positive_float"),
+        (parse_positive_int, -1, "niter", "positive_integer"),
+        (
+            lambda value, field_name: parse_bounded_positive_float(value, field_name, 10.0),
+            11.0,
+            "segment_size",
+            "positive_float_range",
+        ),
+        (
+            lambda value, field_name: parse_bounded_positive_int(value, field_name, 10),
+            11,
+            "nph",
+            "positive_integer_range",
+        ),
+    ),
+)
+def test_numeric_parse_helpers_raise_structured_request_validation_errors(
+        parser, value, field_name, expected_type):
+    with pytest.raises(RequestValidationError) as exc_info:
+        parser(value, field_name)
+
+    assert_parse_error(exc_info.value, field_name, expected_type)
 
 
 @pytest.mark.parametrize("endpoint, required_fields", sorted(QUERY_REQUIRED_FIELDS.items()))
