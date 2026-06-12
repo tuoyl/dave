@@ -2,25 +2,9 @@ var assert = require('assert');
 var fs = require('fs');
 var path = require('path');
 
+var JavaScriptFiles = require('./js_file_helpers');
 var Package = require('../package.json');
 var Shrinkwrap = require('../npm-shrinkwrap.json');
-
-
-function walkJavaScriptFiles(directoryPath, files) {
-  fs.readdirSync(directoryPath).forEach(function(name) {
-    var filePath = path.join(directoryPath, name);
-    var stat = fs.statSync(filePath);
-    if (stat.isDirectory()) {
-      if (name !== 'node_modules') {
-        walkJavaScriptFiles(filePath, files);
-      }
-      return;
-    }
-    if (/\.js$/.test(name)) {
-      files.push(filePath);
-    }
-  });
-}
 
 
 function testNoDeprecatedRequestDirectDependencies() {
@@ -36,8 +20,7 @@ function testNoDeprecatedRequestDirectDependencies() {
 
 function testFirstPartyCodeDoesNotRequireDeprecatedRequestPackages() {
   var rootDir = path.join(__dirname, '..');
-  var files = [];
-  walkJavaScriptFiles(rootDir, files);
+  var files = JavaScriptFiles.firstPartyJavaScriptFiles(rootDir);
 
   files.forEach(function(filePath) {
     var source = fs.readFileSync(filePath, 'utf8');
