@@ -152,10 +152,11 @@ SCIENCE_WORKFLOW_COVERAGE: Tuple[WorkflowCoverage, ...] = (
     WorkflowCoverage(
         "Lomb-Scargle",
         (
+            "src/test/python/test/utils/test_dave_engine.py",
             "src/test/python/test/utils/test_stingray_compat.py",
             "src/test/python/test/api/test_server.py",
         ),
-        "Adapter frequency-grid checks and API route contracts.",
+        "Engine frequency-power numeric checks, adapter frequency-grid checks, and API route contracts.",
     ),
     WorkflowCoverage(
         "Model fitting",

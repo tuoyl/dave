@@ -447,3 +447,50 @@ def test_get_dynamical_spectrum_returns_filtered_frequency_grid():
     assert result[4]["values"] == ["@WARN@GTIs obtained by splitting with segment length"]
 
     DsCache.clear()
+
+
+def test_get_lomb_scargle_results_returns_frequency_power_grid():
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+
+    result = DaveEngine.get_lomb_scargle_results(
+        destination,
+        "",
+        "",
+        [],
+        axis,
+        16,
+        [0.001, 0.02],
+        1,
+        "standard",
+        1,
+    )
+
+    assert len(result) == 4
+    assert [sorted(item.keys()) for item in result] == [
+        ["values"],
+        ["error_values", "values"],
+        ["values"],
+        ["values"],
+    ]
+    assert len(result[0]["values"]) == 20
+    assert len(result[1]["values"]) == 20
+    assert len(result[1]["error_values"]) == 0
+    np.testing.assert_allclose(
+        result[0]["values"][:5],
+        [0.001, 0.001992, 0.002984, 0.003976, 0.004968],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["values"][:5],
+        [0.002348, 0.078206, 0.029882, 0.003212, 0.01129],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(result[2]["values"], [1024.0])
+    assert result[3]["values"] == [""]
+
+    DsCache.clear()
