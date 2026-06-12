@@ -184,6 +184,27 @@ def test_parse_server_args_ignores_empty_legacy_values():
     ]) == (".", server.APP_ROOT, 5000, "0")
 
 
+def test_parse_server_port_accepts_valid_port_strings():
+    assert server.parse_server_port("1") == 1
+    assert server.parse_server_port("5000") == 5000
+    assert server.parse_server_port("65535") == 65535
+
+
+@pytest.mark.parametrize("port_value", ("not-a-port", "0", "65536", None))
+def test_parse_server_port_rejects_invalid_ports(port_value):
+    with pytest.raises(ValueError) as exc_info:
+        server.parse_server_port(port_value)
+
+    assert str(exc_info.value) == "Invalid server port: %s" % port_value
+
+
+def test_parse_server_args_rejects_invalid_port_values():
+    with pytest.raises(ValueError) as exc_info:
+        server.parse_server_args(["server.py", "", "", "not-a-port"])
+
+    assert str(exc_info.value) == "Invalid server port: not-a-port"
+
+
 def test_configure_server_logging_uses_log_and_template_paths(monkeypatch):
     calls = []
 

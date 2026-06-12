@@ -47,6 +47,17 @@ from config import CONFIG
 APP_ROOT = os.path.dirname(os.path.abspath(__file__))
 
 
+def parse_server_port(port_value):
+    try:
+        port = int(port_value)
+    except (TypeError, ValueError):
+        raise ValueError("Invalid server port: %s" % port_value)
+
+    if port < 1 or port > 65535:
+        raise ValueError("Invalid server port: %s" % port_value)
+    return port
+
+
 def parse_server_args(argv):
     parsed_logsdir = "."
     parsed_scriptdir = APP_ROOT
@@ -58,7 +69,7 @@ def parse_server_args(argv):
     if len(argv) > 2 and argv[2] != "":
         parsed_scriptdir = argv[2]
     if len(argv) > 3 and argv[3] != "":
-        parsed_server_port = int(argv[3])
+        parsed_server_port = parse_server_port(argv[3])
     if len(argv) > 4 and argv[4] != "":
         parsed_build_version = argv[4]
 
