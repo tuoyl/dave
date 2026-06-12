@@ -10,7 +10,13 @@ from astropy.io import fits
 
 from hendrics.lcurve import lcurve_from_fits
 from hendrics.io import load_data
-from utils.stingray_compat import get_gti_from_extension, load_events_and_gtis
+from utils.stingray_compat import (
+    get_gti_from_extension,
+    is_cross_spectrum,
+    is_event_list,
+    is_lightcurve,
+    load_events_and_gtis,
+)
 
 import utils.dataset_cache as DsCache
 from config import CONFIG
@@ -384,16 +390,13 @@ def get_stingray_object(destination, time_offset=0):
 
 def save_to_intermediate_file(stingray_object, fname):
     """Save Stingray object to intermediate file."""
-    from stingray.lightcurve import Lightcurve
-    from stingray.events import EventList
-    from stingray.crossspectrum import Crossspectrum
     from hendrics.io import save_lcurve, save_events, save_pds
-    if isinstance(stingray_object, Lightcurve):
+    if is_lightcurve(stingray_object):
         save_lcurve(stingray_object, fname)
-    elif isinstance(stingray_object, EventList):
+    elif is_event_list(stingray_object):
         save_events(stingray_object, fname)
     # This also work for Powerspectrum and AveragedCrosspowerspectrum, clearly
-    elif isinstance(stingray_object, Crossspectrum):
+    elif is_cross_spectrum(stingray_object):
         save_pds(stingray_object, fname)
     else:
         logging.error("save_to_intermediate_file: Unknown object type: %s" % type(stingray_object).__name__)
@@ -405,9 +408,6 @@ def save_to_intermediate_file(stingray_object, fname):
 def load_dataset_from_intermediate_file(fname):
     """Save Stingray object to intermediate file."""
 
-    from stingray.lightcurve import Lightcurve
-    from stingray.events import EventList
-    from stingray.crossspectrum import Crossspectrum
     from hendrics.io import get_file_type
 
     # This will return an EventList, a light curve, a Powerspectrum, ...
@@ -417,14 +417,14 @@ def load_dataset_from_intermediate_file(fname):
     except:
         contents = load_data(fname)
 
-    if isinstance(contents, Lightcurve):
+    if is_lightcurve(contents):
         return DataSet.get_lightcurve_dataset_from_stingray_Lightcurve(contents)
 
-    elif isinstance(contents, EventList):
+    elif is_event_list(contents):
         return DataSet.get_eventlist_dataset_from_stingray_Eventlist(contents)
 
     # This also work for Powerspectrum and AveragedCrosspowerspectrum, clearly
-    elif isinstance(contents, Crossspectrum):
+    elif is_cross_spectrum(contents):
         logging.error("Unsupported intermediate file type: Crossspectrum")
 
     else:

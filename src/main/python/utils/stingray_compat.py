@@ -77,6 +77,21 @@ def make_lightcurve(time, counts, err=None, input_counts=True, gti=None, mjdref=
     return _Lightcurve(**kwargs)
 
 
+def is_event_list(value):
+    """Return whether a value is a Stingray EventList."""
+    return isinstance(value, _EventList)
+
+
+def is_lightcurve(value):
+    """Return whether a value is a Stingray Lightcurve."""
+    return isinstance(value, _Lightcurve)
+
+
+def is_cross_spectrum(value):
+    """Return whether a value is a Stingray Crossspectrum."""
+    return isinstance(value, _Crossspectrum)
+
+
 def join_gti_intervals(gti_0, gti_1):
     """Join two GTI arrays using the selected Stingray implementation."""
     return _join_gtis(gti_0, gti_1)

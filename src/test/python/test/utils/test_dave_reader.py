@@ -117,6 +117,18 @@ def test_get_lightcurve_fits_dataset_with_stingray(s):
     assert dataset
 
 
+def test_intermediate_file_type_checks_stay_behind_stingray_compat():
+    with open(DaveReader.__file__) as reader_file:
+        source = reader_file.read()
+
+    assert "from stingray.lightcurve import Lightcurve" not in source
+    assert "from stingray.events import EventList" not in source
+    assert "from stingray.crossspectrum import Crossspectrum" not in source
+    assert "is_lightcurve" in source
+    assert "is_event_list" in source
+    assert "is_cross_spectrum" in source
+
+
 @given(text())
 def test_get_file_dataset(s):
     destination = FileUtils.get_destination(TEST_RESOURCES, "Test_Input_2.lc")

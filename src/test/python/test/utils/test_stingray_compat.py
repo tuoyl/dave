@@ -13,6 +13,9 @@ from utils.stingray_compat import (
     cross_gti_intervals,
     find_best_pulse_peaks,
     get_gti_length,
+    is_cross_spectrum,
+    is_event_list,
+    is_lightcurve,
     join_gti_intervals,
     make_averaged_cross_spectrum,
     make_covariance_spectrum,
@@ -58,6 +61,24 @@ def test_make_lightcurve_preserves_counts_errors_and_gti():
     assert lightcurve.counts_err.tolist() == [0.4, 0.5]
     assert lightcurve.gti.tolist() == [[0.0, 2.0]]
     assert lightcurve.mjdref == 55000.0
+
+
+@pytest.mark.filterwarnings("ignore:n_ave is below 30:UserWarning")
+@pytest.mark.filterwarnings("ignore:divide by zero encountered in scalar divide:RuntimeWarning")
+@pytest.mark.filterwarnings("ignore:divide by zero encountered in _raw_coherence:RuntimeWarning")
+@pytest.mark.filterwarnings("ignore:invalid value encountered in divide:RuntimeWarning")
+def test_stingray_type_helpers_classify_adapter_objects():
+    event_list = make_event_list([0.5, 1.5], pi=[10, 20])
+    time = np.arange(0.5, 256.5)
+    lightcurve = make_lightcurve(time, np.full(len(time), 4.0))
+    cross_spectrum = make_cross_spectrum(lightcurve, lightcurve, norm="none", gti=lightcurve.gti)
+
+    assert is_event_list(event_list)
+    assert not is_event_list(lightcurve)
+    assert is_lightcurve(lightcurve)
+    assert not is_lightcurve(event_list)
+    assert is_cross_spectrum(cross_spectrum)
+    assert not is_cross_spectrum(lightcurve)
 
 
 def test_gti_adapter_operations():
