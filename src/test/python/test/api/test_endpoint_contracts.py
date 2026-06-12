@@ -1,3 +1,6 @@
+import os
+import re
+
 import pytest
 
 from config import CONFIG
@@ -172,6 +175,17 @@ def series_shape_groups(contract):
         set(contract.get("parameter_error_object_series", ())),
         set(contract.get("string_series", ())),
     )
+
+
+def current_api_success_test_endpoints():
+    test_server_path = os.path.join(os.path.dirname(__file__), "test_server.py")
+    with open(test_server_path) as test_server_file:
+        test_server_source = test_server_file.read()
+
+    return set(re.findall(
+        r'assert_success_response_contract\(\s*["\']([^"\']+)["\']',
+        test_server_source,
+    ))
 
 
 SUCCESS_RESPONSE_ALLOWED_KEYS_BY_KIND = {
@@ -1589,37 +1603,4 @@ def test_success_response_contracts_only_declare_kind_supported_keys():
 
 
 def test_success_response_contracts_match_current_api_success_tests():
-    endpoints_with_success_tests = {
-        "upload",
-        "set_config",
-        "clear_cache",
-        "get_dataset_schema",
-        "get_dataset_header",
-        "apply_rmf_file_to_dataset",
-        "get_plot_data",
-        "append_file_to_dataset",
-        "get_lightcurve",
-        "get_power_density_spectrum",
-        "get_fit_powerspectrum_result",
-        "get_bootstrap_results",
-        "get_dynamical_spectrum",
-        "get_lomb_scargle_results",
-        "get_fit_lomb_scargle_result",
-        "get_pulse_search",
-        "get_phaseogram",
-        "get_divided_lightcurves_from_colors",
-        "get_cross_spectrum",
-        "get_covariance_spectrum",
-        "get_phase_lag_spectrum",
-        "get_rms_spectrum",
-        "get_rms_vs_countrate",
-        "get_joined_lightcurves",
-        "get_plot_data_from_models",
-        "get_intermediate_files",
-        "bulk_analisys",
-        "get_divided_lightcurve_ds",
-        "publish",
-        "subscribe",
-    }
-
-    assert set(SUCCESS_RESPONSE_CONTRACTS) == endpoints_with_success_tests
+    assert set(SUCCESS_RESPONSE_CONTRACTS) == current_api_success_test_endpoints()

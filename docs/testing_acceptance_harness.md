@@ -106,7 +106,10 @@ Acceptance:
 - successful responses retain documented field names and compatible types;
 - every declared success response contract kind has a test assertion helper, and
   each current API success test verifies its response against
-  `SUCCESS_RESPONSE_CONTRACTS`.
+  `SUCCESS_RESPONSE_CONTRACTS`;
+- the endpoint contract meta-tests derive the current API success-test endpoint
+  inventory from `test_server.py`, instead of relying on a hand-maintained
+  duplicate list.
 
 ### L4: Scientific Regression Tests
 
