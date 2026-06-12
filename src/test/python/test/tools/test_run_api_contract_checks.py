@@ -3,7 +3,15 @@ from __future__ import annotations
 import os
 import subprocess
 
-from tools.run_api_contract_checks import API_CONTRACT_CHECKS, Check, main, parse_args, run_checks
+from tools.run_api_contract_checks import (
+    API_CONTRACT_CHECKS,
+    Check,
+    api_contract_compile_paths,
+    api_contract_test_files,
+    main,
+    parse_args,
+    run_checks,
+)
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../.."))
 AGENTS_MD = os.path.join(REPO_ROOT, "AGENTS.md")
@@ -30,14 +38,27 @@ def test_api_contract_checks_include_expected_phases():
 def test_compile_phase_covers_every_api_contract_test_file():
     compile_check = API_CONTRACT_CHECKS[0]
     compile_paths = set(compile_check.args[2:])
-    api_test_paths = {
-        os.path.relpath(os.path.join(API_TEST_DIR, filename), REPO_ROOT)
-        for filename in os.listdir(API_TEST_DIR)
-        if filename.startswith("test_") and filename.endswith(".py")
-    }
 
     assert compile_check.name == "compile-api-contracts"
-    assert not sorted(api_test_paths - compile_paths)
+    assert not sorted(set(api_contract_test_files()) - compile_paths)
+
+
+def test_api_contract_test_file_discovery_matches_current_api_tests():
+    api_test_paths = tuple(
+        sorted(
+            os.path.relpath(os.path.join(API_TEST_DIR, filename), REPO_ROOT)
+            for filename in os.listdir(API_TEST_DIR)
+            if filename.startswith("test_") and filename.endswith(".py")
+        )
+    )
+
+    assert api_contract_test_files() == api_test_paths
+
+
+def test_compile_phase_uses_discovered_compile_paths():
+    compile_check = API_CONTRACT_CHECKS[0]
+
+    assert compile_check.args == ("-m", "py_compile") + api_contract_compile_paths()
 
 
 def test_compile_phase_covers_api_contract_assertion_helpers():

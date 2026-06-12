@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -16,21 +17,38 @@ class Check:
     args: Tuple[str, ...]
 
 
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+API_TEST_DIR = os.path.join(REPO_ROOT, "src", "test", "python", "test", "api")
+
+
+def _repo_relative(path: str) -> str:
+    return os.path.relpath(path, REPO_ROOT)
+
+
+def api_contract_test_files() -> Tuple[str, ...]:
+    return tuple(
+        sorted(
+            _repo_relative(os.path.join(API_TEST_DIR, filename))
+            for filename in os.listdir(API_TEST_DIR)
+            if filename.startswith("test_") and filename.endswith(".py")
+        )
+    )
+
+
+def api_contract_compile_paths() -> Tuple[str, ...]:
+    return (
+        "tools/run_api_contract_checks.py",
+        "src/main/python/utils/endpoint_contracts.py",
+        "src/test/python/test/api/contract_assertions.py",
+    ) + api_contract_test_files() + (
+        "src/test/python/test/tools/test_run_api_contract_checks.py",
+    )
+
+
 API_CONTRACT_CHECKS: Tuple[Check, ...] = (
     Check(
         "compile-api-contracts",
-        (
-            "-m",
-            "py_compile",
-            "tools/run_api_contract_checks.py",
-            "src/main/python/utils/endpoint_contracts.py",
-            "src/test/python/test/api/contract_assertions.py",
-            "src/test/python/test/api/test_contract_assertions.py",
-            "src/test/python/test/api/test_endpoint_contracts.py",
-            "src/test/python/test/api/test_frontend_contract.py",
-            "src/test/python/test/api/test_server.py",
-            "src/test/python/test/tools/test_run_api_contract_checks.py",
-        ),
+        ("-m", "py_compile") + api_contract_compile_paths(),
     ),
     Check(
         "api-contract-runner-tests",
