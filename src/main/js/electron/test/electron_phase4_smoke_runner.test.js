@@ -7,6 +7,7 @@ var SmokeRunner = require('./electron_phase4_smoke_runner');
 
 var DOCS_ROOT = path.join(__dirname, '..', '..', '..', '..', '..', 'docs');
 var AGENTS_MD = path.join(__dirname, '..', '..', '..', '..', '..', 'AGENTS.md');
+var DOCS_README_MD = path.join(DOCS_ROOT, 'README.md');
 
 
 function makeWriter() {
@@ -189,6 +190,20 @@ function testDefaultSmokeChecksAreDocumented() {
       'testing harness must describe check: ' + check.name
     );
   });
+}
+
+
+function testPhase4EntrypointsAreDocumentedInDocsReadme() {
+  var docsReadme = fs.readFileSync(DOCS_README_MD, 'utf8');
+
+  assert.ok(
+    docsReadme.indexOf('DAVE_PYTHON_COMMAND=/path/to/dave-python npm --prefix src/main/js/electron run smoke-phase4') !== -1,
+    'docs README must document the aggregate Phase 4 smoke command'
+  );
+  assert.ok(
+    docsReadme.indexOf('npm --prefix src/main/js/electron run check-node-runtime') !== -1,
+    'docs README must document the Electron runtime upgrade gate'
+  );
 }
 
 
@@ -418,6 +433,7 @@ testPackageTestSyntaxChecksElectronMainEntrypoint();
 testPackageTestSyntaxChecksDefaultSmokeScripts();
 testSmokeTimeoutOverrideIsDocumented();
 testDefaultSmokeChecksAreDocumented();
+testPhase4EntrypointsAreDocumentedInDocsReadme();
 testRunSmokeChecksFailsFastWithoutPythonWhenNeeded();
 testRunSmokeChecksAllowsNonPythonSubsetWithoutPython();
 testRunSmokeChecksUsesIsolatedEnvPerCheck();
