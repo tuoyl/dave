@@ -132,6 +132,8 @@ def positive_route_float_cases():
 
 
 def bounded_positive_route_integer_cases():
+    yield "get_phaseogram", "nph", 256
+    yield "get_phaseogram", "nt", 512
     for endpoint in (
         "get_covariance_spectrum",
         "get_phase_lag_spectrum",

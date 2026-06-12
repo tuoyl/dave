@@ -36,6 +36,8 @@ Result:
 
 ## Known Gaps
 
-- The frontend currently adjusts `nt` and `nph` together to keep the display
-  usable, but the backend still accepts any positive pair.
+- Frontend max-bound parity for `nph` and `nt` is covered by
+  `2026-06-12-phase-3-phaseogram-frontend-bounds-contract.md`.
+- The backend still does not enforce the frontend display relationship that
+  keeps `nt >= nph * 2`.
 - Browser-level PH control smoke coverage remains a Phase 4/5 gap.

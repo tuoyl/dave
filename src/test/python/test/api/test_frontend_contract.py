@@ -27,6 +27,8 @@ FIT_TAB_PANEL_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/resources/static/scripts/tabPanels/fitTabpanel.js"))
 PH_TAB_PANEL_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/resources/static/scripts/tabPanels/phTabpanel.js"))
+PH_PLOT_JS = os.path.abspath(os.path.join(
+    APP_ROOT, "../../../main/resources/static/scripts/plots/phPlot.js"))
 PULSE_SEARCH_PLOT_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/resources/static/scripts/plots/pulseSearchPlot.js"))
 AGN_TAB_PANEL_JS = os.path.abspath(os.path.join(
@@ -343,6 +345,11 @@ EXPECTED_PULSE_SEARCH_CONTROL_BOUNDS = {
     "segment_size": {"default": 5000, "min": 1, "max": 100000},
 }
 
+EXPECTED_PHASEOGRAM_CONTROL_BOUNDS = {
+    "nph": {"default": 64, "min": 1, "max": 256},
+    "nt": {"default": 128, "min": 1, "max": 512},
+}
+
 EXPECTED_PHASEOGRAM_REQUEST_TOKENS = (
     "currentObj.currentRequest.abort();",
     "currentObj.outputPanel.setPlotsReadyState(false);",
@@ -644,6 +651,11 @@ def get_fit_tab_panel_source():
 def get_ph_tab_panel_source():
     with open(PH_TAB_PANEL_JS) as ph_tab_panel_file:
         return ph_tab_panel_file.read()
+
+
+def get_ph_plot_source():
+    with open(PH_PLOT_JS) as ph_plot_file:
+        return ph_plot_file.read()
 
 
 def get_pulse_search_plot_source():
@@ -1196,6 +1208,25 @@ def test_ph_panel_controls_update_phaseogram_payload_fields():
 
         for token in tokens:
             assert_js_contains(method_body, token)
+
+
+def test_phaseogram_plot_control_bounds_match_backend_contracts():
+    source = get_ph_plot_source()
+
+    for field, bounds in EXPECTED_PHASEOGRAM_CONTROL_BOUNDS.items():
+        assert_js_contains(
+            source,
+            "this.ph_opts.%s = { default:%s, min:%s, max: %s};" % (
+                field,
+                bounds["default"],
+                bounds["min"],
+                bounds["max"],
+            ),
+        )
+        assert_js_contains(source, "this.plotConfig.%s = this.ph_opts.%s.default;" % (
+            field,
+            field,
+        ))
 
 
 def test_ph_panel_candidate_frequency_flow_updates_phaseogram_payload():
