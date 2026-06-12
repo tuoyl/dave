@@ -52,5 +52,6 @@ Results:
 
 ## Residual Risk
 
-- This makes the Python executable configurable but does not yet launch the
-  real Python server from an Electron smoke test.
+- Real Python server launch coverage is now provided by
+  `2026-06-07-phase-4-electron-python-server-smoke.md`, and the Phase 4 smoke
+  runner includes `smoke-python-server` as a default check.
