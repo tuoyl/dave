@@ -5,7 +5,9 @@ import subprocess
 
 from tools.run_science_regression_checks import (
     SCIENCE_REGRESSION_CHECKS,
+    SCIENCE_WORKFLOW_COVERAGE,
     Check,
+    format_workflow_coverage,
     main,
     parse_args,
     run_checks,
@@ -32,6 +34,29 @@ def current_science_test_paths():
             if filename.startswith("test_") and filename.endswith(".py"):
                 test_paths.append(os.path.relpath(os.path.join(test_dir, filename), REPO_ROOT))
     return tuple(sorted(test_paths))
+
+
+def documented_science_workflows():
+    with open(TESTING_HARNESS_MD) as testing_harness_file:
+        lines = testing_harness_file.read().splitlines()
+
+    in_matrix = False
+    workflows = []
+    for line in lines:
+        if line == "## Scientific Workflow Matrix":
+            in_matrix = True
+            continue
+        if in_matrix and line.startswith("## "):
+            break
+        if not in_matrix or not line.startswith("|"):
+            continue
+
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if not cells or cells[0] in {"Workflow", "---"}:
+            continue
+        workflows.append(cells[0])
+
+    return tuple(workflows)
 
 
 def test_science_regression_checks_include_expected_phases():
@@ -71,6 +96,36 @@ def test_compile_phase_covers_core_science_modules():
     assert "src/main/python/model/dataset.py" in compile_paths
 
 
+def test_science_workflow_inventory_matches_testing_harness_matrix():
+    assert tuple(workflow.name for workflow in SCIENCE_WORKFLOW_COVERAGE) == documented_science_workflows()
+
+
+def test_science_workflow_inventory_paths_exist():
+    missing_paths = []
+
+    for workflow in SCIENCE_WORKFLOW_COVERAGE:
+        assert workflow.test_paths
+        assert workflow.coverage_note
+        for test_path in workflow.test_paths:
+            if not os.path.exists(os.path.join(REPO_ROOT, test_path)):
+                missing_paths.append("%s: %s" % (workflow.name, test_path))
+
+    assert not missing_paths
+
+
+def test_science_workflow_inventory_references_current_test_files():
+    current_test_paths = set(science_test_files())
+    api_contract_paths = {"src/test/python/test/api/test_server.py"}
+    unexpected_paths = []
+
+    for workflow in SCIENCE_WORKFLOW_COVERAGE:
+        for test_path in workflow.test_paths:
+            if test_path not in current_test_paths and test_path not in api_contract_paths:
+                unexpected_paths.append("%s: %s" % (workflow.name, test_path))
+
+    assert not unexpected_paths
+
+
 def test_parse_args_accepts_python_override():
     args = parse_args(["--python", "/opt/dave/bin/python"])
 
@@ -84,6 +139,12 @@ def test_parse_args_accepts_list_mode():
     assert args.list
 
 
+def test_parse_args_accepts_list_workflows_mode():
+    args = parse_args(["--list-workflows"])
+
+    assert args.list_workflows
+
+
 def test_main_lists_checks_without_running_them(capsys):
     status = main(["--list"])
 
@@ -93,11 +154,30 @@ def test_main_lists_checks_without_running_them(capsys):
     ]
 
 
+def test_format_workflow_coverage_lists_name_paths_and_note():
+    lines = format_workflow_coverage(SCIENCE_WORKFLOW_COVERAGE)
+
+    assert len(lines) == len(SCIENCE_WORKFLOW_COVERAGE)
+    assert lines[0].startswith("FITS events reading: ")
+    assert "src/test/python/test/utils/test_dave_reader.py" in lines[0]
+    assert lines[0].endswith("]")
+
+
+def test_main_lists_workflow_coverage_without_running_checks(capsys):
+    status = main(["--list-workflows"])
+
+    assert status == 0
+    assert capsys.readouterr().out.splitlines() == list(
+        format_workflow_coverage(SCIENCE_WORKFLOW_COVERAGE)
+    )
+
+
 def test_science_regression_check_phases_are_documented():
     with open(TESTING_HARNESS_MD) as testing_harness_file:
         testing_harness = testing_harness_file.read()
 
     assert "python tools/run_science_regression_checks.py --list" in testing_harness
+    assert "python tools/run_science_regression_checks.py --list-workflows" in testing_harness
     for check in SCIENCE_REGRESSION_CHECKS:
         assert "`%s`" % check.name in testing_harness
 

@@ -17,6 +17,13 @@ class Check:
     args: Tuple[str, ...]
 
 
+@dataclass(frozen=True)
+class WorkflowCoverage:
+    name: str
+    test_paths: Tuple[str, ...]
+    coverage_note: str
+
+
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 MODEL_TEST_DIR = os.path.join(REPO_ROOT, "src", "test", "python", "test", "model")
 UTILS_TEST_DIR = os.path.join(REPO_ROOT, "src", "test", "python", "test", "utils")
@@ -35,6 +42,151 @@ SCIENCE_HELPER_MODULES = (
     "src/main/python/utils/filters_helper.py",
     "src/main/python/utils/model_helper.py",
     "src/main/python/utils/stingray_compat.py",
+)
+SCIENCE_WORKFLOW_COVERAGE: Tuple[WorkflowCoverage, ...] = (
+    WorkflowCoverage(
+        "FITS events reading",
+        (
+            "src/test/python/test/utils/test_dave_reader.py",
+            "src/test/python/test/utils/test_dataset_helper.py",
+        ),
+        "Fixture reader and EventList conversion checks.",
+    ),
+    WorkflowCoverage(
+        "FITS light curve reading",
+        (
+            "src/test/python/test/utils/test_dave_reader.py",
+            "src/test/python/test/utils/test_stingray_compat.py",
+        ),
+        "Fixture reader and HENDRICS lightcurve adapter checks.",
+    ),
+    WorkflowCoverage(
+        "Text table reading",
+        ("src/test/python/test/utils/test_dave_reader.py",),
+        "Text fixture table shape checks.",
+    ),
+    WorkflowCoverage(
+        "Filtering",
+        (
+            "src/test/python/test/model/test_dataset.py",
+            "src/test/python/test/model/test_table.py",
+            "src/test/python/test/utils/test_filters_helper.py",
+        ),
+        "Dataset/table filter behavior and filter helper checks.",
+    ),
+    WorkflowCoverage(
+        "Light curve generation",
+        (
+            "src/test/python/test/utils/test_dave_engine.py",
+            "src/test/python/test/utils/test_stingray_compat.py",
+        ),
+        "Engine smoke coverage plus Lightcurve adapter invariants.",
+    ),
+    WorkflowCoverage(
+        "Joined/divided light curves",
+        (
+            "src/test/python/test/utils/test_dave_engine.py",
+            "src/test/python/test/api/test_server.py",
+        ),
+        "Engine divided-lightcurve smoke coverage and API route contracts.",
+    ),
+    WorkflowCoverage(
+        "Power spectrum",
+        (
+            "src/test/python/test/utils/test_dave_engine.py",
+            "src/test/python/test/utils/test_stingray_compat.py",
+        ),
+        "Engine smoke coverage plus PowerSpectrum adapter invariants.",
+    ),
+    WorkflowCoverage(
+        "Dynamical spectrum",
+        (
+            "src/test/python/test/utils/test_stingray_compat.py",
+            "src/test/python/test/api/test_server.py",
+        ),
+        "Adapter grid checks and API route contracts.",
+    ),
+    WorkflowCoverage(
+        "Cross spectrum",
+        (
+            "src/test/python/test/utils/test_dave_engine.py",
+            "src/test/python/test/utils/test_stingray_compat.py",
+        ),
+        "Engine smoke coverage plus Crossspectrum adapter invariants.",
+    ),
+    WorkflowCoverage(
+        "Covariance spectrum",
+        (
+            "src/test/python/test/utils/test_stingray_compat.py",
+            "src/test/python/test/api/test_server.py",
+        ),
+        "Adapter covariance checks and RMF-enriched API route contracts.",
+    ),
+    WorkflowCoverage(
+        "Lag-energy spectrum",
+        (
+            "src/test/python/test/utils/test_stingray_compat.py",
+            "src/test/python/test/api/test_server.py",
+        ),
+        "Adapter energy-bin checks and API route contracts.",
+    ),
+    WorkflowCoverage(
+        "RMS spectrum",
+        ("src/test/python/test/api/test_server.py",),
+        "Current coverage is API-contract level; deeper L4 numeric tests remain future work.",
+    ),
+    WorkflowCoverage(
+        "Lomb-Scargle",
+        (
+            "src/test/python/test/utils/test_stingray_compat.py",
+            "src/test/python/test/api/test_server.py",
+        ),
+        "Adapter frequency-grid checks and API route contracts.",
+    ),
+    WorkflowCoverage(
+        "Model fitting",
+        (
+            "src/test/python/test/utils/test_model_helper.py",
+            "src/test/python/test/utils/test_stingray_compat.py",
+            "src/test/python/test/api/test_server.py",
+        ),
+        "Model helper checks, PSD fit adapter checks, and API route contracts.",
+    ),
+    WorkflowCoverage(
+        "Bootstrap",
+        ("src/test/python/test/api/test_server.py",),
+        "Current coverage is API-contract level; deterministic confidence tests remain future work.",
+    ),
+    WorkflowCoverage(
+        "Pulse search",
+        (
+            "src/test/python/test/utils/test_stingray_compat.py",
+            "src/test/python/test/api/test_server.py",
+        ),
+        "Adapter statistic checks and API route contracts.",
+    ),
+    WorkflowCoverage(
+        "Phaseogram",
+        (
+            "src/test/python/test/utils/test_stingray_compat.py",
+            "src/test/python/test/api/test_server.py",
+        ),
+        "Adapter bin checks and API route contracts.",
+    ),
+    WorkflowCoverage(
+        "RMF mapping",
+        ("src/test/python/test/api/test_server.py",),
+        "Current coverage is API route level with generated minimal RMF fixtures.",
+    ),
+    WorkflowCoverage(
+        "Intermediate files",
+        (
+            "src/test/python/test/utils/test_dave_reader.py",
+            "src/test/python/test/utils/test_stingray_compat.py",
+            "src/test/python/test/api/test_server.py",
+        ),
+        "Reader round-trip, adapter round-trip, and API file-list contracts.",
+    ),
 )
 
 
@@ -102,6 +254,17 @@ def check_names(checks: Iterable[Check]) -> Tuple[str, ...]:
     return tuple(check.name for check in checks)
 
 
+def format_workflow_coverage(workflows: Iterable[WorkflowCoverage]) -> Tuple[str, ...]:
+    return tuple(
+        "%s: %s [%s]" % (
+            workflow.name,
+            ", ".join(workflow.test_paths),
+            workflow.coverage_note,
+        )
+        for workflow in workflows
+    )
+
+
 def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -114,6 +277,11 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
         action="store_true",
         help="List the checks run by this harness without executing them.",
     )
+    parser.add_argument(
+        "--list-workflows",
+        action="store_true",
+        help="List the scientific workflow coverage inventory without executing checks.",
+    )
     return parser.parse_args(argv)
 
 
@@ -122,6 +290,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if args.list:
         for name in check_names(SCIENCE_REGRESSION_CHECKS):
             print(name)
+        return 0
+    if args.list_workflows:
+        for line in format_workflow_coverage(SCIENCE_WORKFLOW_COVERAGE):
+            print(line)
         return 0
     return run_checks(SCIENCE_REGRESSION_CHECKS, args.python)
 

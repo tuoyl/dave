@@ -137,6 +137,12 @@ List the current scientific regression phases without running them:
 python tools/run_science_regression_checks.py --list
 ```
 
+List the current scientific workflow coverage inventory without running tests:
+
+```bash
+python tools/run_science_regression_checks.py --list-workflows
+```
+
 The current aggregate phases are:
 
 - `compile-science-regressions`
