@@ -1,5 +1,5 @@
 from math import isfinite
-from numbers import Number
+from numbers import Integral, Number
 
 from utils.endpoint_contracts import (
     ENDPOINT_ERROR_CONTRACTS,
@@ -371,7 +371,14 @@ def assert_success_response_contract(endpoint, payload):
                 assert column_schema["id"] == column_name, (
                     "%s.%s.%s id must match column name" % (endpoint, hdu_name, column_name)
                 )
-                for field in ("count", "min_value", "max_value"):
+                assert isinstance(column_schema["count"], Integral) and not isinstance(
+                    column_schema["count"],
+                    bool,
+                ), "%s.%s.%s count must be an integer" % (endpoint, hdu_name, column_name)
+                assert column_schema["count"] >= 0, (
+                    "%s.%s.%s count must be non-negative" % (endpoint, hdu_name, column_name)
+                )
+                for field in ("min_value", "max_value"):
                     assert _is_finite_number(column_schema[field]), (
                         "%s.%s.%s %s must be finite numeric"
                         % (endpoint, hdu_name, column_name, field)

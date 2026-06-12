@@ -755,6 +755,38 @@ def test_hdu_column_schema_contract_rejects_non_finite_column_statistics():
         assert_success_response_contract("get_dataset_schema", payload)
 
 
+def test_hdu_column_schema_contract_rejects_non_integer_counts():
+    payload = {
+        "EVENTS": {
+            "TIME": {
+                "id": "TIME",
+                "count": 3.5,
+                "min_value": 0.0,
+                "max_value": 2.0,
+            },
+        },
+    }
+
+    with pytest.raises(AssertionError, match="count must be an integer"):
+        assert_success_response_contract("get_dataset_schema", payload)
+
+
+def test_hdu_column_schema_contract_rejects_negative_counts():
+    payload = {
+        "EVENTS": {
+            "TIME": {
+                "id": "TIME",
+                "count": -1,
+                "min_value": 0.0,
+                "max_value": 2.0,
+            },
+        },
+    }
+
+    with pytest.raises(AssertionError, match="count must be non-negative"):
+        assert_success_response_contract("get_dataset_schema", payload)
+
+
 def test_hdu_column_schema_contract_rejects_unexpected_column_schema_fields():
     payload = {
         "EVENTS": {
