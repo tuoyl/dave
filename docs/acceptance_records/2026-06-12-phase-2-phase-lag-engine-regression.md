@@ -58,5 +58,6 @@ and phase-lag low-`n_ave` warnings.
 ## Known Gaps
 
 - The direct engine regression covers the current RMF-enriched fixture path.
-  Future slices should add phase-lag coverage for alternate segment sizes, GTIs,
-  background inputs, and frequency ranges.
+  External single-interval GTI behavior is now covered separately. Future
+  slices should add phase-lag coverage for alternate segment sizes, background
+  inputs, and frequency ranges.
