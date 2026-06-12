@@ -6,7 +6,8 @@ Date: 2026-06-12
 
 - Added `smoke-frontend-plot` as a Phase 4 smoke check.
 - The smoke launches Electron with a hidden `BrowserWindow`, loads the legacy
-  `config.js`, `plotter.js`, and `plot.js` scripts in the renderer, and
+  `config.js`, `plotter.js`, `plot.js`, `profilePlot.js`,
+  `confidencePlot.js`, and `pulseSearchPlot.js` scripts in the renderer, and
   injects controlled jQuery, Plotly-adjacent, logging, and tab lookup globals.
 - Verifies representative `Plot.getPlotlyConfig` behavior for:
   - 2D scatter/line payload generation with error bars;
@@ -14,6 +15,10 @@ Date: 2026-06-12
   - marker scatter payload generation;
   - colored scatter colorbar payload generation;
   - two-series `colors_ligthcurve` payload generation.
+- Expanded the smoke to cover representative specialized plot subclasses:
+  - `ProfilePlot` confidence-band shape payload generation;
+  - `ConfidencePlot` interval cross-line payload generation;
+  - `PulseSearchPlot` candidate-frequency marker payload generation.
 - Added the smoke to `package.json`, the Phase 4 aggregate smoke runner, preload
   IPC allowlist synchronization, and the testing acceptance harness.
 - Did not change production frontend or backend behavior.
@@ -39,7 +44,8 @@ git diff --check
 ## Maintenance Coverage
 
 - This starts browser-backed Plotly payload coverage for the legacy frontend
-  without requiring a full DAVE DOM workflow or a running Python backend.
+  and representative specialized plot subclasses without requiring a full DAVE
+  DOM workflow or a running Python backend.
 - The default Electron test runner now syntax-checks both the Plot smoke wrapper
   and the renderer main script.
 - The Phase 4 smoke runner now includes `smoke-frontend-plot`, so aggregate GUI
@@ -50,6 +56,6 @@ git diff --check
 - The smoke uses controlled jQuery and helper globals. It does not drive full
   tab panels, Plotly rendering, real hover/selection events, upload controls, or
   complete analysis workflows.
-- Specialized plot subclasses remain covered by static frontend contracts and
-  backend/API response contracts until dedicated renderer or workflow smokes are
-  added.
+- Specialized plot subclasses with heavier tab-panel or settings dependencies
+  remain covered by static frontend contracts and backend/API response contracts
+  until dedicated renderer or workflow smokes are added.

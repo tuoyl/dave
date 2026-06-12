@@ -17,6 +17,9 @@ var scriptRoot = path.join(__dirname, '..', '..', '..', 'resources', 'static', '
 var configSource = fs.readFileSync(path.join(scriptRoot, 'config.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
 var plotterSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'plotter.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
 var plotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'plot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
+var profilePlotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'profilePlot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
+var confidencePlotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'confidencePlot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
+var pulseSearchPlotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'pulseSearchPlot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
 var windowRef = null;
 var output = '';
 var completed = false;
@@ -50,6 +53,7 @@ function rendererHarnessScript() {
     '    this.visible = true;',
     '  }',
     '  JQueryElement.prototype.find = function() { return new JQueryElement(""); };',
+    '  JQueryElement.prototype.length = 0;',
     '  JQueryElement.prototype.click = function(callback) { this.clickCallback = callback; return this; };',
     '  JQueryElement.prototype.remove = function() { this.removed = true; return this; };',
     '  JQueryElement.prototype.html = function(value) { this.htmlValue = value; return this; };',
@@ -99,6 +103,10 @@ function rendererHarnessScript() {
     '  window.log = function() {};',
     '  window.logErr = function(message) { throw new Error(message); };',
     '  window.logWarn = function() {};',
+    '  window.fixedPrecision = function(value, precision) {',
+    '    var scale = Math.pow(10, precision);',
+    '    return Math.round(value * scale) / scale;',
+    '  };',
     '}());',
   ].join('\n');
 }
@@ -125,6 +133,18 @@ function rendererAssertionsScript() {
     '    }',
     '    function makePlot(type) {',
     '      return new Plot("plot-" + type, baseConfig(type), null, null, null, null, "", false);',
+    '    }',
+    '    function makeSubclassConfig(type) {',
+    '      return {',
+    '        dt: 1,',
+    '        xAxisType: "linear",',
+    '        yAxisType: "linear",',
+    '        styles: {',
+    '          type: type,',
+    '          title: type + " subclass",',
+    '          labels: ["Phase", "Power", "Confidence", "Candidate"]',
+    '        }',
+    '      };',
     '    }',
     '    var xyData = [',
     '      {values: [1, 2, 3], error_values: [0.1, 0.1, 0.1]},',
@@ -154,6 +174,37 @@ function rendererAssertionsScript() {
     '    ]);',
     '    assert(colorsConfig.data.length === 2, "colors lightcurve trace count drifted");',
     '    assert(colorsConfig.data[1].name === "Color", "colors lightcurve second label drifted");',
+    '    var profilePlot = new ProfilePlot("profile", makeSubclassConfig("profile"), null, null, null, null, "", false);',
+    '    var profileConfig = profilePlot.getPlotlyConfig([',
+    '      {values: [0, 0.5, 1]},',
+    '      {values: [2, 3, 2]},',
+    '      {values: [1.5, 2.5]}',
+    '    ]);',
+    '    assert(profileConfig.data[0].line.shape === "hvh", "profile line shape drifted");',
+    '    assert(profileConfig.layout.shapes[0].y0 === 1.5, "profile confidence lower bound drifted");',
+    '    var confidencePlot = new ConfidencePlot("confidence", makeSubclassConfig("confidence"), null, null, null, null, "", false);',
+    '    confidencePlot.minX = 0;',
+    '    confidencePlot.maxX = 10;',
+    '    var confidenceConfig = confidencePlot.getPlotlyConfig([',
+    '      {values: [1, 2, 3]},',
+    '      {values: [4, 5, 6]},',
+    '      {values: [5, 4, 6]},',
+    '      {values: [5, 3, 7]}',
+    '    ]);',
+    '    assert(confidenceConfig.data.length === 6, "confidence trace count drifted");',
+    '    assert(confidenceConfig.data[1].line.color === "#222222", "confidence best line color drifted");',
+    '    var pulsePlot = new PulseSearchPlot("pulse", makeSubclassConfig("2d"), null, null, null, null, "", false);',
+    '    pulsePlot.minY = 0;',
+    '    pulsePlot.maxY = 100;',
+    '    var pulseConfig = pulsePlot.getPlotlyConfig([',
+    '      {values: [1, 2, 3], error_values: [0, 0, 0]},',
+    '      {values: [10, 20, 30], error_values: [1, 1, 1]},',
+    '      {values: [2.5]},',
+    '      {values: [4]}',
+    '    ]);',
+    '    assert(pulseConfig.data.length === 2, "pulse search candidate trace drifted");',
+    '    assert(pulsePlot.candidateFreqs[0].freq === 2.5, "pulse search candidate frequency drifted");',
+    '    assert(pulseConfig.data[1].line.color === CONFIG.PLOT_CONFIG.CANDIDATE_FREQ_COLOR, "pulse search candidate color drifted");',
     '    window.daveElectron.send("frontend-plot-smoke-ok");',
     '  } catch (ex) {',
     '    console.error(ex && ex.stack ? ex.stack : String(ex));',
@@ -198,6 +249,9 @@ function createSmokeWindow() {
       '<script>' + configSource + '</script>' +
       '<script>' + plotterSource + '</script>' +
       '<script>' + plotSource + '</script>' +
+      '<script>' + profilePlotSource + '</script>' +
+      '<script>' + confidencePlotSource + '</script>' +
+      '<script>' + pulseSearchPlotSource + '</script>' +
       '<script>' + rendererAssertionsScript() + '</script>' +
       '</body></html>'
     )
