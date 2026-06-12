@@ -199,6 +199,7 @@ npm --prefix src/main/js/electron run smoke-app-startup
 npm --prefix src/main/js/electron run smoke-config-error
 npm --prefix src/main/js/electron run smoke-connection-retry-limit
 npm --prefix src/main/js/electron run smoke-environment-startup-path-error
+npm --prefix src/main/js/electron run smoke-frontend-plot
 npm --prefix src/main/js/electron run smoke-frontend-service
 npm --prefix src/main/js/electron run smoke-log-directory-conflict
 npm --prefix src/main/js/electron run smoke-port-conflict
@@ -278,6 +279,11 @@ with a temporary environment startup configuration whose `environment.path`
 points at a missing file while Python startup is disabled. It verifies that
 Electron reports the configuration error through the splash UI before trying to
 spawn the environment launcher.
+
+`smoke-frontend-plot` starts a hidden Electron renderer, loads the legacy
+`config.js`, `plotter.js`, and `plot.js` scripts with controlled jQuery and
+Plotly globals, and verifies representative Plotly configuration generation in
+a real BrowserWindow renderer without starting the Python backend.
 
 `smoke-connection-retry-limit` starts the real Electron app entry point with a
 temporary configuration that connects to a closed local port and sets a finite

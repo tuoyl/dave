@@ -1,0 +1,213 @@
+var fs = require('fs');
+var path = require('path');
+var electron = require('electron');
+
+if (!process.versions.electron || typeof electron !== 'object' || !electron.app) {
+  console.error(
+    'Expected to run under Electron with main-process APIs, but got node ' +
+    process.version + ' and electron export type ' + typeof electron
+  );
+  process.exit(3);
+}
+
+var app = electron.app;
+var BrowserWindow = electron.BrowserWindow;
+var ipcMain = electron.ipcMain;
+var scriptRoot = path.join(__dirname, '..', '..', '..', 'resources', 'static', 'scripts');
+var configSource = fs.readFileSync(path.join(scriptRoot, 'config.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
+var plotterSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'plotter.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
+var plotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'plot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
+var windowRef = null;
+var output = '';
+var completed = false;
+var timeout = null;
+
+
+function finish(code) {
+  if (completed) {
+    return;
+  }
+  completed = true;
+  clearTimeout(timeout);
+  if (windowRef != null) {
+    windowRef.close();
+    windowRef = null;
+  }
+  if (code !== 0 && output) {
+    console.error(output);
+  }
+  app.exit(code);
+}
+
+
+function rendererHarnessScript() {
+  return [
+    '(function() {',
+    '  function JQueryElement(markup) {',
+    '    this.markup = markup || "";',
+    '    this.classes = {};',
+    '    this.children = [];',
+    '    this.visible = true;',
+    '  }',
+    '  JQueryElement.prototype.find = function() { return new JQueryElement(""); };',
+    '  JQueryElement.prototype.click = function(callback) { this.clickCallback = callback; return this; };',
+    '  JQueryElement.prototype.remove = function() { this.removed = true; return this; };',
+    '  JQueryElement.prototype.html = function(value) { this.htmlValue = value; return this; };',
+    '  JQueryElement.prototype.append = function(value) { this.children.push(value); return this; };',
+    '  JQueryElement.prototype.show = function() { this.visible = true; return this; };',
+    '  JQueryElement.prototype.hide = function() { this.visible = false; return this; };',
+    '  JQueryElement.prototype.toggleClass = function(className) { this.classes[className] = !this.classes[className]; return this; };',
+    '  JQueryElement.prototype.hasClass = function(className) { return Boolean(this.classes[className]); };',
+    '  JQueryElement.prototype.parent = function() { return new JQueryElement(""); };',
+    '  JQueryElement.prototype.dialog = function() { return this; };',
+    '  JQueryElement.prototype.switchClass = function(fromClass, toClass) { delete this.classes[fromClass]; this.classes[toClass] = true; return this; };',
+    '  function cloneValue(value) {',
+    '    if (value === null || typeof value !== "object") { return value; }',
+    '    if (Array.isArray(value)) { return value.map(cloneValue); }',
+    '    var result = {};',
+    '    Object.keys(value).forEach(function(key) { result[key] = cloneValue(value[key]); });',
+    '    return result;',
+    '  }',
+    '  function mergeDeep(target, source) {',
+    '    Object.keys(source || {}).forEach(function(key) {',
+    '      var value = source[key];',
+    '      if (value !== null && typeof value === "object" && !Array.isArray(value)) {',
+    '        target[key] = mergeDeep(target[key] || {}, value);',
+    '      } else {',
+    '        target[key] = cloneValue(value);',
+    '      }',
+    '    });',
+    '    return target;',
+    '  }',
+    '  window.$ = function(markup) { return new JQueryElement(markup); };',
+    '  window.$.extend = function() {',
+    '    var args = Array.prototype.slice.call(arguments);',
+    '    var deep = args[0] === true;',
+    '    var target = deep ? args[1] : args[0];',
+    '    var sources = deep ? args.slice(2) : args.slice(1);',
+    '    sources.forEach(function(source) {',
+    '      if (deep) { mergeDeep(target, source); }',
+    '      else { Object.keys(source || {}).forEach(function(key) { target[key] = source[key]; }); }',
+    '    });',
+    '    return target;',
+    '  };',
+    '  window.jQuery = window.$;',
+    '  window.jQuery.isNumeric = function(value) { return !isNaN(parseFloat(value)) && isFinite(value); };',
+    '  window.isNull = function(value) { return value === null || value === undefined; };',
+    '  window.getTabForSelector = function() { return null; };',
+    '  window.gaTracker = {sendEvent: function() {}};',
+    '  window.log = function() {};',
+    '  window.logErr = function(message) { throw new Error(message); };',
+    '  window.logWarn = function() {};',
+    '}());',
+  ].join('\n');
+}
+
+
+function rendererAssertionsScript() {
+  return [
+    '(function() {',
+    '  try {',
+    '    function assert(condition, message) {',
+    '      if (!condition) { throw new Error(message); }',
+    '    }',
+    '    function baseConfig(type) {',
+    '      return {',
+    '        dt: 1,',
+    '        xAxisType: "linear",',
+    '        yAxisType: "linear",',
+    '        styles: {',
+    '          type: type,',
+    '          title: type + " title",',
+    '          labels: ["Time", "Rate", "Color"]',
+    '        }',
+    '      };',
+    '    }',
+    '    function makePlot(type) {',
+    '      return new Plot("plot-" + type, baseConfig(type), null, null, null, null, "", false);',
+    '    }',
+    '    var xyData = [',
+    '      {values: [1, 2, 3], error_values: [0.1, 0.1, 0.1]},',
+    '      {values: [4, 5, 6], error_values: [0.2, 0.2, 0.2]}',
+    '    ];',
+    '    var xyPlot = makePlot("2d");',
+    '    xyPlot.plotConfig.yAxisType = "log";',
+    '    var xyConfig = xyPlot.getPlotlyConfig(xyData);',
+    '    assert(xyConfig.data.length === 1, "2d plot trace count drifted");',
+    '    assert(xyConfig.data[0].type === "scatter", "2d plot trace type drifted");',
+    '    assert(xyConfig.data[0].error_y.array[0] === 0.2, "2d y-error drifted");',
+    '    assert(xyConfig.layout.yaxis.type === "log", "2d log y-axis drifted");',
+    '    var scatterConfig = makePlot("scatter").getPlotlyConfig(xyData);',
+    '    assert(scatterConfig.data[0].mode === "markers", "scatter marker mode drifted");',
+    '    assert(scatterConfig.layout.xaxis.title === "Time", "scatter x-label drifted");',
+    '    var coloredConfig = makePlot("scatter_colored").getPlotlyConfig([',
+    '      xyData[0],',
+    '      xyData[1],',
+    '      {values: [7, 8, 9]}',
+    '    ]);',
+    '    assert(coloredConfig.data[0].marker.color[2] === 9, "colored scatter values drifted");',
+    '    assert(coloredConfig.data[0].marker.colorbar.title === "Amplitude<br>Map", "colored scatter colorbar drifted");',
+    '    var colorsConfig = makePlot("colors_ligthcurve").getPlotlyConfig([',
+    '      xyData[0],',
+    '      xyData[1],',
+    '      {values: [10, 11, 12]}',
+    '    ]);',
+    '    assert(colorsConfig.data.length === 2, "colors lightcurve trace count drifted");',
+    '    assert(colorsConfig.data[1].name === "Color", "colors lightcurve second label drifted");',
+    '    window.daveElectron.send("frontend-plot-smoke-ok");',
+    '  } catch (ex) {',
+    '    console.error(ex && ex.stack ? ex.stack : String(ex));',
+    '    window.daveElectron.send("frontend-plot-smoke-fail");',
+    '  }',
+    '}());',
+  ].join('\n');
+}
+
+
+function createSmokeWindow() {
+  windowRef = new BrowserWindow({
+    show: false,
+    width: 640,
+    height: 480,
+    webPreferences: {
+      nodeIntegration: false,
+      preload: path.join(__dirname, '..', 'preload.js'),
+    },
+  });
+
+  ipcMain.once('frontend-plot-smoke-ok', function() {
+    finish(0);
+  });
+  ipcMain.once('frontend-plot-smoke-fail', function() {
+    output += 'Frontend Plot renderer smoke reported failure\n';
+    finish(1);
+  });
+
+  windowRef.webContents.on('console-message', function(event, level, message) {
+    output += 'renderer console[' + level + ']: ' + message + '\n';
+  });
+  windowRef.webContents.on('did-fail-load', function(event, errorCode, errorDescription) {
+    output += 'Renderer failed to load: ' + errorCode + ' ' + errorDescription + '\n';
+    finish(1);
+  });
+
+  windowRef.loadURL(
+    'data:text/html;charset=utf-8,' + encodeURIComponent(
+      '<!doctype html><html><body>' +
+      '<script>' + rendererHarnessScript() + '</script>' +
+      '<script>' + configSource + '</script>' +
+      '<script>' + plotterSource + '</script>' +
+      '<script>' + plotSource + '</script>' +
+      '<script>' + rendererAssertionsScript() + '</script>' +
+      '</body></html>'
+    )
+  );
+}
+
+
+app.on('ready', createSmokeWindow);
+
+timeout = setTimeout(function() {
+  output += 'Frontend Plot renderer smoke timed out\n';
+  finish(2);
+}, 15000);

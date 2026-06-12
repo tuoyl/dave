@@ -5,6 +5,7 @@ var PreloadBridge = require('../preload_bridge');
 
 
 var PRELOAD_SMOKE_MAIN_JS = path.join(__dirname, 'preload_smoke_main.js');
+var FRONTEND_PLOT_SMOKE_MAIN_JS = path.join(__dirname, 'frontend_plot_renderer_smoke_main.js');
 var FRONTEND_SERVICE_SMOKE_MAIN_JS = path.join(__dirname, 'frontend_service_renderer_smoke_main.js');
 
 
@@ -53,6 +54,11 @@ function preloadSmokeEventNames() {
 
 function frontendServiceSmokeEventNames() {
   return smokeEventNames(FRONTEND_SERVICE_SMOKE_MAIN_JS, /frontend-service-smoke-[a-z-]+/g);
+}
+
+
+function frontendPlotSmokeEventNames() {
+  return smokeEventNames(FRONTEND_PLOT_SMOKE_MAIN_JS, /frontend-plot-smoke-[a-z-]+/g);
 }
 
 
@@ -114,6 +120,17 @@ function testFrontendServiceSmokeEventsMatchBridgeAllowlist() {
 }
 
 
+function testFrontendPlotSmokeEventsMatchBridgeAllowlist() {
+  frontendPlotSmokeEventNames().forEach(function(eventName) {
+    assert.strictEqual(
+      PreloadBridge.isAllowedIpcEvent(eventName),
+      true,
+      eventName + ' must be allowed by preload bridge'
+    );
+  });
+}
+
+
 function testRejectsUnsupportedIpcEvent() {
   var fake = createFakeElectron();
   var api = PreloadBridge.createDaveElectronApi(fake.electron);
@@ -159,6 +176,7 @@ testAllowedIpcEventsIncludeRendererEvents();
 testAllowedIpcEventsIncludePreloadSmokeEvents();
 testPreloadSmokeEventsMatchBridgeAllowlist();
 testFrontendServiceSmokeEventsMatchBridgeAllowlist();
+testFrontendPlotSmokeEventsMatchBridgeAllowlist();
 testRejectsUnsupportedIpcEvent();
 testInstallFallsBackToWindowApi();
 testInstallUsesContextBridgeWhenAvailable();

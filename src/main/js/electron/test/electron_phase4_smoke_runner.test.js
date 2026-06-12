@@ -171,6 +171,16 @@ function testDefaultChecksIncludeFrontendServiceSmoke() {
 }
 
 
+function testDefaultChecksIncludeFrontendPlotSmoke() {
+  var matches = SmokeRunner.DEFAULT_CHECKS.filter(function(check) {
+    return check.name === 'smoke-frontend-plot';
+  });
+
+  assert.strictEqual(matches.length, 1);
+  assert.strictEqual(matches[0].script, 'electron_frontend_plot_smoke.test.js');
+}
+
+
 function testDefaultChecksIncludeEnvironmentStartupPathErrorSmoke() {
   var matches = SmokeRunner.DEFAULT_CHECKS.filter(function(check) {
     return check.name === 'smoke-environment-startup-path-error';
@@ -517,6 +527,7 @@ testDefaultChecksMatchPackageSmokeScripts();
 testDefaultChecksIncludePortConflictSmoke();
 testDefaultChecksIncludePythonServerShutdownSmoke();
 testDefaultChecksIncludeFrontendServiceSmoke();
+testDefaultChecksIncludeFrontendPlotSmoke();
 testDefaultChecksIncludeEnvironmentStartupPathErrorSmoke();
 testDefaultChecksIncludeStartupPathErrorSmoke();
 testPythonServerSmokeVerifiesShutdownPortClosure();
