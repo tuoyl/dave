@@ -113,6 +113,20 @@ def test_make_flask_app_uses_configured_script_directory():
     assert app.static_folder == "/tmp/dave-script/../resources/static"
 
 
+def test_resolve_resource_paths_uses_configured_script_directory():
+    assert server.resolve_resource_paths("/tmp/dave-script") == (
+        "/tmp/dave-script/../resources/templates",
+        "/tmp/dave-script/../resources/static",
+    )
+
+
+def test_resolve_resource_paths_uses_default_script_directory():
+    assert server.resolve_resource_paths() == (
+        os.path.join(server.scriptdir, "../resources/templates"),
+        os.path.join(server.scriptdir, "../resources/static"),
+    )
+
+
 def test_create_app_accepts_configured_script_directory():
     app = create_app(testing=True, scripts_directory="/tmp/dave-script")
     client = app.test_client()

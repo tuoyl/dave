@@ -81,9 +81,17 @@ if __name__ == '__main__':
 else:
     logsdir, scriptdir, server_port, build_version = parse_server_args(())
 
+def resolve_resource_paths(scripts_directory=None):
+    scripts_directory = scripts_directory or scriptdir
+    return (
+        os.path.join(scripts_directory, "../resources/templates"),
+        os.path.join(scripts_directory, "../resources/static"),
+    )
+
+
 def configure_server_logging(logs_directory, scripts_directory):
     logs_path = os.path.join(logs_directory, 'flaskserver.log')
-    templates_path = os.path.join(scripts_directory, "../resources/templates")
+    templates_path, _ = resolve_resource_paths(scripts_directory)
     logging.basicConfig(filename=logs_path, level=logging.DEBUG)
     logging.info("Logs file is " + logs_path)
     logging.info("Templates dir is " + templates_path)
@@ -102,10 +110,10 @@ UPLOADS_TARGET = resolve_uploads_target()
 
 
 def make_flask_app(scripts_directory=None):
-    scripts_directory = scripts_directory or scriptdir
+    templates_path, static_path = resolve_resource_paths(scripts_directory)
     return Flask("dave_srv",
-            template_folder=scripts_directory + "/../resources/templates",
-            static_folder=scripts_directory + "/../resources/static")
+            template_folder=templates_path,
+            static_folder=static_path)
 
 
 def configure_app(flask_app, testing=False, config=None):
