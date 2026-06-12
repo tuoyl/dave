@@ -13,6 +13,7 @@ from tools.run_science_regression_checks import (
     run_checks,
     science_compile_paths,
     science_test_files,
+    tools_test_files,
 )
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../.."))
@@ -21,6 +22,7 @@ DOCS_README_MD = os.path.join(REPO_ROOT, "docs", "README.md")
 TESTING_HARNESS_MD = os.path.join(REPO_ROOT, "docs", "testing_acceptance_harness.md")
 MODEL_TEST_DIR = os.path.join(REPO_ROOT, "src", "test", "python", "test", "model")
 UTILS_TEST_DIR = os.path.join(REPO_ROOT, "src", "test", "python", "test", "utils")
+TOOLS_TEST_DIR = os.path.join(REPO_ROOT, "src", "test", "python", "test", "tools")
 
 
 def completed(returncode):
@@ -72,6 +74,18 @@ def test_science_test_file_discovery_matches_current_science_tests():
     assert science_test_files() == current_science_test_paths()
 
 
+def test_tools_test_file_discovery_matches_current_tools_tests():
+    tools_test_paths = tuple(
+        sorted(
+            os.path.relpath(os.path.join(TOOLS_TEST_DIR, filename), REPO_ROOT)
+            for filename in os.listdir(TOOLS_TEST_DIR)
+            if filename.startswith("test_") and filename.endswith(".py")
+        )
+    )
+
+    assert tools_test_files() == tools_test_paths
+
+
 def test_compile_phase_uses_discovered_compile_paths():
     compile_check = SCIENCE_REGRESSION_CHECKS[0]
 
@@ -84,6 +98,13 @@ def test_compile_phase_covers_every_science_test_file():
     compile_paths = set(compile_check.args[2:])
 
     assert not sorted(set(science_test_files()) - compile_paths)
+
+
+def test_compile_phase_covers_every_tools_test_file():
+    compile_check = SCIENCE_REGRESSION_CHECKS[0]
+    compile_paths = set(compile_check.args[2:])
+
+    assert not sorted(set(tools_test_files()) - compile_paths)
 
 
 def test_compile_phase_covers_core_science_modules():

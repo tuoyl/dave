@@ -11,6 +11,7 @@ from tools.run_api_contract_checks import (
     main,
     parse_args,
     run_checks,
+    tools_test_files,
 )
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../.."))
@@ -18,6 +19,7 @@ AGENTS_MD = os.path.join(REPO_ROOT, "AGENTS.md")
 DOCS_README_MD = os.path.join(REPO_ROOT, "docs", "README.md")
 TESTING_HARNESS_MD = os.path.join(REPO_ROOT, "docs", "testing_acceptance_harness.md")
 API_TEST_DIR = os.path.join(REPO_ROOT, "src", "test", "python", "test", "api")
+TOOLS_TEST_DIR = os.path.join(REPO_ROOT, "src", "test", "python", "test", "tools")
 
 
 def completed(returncode):
@@ -55,6 +57,18 @@ def test_api_contract_test_file_discovery_matches_current_api_tests():
     assert api_contract_test_files() == api_test_paths
 
 
+def test_tools_test_file_discovery_matches_current_tools_tests():
+    tools_test_paths = tuple(
+        sorted(
+            os.path.relpath(os.path.join(TOOLS_TEST_DIR, filename), REPO_ROOT)
+            for filename in os.listdir(TOOLS_TEST_DIR)
+            if filename.startswith("test_") and filename.endswith(".py")
+        )
+    )
+
+    assert tools_test_files() == tools_test_paths
+
+
 def test_compile_phase_uses_discovered_compile_paths():
     compile_check = API_CONTRACT_CHECKS[0]
 
@@ -66,6 +80,13 @@ def test_compile_phase_covers_api_contract_assertion_helpers():
     compile_paths = set(compile_check.args[2:])
 
     assert "src/test/python/test/api/contract_assertions.py" in compile_paths
+
+
+def test_compile_phase_covers_every_tools_test_file():
+    compile_check = API_CONTRACT_CHECKS[0]
+    compile_paths = set(compile_check.args[2:])
+
+    assert not sorted(set(tools_test_files()) - compile_paths)
 
 
 def test_parse_args_accepts_python_override():

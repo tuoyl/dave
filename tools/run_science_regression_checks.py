@@ -27,6 +27,7 @@ class WorkflowCoverage:
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 MODEL_TEST_DIR = os.path.join(REPO_ROOT, "src", "test", "python", "test", "model")
 UTILS_TEST_DIR = os.path.join(REPO_ROOT, "src", "test", "python", "test", "utils")
+TOOLS_TEST_DIR = os.path.join(REPO_ROOT, "src", "test", "python", "test", "tools")
 SCIENCE_TEST_DIRS = (
     os.path.join(REPO_ROOT, "src", "test", "python", "test", "model"),
     os.path.join(REPO_ROOT, "src", "test", "python", "test", "utils"),
@@ -227,12 +228,20 @@ def science_test_files() -> Tuple[str, ...]:
     return tuple(sorted(discovered))
 
 
+def tools_test_files() -> Tuple[str, ...]:
+    return tuple(
+        sorted(
+            _repo_relative(os.path.join(TOOLS_TEST_DIR, filename))
+            for filename in os.listdir(TOOLS_TEST_DIR)
+            if filename.startswith("test_") and filename.endswith(".py")
+        )
+    )
+
+
 def science_compile_paths() -> Tuple[str, ...]:
     return (
         "tools/run_science_regression_checks.py",
-    ) + SCIENCE_HELPER_MODULES + science_test_files() + (
-        "src/test/python/test/tools/test_run_science_regression_checks.py",
-    )
+    ) + SCIENCE_HELPER_MODULES + science_test_files() + tools_test_files()
 
 
 SCIENCE_REGRESSION_CHECKS: Tuple[Check, ...] = (
