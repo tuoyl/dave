@@ -150,6 +150,20 @@ function buildPythonServerArgs(config, port, options) {
 }
 
 
+function quoteCommandPart(value) {
+  var text = String(value);
+  if (!/[ \t\n"'\\]/.test(text)) {
+    return text;
+  }
+  return '"' + text.replace(/(["\\$`])/g, "\\$1") + '"';
+}
+
+
+function formatCommandLine(command, args) {
+  return [command].concat(args || []).map(quoteCommandPart).join(" ");
+}
+
+
 function buildServerLaunchPlan(config, options) {
   var opts = options || {};
   var port = getPythonServerPort(config.pythonUrl);
@@ -393,6 +407,7 @@ module.exports = {
   classifyProcessSpawnError: classifyProcessSpawnError,
   classifyProcessStderr: classifyProcessStderr,
   expandHomePath: expandHomePath,
+  formatCommandLine: formatCommandLine,
   getLogDirectory: getLogDirectory,
   getPythonServerPort: getPythonServerPort,
   isAllowedRendererFunction: isAllowedRendererFunction,

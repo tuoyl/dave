@@ -116,7 +116,7 @@ function launchPythonServer(config, callback) {
 function launchProcess(process, argument, processName) {
   try {
     if (logDebugMode) {
-      log('Launching ' + processName + '... </br> CMD: ' + process + " " + argument + '</br> CWD: ' + __dirname );
+      log('Launching ' + processName + '... </br> CMD: ' + ServerRuntime.formatCommandLine(process, argument) + '</br> CWD: ' + __dirname );
     }
 
     subpy = cp.spawn(process, argument);

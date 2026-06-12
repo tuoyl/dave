@@ -177,6 +177,24 @@ function testBuildPythonServerArgsAcceptsOverrides() {
 }
 
 
+function testFormatCommandLine() {
+  assert.strictEqual(
+    Runtime.formatCommandLine('/opt/python', ['/opt/dave/server.py', '/tmp', '..', '5000']),
+    '/opt/python /opt/dave/server.py /tmp .. 5000'
+  );
+  assert.strictEqual(
+    Runtime.formatCommandLine('/opt/DAVE Python/bin/python', [
+      '/opt/DAVE App/server.py',
+      '/tmp/dave logs',
+      '..',
+      '5000',
+      'dev"build',
+    ]),
+    '"/opt/DAVE Python/bin/python" "/opt/DAVE App/server.py" "/tmp/dave logs" .. 5000 "dev\\"build"'
+  );
+}
+
+
 function testBuildPythonLaunchPlan() {
   var plan = Runtime.buildServerLaunchPlan({
     pythonUrl: 'http://localhost:5000',
@@ -481,6 +499,7 @@ testEnsureDirectoryExistsRejectsFilePath();
 testBuildLogTailPlan();
 testBuildPythonServerArgsUsesDefaults();
 testBuildPythonServerArgsAcceptsOverrides();
+testFormatCommandLine();
 testBuildPythonLaunchPlan();
 testBuildEnvironmentLaunchPlan();
 testBuildDisabledLaunchPlan();
