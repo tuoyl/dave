@@ -47,5 +47,5 @@ conda run -n dave-dev python tools/run_science_regression_checks.py
 
 ## Known Gaps
 
-- Incompatible types and lightcurve bin-size mismatch paths remain future
-  append-file regression slices.
+- Incompatible types and lightcurve bin-size mismatch paths are covered by
+  `2026-06-12-phase-2-append-rejection-regressions.md`.

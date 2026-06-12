@@ -175,6 +175,30 @@ def test_append_file_to_dataset_joins_shifted_event_file(tmp_path):
     DsCache.clear()
 
 
+def test_append_file_to_dataset_rejects_event_lightcurve_mismatch():
+    DsCache.clear()
+    event_destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    lightcurve_destination = FileUtils.get_destination(TEST_RESOURCES, "Test_Input_2.lc")
+
+    cache_key = DaveEngine.append_file_to_dataset(event_destination, lightcurve_destination)
+
+    assert cache_key == ""
+
+    DsCache.clear()
+
+
+def test_append_file_to_dataset_rejects_lightcurve_bin_size_mismatch():
+    DsCache.clear()
+    lightcurve_destination = FileUtils.get_destination(TEST_RESOURCES, "Test_Input_2.lc")
+    mismatched_destination = FileUtils.get_destination(TEST_RESOURCES, "PN_source_lightcurve_raw.lc")
+
+    cache_key = DaveEngine.append_file_to_dataset(lightcurve_destination, mismatched_destination)
+
+    assert cache_key == ""
+
+    DsCache.clear()
+
+
 @given(text(min_size=1))
 @example("test.evt")
 @example("test_Gtis.evt")
