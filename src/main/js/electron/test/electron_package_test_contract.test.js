@@ -27,8 +27,10 @@ function testElectronTestRunnerSyntaxChecksEveryFirstPartyJavaScriptFile() {
 
 
 function testElectronTestRunnerDefaultTestsIncludePackageContract() {
+  var rootDir = path.join(__dirname, '..');
+
   assert.ok(
-    TestRunner.DEFAULT_TEST_SCRIPTS.indexOf('test/electron_package_test_contract.test.js') !== -1,
+    TestRunner.defaultTestScripts(rootDir).indexOf('test/electron_package_test_contract.test.js') !== -1,
     'electron test runner must execute the package contract test'
   );
 }
@@ -48,12 +50,13 @@ function shouldRunByDefault(relativePath) {
 function testElectronTestRunnerExecutesEveryNonSmokeTestByDefault() {
   var rootDir = path.join(__dirname, '..');
   var files = JavaScriptFiles.firstPartyJavaScriptFiles(rootDir);
+  var defaultTests = TestRunner.defaultTestScripts(rootDir);
 
   files.forEach(function(filePath) {
     var relativePath = JavaScriptFiles.normalizePath(path.relative(rootDir, filePath));
     if (shouldRunByDefault(relativePath)) {
       assert.ok(
-        TestRunner.DEFAULT_TEST_SCRIPTS.indexOf(relativePath) !== -1,
+        defaultTests.indexOf(relativePath) !== -1,
         'electron test runner must execute non-smoke test by default: ' + relativePath
       );
     }

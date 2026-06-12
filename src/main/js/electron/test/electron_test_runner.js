@@ -4,32 +4,28 @@ var path = require('path');
 var JavaScriptFiles = require('./js_file_helpers');
 
 
-var DEFAULT_TEST_SCRIPTS = [
-  'test/electron_runtime_check.test.js',
-  'test/server_runtime.test.js',
-  'test/http_client.test.js',
-  'test/port_checker.test.js',
-  'test/electron_config.test.js',
-  'test/electron_dependency_contract.test.js',
-  'test/electron_package_test_contract.test.js',
-  'test/js_file_helpers.test.js',
-  'test/temp_dir_helpers.test.js',
-  'test/electron_test_runner.test.js',
-  'test/electron_test_env.test.js',
-  'test/electron_phase4_smoke_runner.test.js',
-  'test/preload_bridge.test.js',
-  'test/electron_menu.test.js',
-  'test/electron_window_options.test.js',
-  'test/node_runtime.test.js',
-];
-
-
 function syntaxCheckTargets(rootDir) {
   return JavaScriptFiles.firstPartyJavaScriptFiles(rootDir)
     .map(function(filePath) {
       return JavaScriptFiles.normalizePath(path.relative(rootDir, filePath));
     })
     .sort();
+}
+
+
+function shouldRunByDefault(relativePath) {
+  if (!/^test\/.*\.test\.js$/.test(relativePath)) {
+    return false;
+  }
+  if (/_smoke\.test\.js$/.test(relativePath)) {
+    return false;
+  }
+  return relativePath !== 'test/electron_phase4_smoke.test.js';
+}
+
+
+function defaultTestScripts(rootDir) {
+  return syntaxCheckTargets(rootDir).filter(shouldRunByDefault);
 }
 
 
@@ -43,7 +39,7 @@ function buildCommands(rootDir, nodePath, testScripts) {
       args: ['--check', relativePath],
     });
   });
-  (testScripts || DEFAULT_TEST_SCRIPTS).forEach(function(relativePath) {
+  (testScripts || defaultTestScripts(rootDir)).forEach(function(relativePath) {
     commands.push({
       name: 'test ' + relativePath,
       command: nodeBinary,
@@ -118,9 +114,10 @@ if (require.main === module) {
 
 
 module.exports = {
-  DEFAULT_TEST_SCRIPTS: DEFAULT_TEST_SCRIPTS,
   buildCommands: buildCommands,
+  defaultTestScripts: defaultTestScripts,
   runCommand: runCommand,
   runElectronTests: runElectronTests,
+  shouldRunByDefault: shouldRunByDefault,
   syntaxCheckTargets: syntaxCheckTargets,
 };

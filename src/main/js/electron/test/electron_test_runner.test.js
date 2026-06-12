@@ -51,6 +51,31 @@ function testBuildCommandsRunsSyntaxChecksBeforeTests() {
 }
 
 
+function testDefaultTestScriptsIncludeNonSmokeTestsOnly() {
+  var rootDir = path.join(__dirname, '..');
+  var expectedTests = TestRunner.syntaxCheckTargets(rootDir)
+    .filter(TestRunner.shouldRunByDefault);
+
+  assert.deepStrictEqual(TestRunner.defaultTestScripts(rootDir), expectedTests);
+  assert.ok(expectedTests.indexOf('test/electron_package_test_contract.test.js') !== -1);
+  assert.strictEqual(expectedTests.indexOf('test/electron_phase4_smoke.test.js'), -1);
+  assert.strictEqual(expectedTests.indexOf('test/electron_app_startup_smoke.test.js'), -1);
+}
+
+
+function testBuildCommandsUsesDiscoveredDefaultTests() {
+  var rootDir = path.join(__dirname, '..');
+  var commands = TestRunner.buildCommands(rootDir, 'node-bin');
+  var testCommands = commands.filter(function(command) {
+    return command.name.indexOf('test ') === 0;
+  }).map(function(command) {
+    return command.args[0];
+  });
+
+  assert.deepStrictEqual(testCommands, TestRunner.defaultTestScripts(rootDir));
+}
+
+
 function testRunElectronTestsStopsOnFirstFailure() {
   var calls = [];
   var stdout = captureStream();
@@ -79,6 +104,8 @@ function testRunElectronTestsStopsOnFirstFailure() {
 
 testSyntaxCheckTargetsIncludeEveryFirstPartyJavaScriptFile();
 testBuildCommandsRunsSyntaxChecksBeforeTests();
+testDefaultTestScriptsIncludeNonSmokeTestsOnly();
+testBuildCommandsUsesDiscoveredDefaultTests();
 testRunElectronTestsStopsOnFirstFailure();
 
 console.log('electron_test_runner tests passed');

@@ -40,5 +40,7 @@ git diff --check
 
 ## Known Gaps
 
-- The runner still keeps default executable tests in an explicit list. Full GUI
-  smoke tests remain separate from default `npm test`.
+- At the time of this slice, the runner still kept default executable tests in
+  an explicit list. A later slice moved default non-smoke test execution to
+  dynamic discovery. Full GUI smoke tests remain separate from default
+  `npm test`.
