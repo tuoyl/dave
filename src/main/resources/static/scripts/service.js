@@ -81,6 +81,18 @@ function notify_service_ajax_exception(e, fn, errorFn) {
 }
 
 
+function build_service_json_ajax_options(base_url, callName, data, fn, errorFn) {
+  return {
+     type : "POST",
+     url : build_service_url(base_url, callName),
+     data: JSON.stringify(data, null, '\t'),
+     contentType: 'application/json;charset=UTF-8',
+     success: fn,
+     error: resolve_service_error_handler(fn, errorFn)
+  };
+}
+
+
 function Service (base_url) {
 
   var thisService = this;
@@ -134,14 +146,7 @@ function Service (base_url) {
       log(callName + " ,data: " + JSON.stringify(format_service_log_payload(data)));
     }
     try {
-      return $.ajax({
-         type : "POST",
-         url : build_service_url(thisService.base_url, callName),
-         data: JSON.stringify(data, null, '\t'),
-         contentType: 'application/json;charset=UTF-8',
-         success: fn,
-         error: resolve_service_error_handler(fn, errorFn)
-      });
+      return $.ajax(build_service_json_ajax_options(thisService.base_url, callName, data, fn, errorFn));
     } catch (e) {
       notify_service_ajax_exception(e, fn, errorFn);
       return null;

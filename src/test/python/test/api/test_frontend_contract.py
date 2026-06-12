@@ -1038,8 +1038,12 @@ def assert_service_method_request_payload(service_source, method, endpoint, payl
         assert re.search(r'make_ajax_call\("%s",\s*null\s*,' % re.escape(endpoint), method_body)
     elif payload_kind == "internal-json-helper":
         argument = payload_contract["argument"]
-        assert re.search(r'\bdata\s*:\s*JSON\.stringify\(%s\b' % re.escape(argument), method_body)
-        assert "application/json" in method_body
+        assert re.search(
+            r'build_service_json_ajax_options\([^)]*\b%s\b' % re.escape(argument),
+            method_body,
+        )
+        assert re.search(r'\bdata\s*:\s*JSON\.stringify\(%s\b' % re.escape(argument), service_source)
+        assert "application/json" in service_source
     elif payload_kind == "sse-none":
         assert re.search(
             r'make_service_event_source_subscription\(\s*thisService\.base_url\s*,\s*"%s"'
@@ -1423,6 +1427,7 @@ def test_frontend_service_constructor_normalizes_base_url():
     assert 'function make_service_event_source_subscription(base_url, callName, fn)' in service_source
     assert 'function resolve_service_error_handler(fn, errorFn)' in service_source
     assert 'function notify_service_ajax_exception(e, fn, errorFn)' in service_source
+    assert 'function build_service_json_ajax_options(base_url, callName, data, fn, errorFn)' in service_source
     assert 'this.base_url = normalize_service_base_url(base_url);' in service_source
 
 
@@ -1546,9 +1551,12 @@ def test_make_ajax_call_response_callbacks_are_preserved():
     method_body = get_service_method_body(service_source, "make_ajax_call")
 
     assert 'JSON.stringify(format_service_log_payload(data))' in method_body
-    assert 'url : build_service_url(thisService.base_url, callName)' in method_body
-    assert re.search(r'\bsuccess\s*:\s*fn\b', method_body)
-    assert re.search(r'\berror\s*:\s*resolve_service_error_handler\(fn,\s*errorFn\)', method_body)
+    assert 'build_service_json_ajax_options(thisService.base_url, callName, data, fn, errorFn)' in method_body
+    assert 'url : build_service_url(base_url, callName)' in service_source
+    assert re.search(r'\bsuccess\s*:\s*fn\b', service_source)
+    assert re.search(r'\berror\s*:\s*resolve_service_error_handler\(fn,\s*errorFn\)', service_source)
+    assert "contentType: 'application/json;charset=UTF-8'" in service_source
+    assert "data: JSON.stringify(data, null, '\\t')" in service_source
     assert 'return isNull(errorFn) ? fn : errorFn;' in service_source
     assert 'notify_service_ajax_exception(e, fn, errorFn);' in method_body
     assert 'resolve_service_error_handler(fn, errorFn)({ "error" : e });' in service_source
