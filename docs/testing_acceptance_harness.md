@@ -505,3 +505,7 @@ A release candidate is acceptable only when:
 - packaged application starts and shuts down cleanly;
 - scientific workflow matrix has coverage for every released feature;
 - release notes disclose dependency upgrades and scientific behavior changes.
+
+Use `docs/release_notes_template.md` for release-candidate notes. The template
+keeps dependency upgrades, API changes, scientific behavior changes, GUI and
+packaging changes, verification commands, and known gaps explicit.

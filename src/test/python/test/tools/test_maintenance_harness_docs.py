@@ -6,6 +6,7 @@ import os
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../.."))
 AGENTS_MD = os.path.join(REPO_ROOT, "AGENTS.md")
 TESTING_HARNESS_MD = os.path.join(REPO_ROOT, "docs", "testing_acceptance_harness.md")
+RELEASE_NOTES_TEMPLATE_MD = os.path.join(REPO_ROOT, "docs", "release_notes_template.md")
 
 
 REQUIRED_CONTINUOUS_MAINTENANCE_COMMANDS = (
@@ -72,3 +73,21 @@ def test_agents_guide_points_at_phase_specific_maintenance_entrypoints():
         "DAVE_PHASE4_SMOKE_TIMEOUT_MS=<milliseconds>",
     ):
         assert command in agents_guide
+
+
+def test_release_notes_template_covers_release_gate_disclosures():
+    with open(TESTING_HARNESS_MD) as testing_harness_file:
+        testing_harness = testing_harness_file.read()
+    with open(RELEASE_NOTES_TEMPLATE_MD) as release_notes_file:
+        release_notes_template = release_notes_file.read()
+
+    assert "docs/release_notes_template.md" in testing_harness
+    for heading in (
+        "## Dependency Upgrades",
+        "## API Changes",
+        "## Scientific Behavior Changes",
+        "## GUI And Packaging Changes",
+        "## Verification",
+        "## Known Gaps",
+    ):
+        assert heading in release_notes_template
