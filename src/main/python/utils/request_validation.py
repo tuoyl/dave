@@ -266,7 +266,7 @@ def _validate_plot_config_list(value, field_name):
         if not isinstance(plot_config, dict):
             _raise_invalid_json_field_schema(item_path, "object")
 
-        for item_key in ("id", "class", "dt", "filters"):
+        for item_key in ("id", "class", "dt", "filters", "styles"):
             item_key_path = "%s.%s" % (item_path, item_key)
             if item_key not in plot_config:
                 _raise_invalid_json_field_schema(item_key_path, "plot_config")
@@ -281,6 +281,15 @@ def _validate_plot_config_list(value, field_name):
         if not isinstance(plot_config["filters"], list):
             _raise_invalid_json_field_schema("%s.filters" % item_path, "list")
         _validate_filter_list(plot_config["filters"], "%s.filters" % item_path)
+
+        styles_path = "%s.styles" % item_path
+        if not isinstance(plot_config["styles"], dict):
+            _raise_invalid_json_field_schema(styles_path, "object")
+        title_path = "%s.title" % styles_path
+        if "title" not in plot_config["styles"]:
+            _raise_invalid_json_field_schema(title_path, "plot_config_style")
+        if not _is_non_blank_string(plot_config["styles"]["title"]):
+            _raise_invalid_json_field_schema(title_path, "string")
 
 
 def _validate_plot_style(value, field_name):

@@ -731,7 +731,7 @@ def test_json_contracts_reject_blank_plot_config_strings(endpoint, field, expect
     client = get_test_client()
     payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
     payload[field] = [
-        {"id": "   ", "class": "LcPlot", "dt": 16, "filters": []},
+        {"id": "   ", "class": "LcPlot", "dt": 16, "filters": [], "styles": {"title": "Bulk"}},
     ]
     field_path = "%s[0].id" % field
 
@@ -745,7 +745,7 @@ def test_json_contracts_reject_invalid_plot_config_numeric_fields(endpoint, fiel
     client = get_test_client()
     payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
     payload[field] = [
-        {"id": "bulk_lc", "class": "LcPlot", "dt": "not-a-number", "filters": []},
+        {"id": "bulk_lc", "class": "LcPlot", "dt": "not-a-number", "filters": [], "styles": {"title": "Bulk"}},
     ]
     field_path = "%s[0].dt" % field
 
@@ -759,13 +759,55 @@ def test_json_contracts_reject_invalid_plot_config_filters(endpoint, field, expe
     client = get_test_client()
     payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
     payload[field] = [
-        {"id": "bulk_lc", "class": "LcPlot", "dt": 16, "filters": [None]},
+        {"id": "bulk_lc", "class": "LcPlot", "dt": 16, "filters": [None], "styles": {"title": "Bulk"}},
     ]
     field_path = "%s[0].filters[0]" % field
 
     response = client.post("/" + endpoint, json=payload)
 
     assert_invalid_json_schema(response, field_path, "object")
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(plot_config_field_schema_cases()))
+def test_json_contracts_reject_invalid_plot_config_style_type(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [
+        {"id": "bulk_lc", "class": "LcPlot", "dt": 16, "filters": [], "styles": None},
+    ]
+    field_path = "%s[0].styles" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "object")
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(plot_config_field_schema_cases()))
+def test_json_contracts_reject_plot_config_styles_without_title(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [
+        {"id": "bulk_lc", "class": "LcPlot", "dt": 16, "filters": [], "styles": {}},
+    ]
+    field_path = "%s[0].styles.title" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "plot_config_style")
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(plot_config_field_schema_cases()))
+def test_json_contracts_reject_blank_plot_config_style_titles(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [
+        {"id": "bulk_lc", "class": "LcPlot", "dt": 16, "filters": [], "styles": {"title": "   "}},
+    ]
+    field_path = "%s[0].styles.title" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "string")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(plot_style_field_schema_cases()))

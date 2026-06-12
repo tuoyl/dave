@@ -357,6 +357,7 @@ def bulk_analysis_payload(filenames=None, outdir="bulk_out"):
                 "class": "LcPlot",
                 "dt": 16,
                 "filters": [],
+                "styles": {"title": "Bulk light curve"},
             }
         ],
         "outdir": outdir,
