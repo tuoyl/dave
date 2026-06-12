@@ -64,7 +64,9 @@ from utils.request_validation import (
     parse_positive_float,
     parse_positive_int,
     require_form_files,
+    require_json_cross_field_schemas,
     require_json_field_types,
+    require_json_field_schemas,
     require_json_keys,
     require_query_args,
 )
@@ -740,6 +742,22 @@ def test_require_json_field_types_reports_invalid_type():
         "json",
         ["axis"],
         "list",
+    )
+
+
+def test_require_json_field_schemas_reports_unknown_schema_names():
+    with pytest.raises(ValueError) as exc_info:
+        require_json_field_schemas({"axis": []}, {"not_a_schema": ("axis",)})
+
+    assert str(exc_info.value) == "Unknown json field schema: not_a_schema"
+
+
+def test_require_json_cross_field_schemas_reports_unknown_schema_names():
+    with pytest.raises(ValueError) as exc_info:
+        require_json_cross_field_schemas({}, ("not_a_cross_schema",))
+
+    assert str(exc_info.value) == (
+        "Unknown json cross-field schema: not_a_cross_schema"
     )
 
 

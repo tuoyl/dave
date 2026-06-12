@@ -161,7 +161,7 @@ def require_json_field_schemas(payload, field_schemas):
         "strictly_increasing_numeric_list": _validate_strictly_increasing_numeric_list,
     }
     for schema_name, field_names in field_schemas.items():
-        validator = validators[schema_name]
+        validator = _get_schema_validator(validators, schema_name, "json field")
         for field_name in field_names:
             if field_name not in payload:
                 continue
@@ -174,8 +174,16 @@ def require_json_cross_field_schemas(payload, cross_field_schemas):
         "model_prior_alignment": _validate_model_prior_alignment,
     }
     for schema_name in cross_field_schemas:
-        validators[schema_name](payload)
+        validator = _get_schema_validator(validators, schema_name, "json cross-field")
+        validator(payload)
     return payload
+
+
+def _get_schema_validator(validators, schema_name, schema_kind):
+    try:
+        return validators[schema_name]
+    except KeyError:
+        raise ValueError("Unknown %s schema: %s" % (schema_kind, schema_name))
 
 
 def _validate_axis_pair(value, field_name):
