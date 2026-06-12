@@ -59,6 +59,7 @@ from utils.request_validation import (
     RequestValidationError,
     ROUTE_PARAM_LIMITS,
     SAMPLING_PARAM_LIMITS,
+    optional_json_value,
     parse_bounded_positive_float,
     parse_bounded_positive_int,
     parse_float,
@@ -768,6 +769,20 @@ def test_require_json_null_rejects_invalid_non_empty_bodies():
         "Expected JSON null request body",
         "body",
     )
+
+
+def test_optional_json_value_returns_present_values_without_copying():
+    value = {"niter": 100}
+    payload = {"sampling_params": value}
+
+    assert optional_json_value(payload, "sampling_params") is value
+
+
+def test_optional_json_value_returns_default_for_missing_fields():
+    payload = {"models": []}
+
+    assert optional_json_value(payload, "priors") is None
+    assert optional_json_value(payload, "priors", []) == []
 
 
 def test_require_json_field_types_returns_payload_when_types_match():

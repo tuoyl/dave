@@ -27,6 +27,7 @@ from utils.endpoint_contracts import (
 from utils.request_validation import (
     RequestValidationError,
     ROUTE_PARAM_LIMITS,
+    optional_json_value,
     require_form_files,
     require_json_cross_field_schemas,
     require_json_field_schemas,
@@ -206,14 +207,11 @@ def get_plot_data():
 @app.route('/get_lightcurve', methods=['POST'])
 def get_lightcurve():
     payload = require_route_json('get_lightcurve')
-    variance_opts = None
-    if "variance_opts" in payload:
-        variance_opts = payload['variance_opts']
-
     return DaveEndpoint.get_lightcurve(payload['filename'],
             payload['bck_filename'], payload['gti_filename'], UPLOADS_TARGET,
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
-            payload['baseline_opts'], payload['meanflux_opts'], variance_opts)
+            payload['baseline_opts'], payload['meanflux_opts'],
+            optional_json_value(payload, 'variance_opts'))
 
 
 @app.route('/get_joined_lightcurves', methods=['POST'])
@@ -331,20 +329,13 @@ def get_plot_data_from_models():
 @app.route('/get_fit_powerspectrum_result', methods=['POST'])
 def get_fit_powerspectrum_result():
     payload = require_route_json('get_fit_powerspectrum_result')
-    priors = None
-    if "priors" in payload:
-        priors = payload['priors']
-
-    sampling_params = None
-    if "sampling_params" in payload:
-        sampling_params = payload['sampling_params']
-
     return DaveEndpoint.get_fit_powerspectrum_result(payload['filename'],
             payload['bck_filename'], payload['gti_filename'], UPLOADS_TARGET,
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
             parse_float(payload['nsegm'], 'nsegm'), parse_float(payload['segment_size'], 'segment_size'),
             payload['norm'], payload['type'], parse_float(payload['df'], 'df'),
-            payload['models'], priors, sampling_params)
+            payload['models'], optional_json_value(payload, 'priors'),
+            optional_json_value(payload, 'sampling_params'))
 
 
 @app.route('/get_bootstrap_results', methods=['POST'])
@@ -393,14 +384,6 @@ def get_lomb_scargle_results():
 @app.route('/get_fit_lomb_scargle_result', methods=['POST'])
 def get_fit_lomb_scargle_result():
     payload = require_route_json('get_fit_lomb_scargle_result')
-    priors = None
-    if "priors" in payload:
-        priors = payload['priors']
-
-    sampling_params = None
-    if "sampling_params" in payload:
-        sampling_params = payload['sampling_params']
-
     return DaveEndpoint.get_fit_lomb_scargle_result(payload['filename'],
             payload['bck_filename'], payload['gti_filename'], UPLOADS_TARGET,
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
@@ -412,7 +395,8 @@ def get_fit_lomb_scargle_result():
             parse_bounded_positive_int(
                 payload['samples_per_peak'], 'samples_per_peak',
                 ROUTE_PARAM_LIMITS["lomb_scargle_control"]),
-            payload['models'], priors, sampling_params)
+            payload['models'], optional_json_value(payload, 'priors'),
+            optional_json_value(payload, 'sampling_params'))
 
 
 @app.route('/get_pulse_search', methods=['POST'])
@@ -431,11 +415,6 @@ def get_pulse_search():
 @app.route('/get_phaseogram', methods=['POST'])
 def get_phaseogram():
     payload = require_route_json('get_phaseogram')
-
-    binary_params = None
-    if "binary_params" in payload:
-        binary_params = payload['binary_params']
-
     return DaveEndpoint.get_phaseogram(payload['filename'],
             payload['bck_filename'], payload['gti_filename'], UPLOADS_TARGET,
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
@@ -445,7 +424,8 @@ def get_phaseogram():
             parse_bounded_positive_int(
                 payload['nt'], 'nt', ROUTE_PARAM_LIMITS["phaseogram_nt"]),
             parse_float(payload['fdot'], 'fdot'),
-            parse_float(payload['fddot'], 'fddot'), binary_params)
+            parse_float(payload['fddot'], 'fddot'),
+            optional_json_value(payload, 'binary_params'))
 
 
 # Receives a message from client and send it to all subscribers

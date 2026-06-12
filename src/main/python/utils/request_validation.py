@@ -126,6 +126,10 @@ def require_json_null(request, allow_missing=True):
     )
 
 
+def optional_json_value(payload, field_name, default=None):
+    return payload[field_name] if field_name in payload else default
+
+
 def require_json_field_types(payload, field_types):
     expected_types = {
         "list": list,

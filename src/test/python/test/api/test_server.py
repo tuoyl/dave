@@ -499,6 +499,31 @@ def test_get_fit_powerspectrum_result_for_local_events_file():
     assert body[1]["values"]["dof_ratio"] == pytest.approx(1.22232, rel=1e-6)
 
 
+def test_get_fit_powerspectrum_result_passes_missing_optional_values_as_none(monkeypatch):
+    client = get_test_client()
+    captured = []
+
+    def get_fit_powerspectrum_result(*args):
+        captured.append(args)
+        return '{"ok": true}'
+
+    monkeypatch.setattr(
+        server.DaveEndpoint,
+        "get_fit_powerspectrum_result",
+        get_fit_powerspectrum_result,
+    )
+
+    response = client.post(
+        "/get_fit_powerspectrum_result",
+        json=fit_powerspectrum_payload(),
+    )
+
+    assert response.status_code == 200
+    assert json.loads(response.get_data(as_text=True)) == {"ok": True}
+    assert captured
+    assert captured[0][-2:] == (None, None)
+
+
 def test_get_bootstrap_results_for_local_events_file():
     client = get_test_client()
 
