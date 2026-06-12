@@ -98,6 +98,11 @@ function forward_service_response_with_params(fn, params) {
 }
 
 
+function make_service_json_request(service, callName, data, fn) {
+  return service.make_ajax_call(callName, data, fn);
+}
+
+
 function Service (base_url) {
 
   var thisService = this;
@@ -159,63 +164,63 @@ function Service (base_url) {
   };
 
   this.request_plot_data = function (data, fn) {
-    return thisService.make_ajax_call("get_plot_data", data, fn);
+    return make_service_json_request(thisService, "get_plot_data", data, fn);
   };
 
   this.request_lightcurve = function (data, fn) {
-    return thisService.make_ajax_call("get_lightcurve", data, fn);
+    return make_service_json_request(thisService, "get_lightcurve", data, fn);
   };
 
   this.request_divided_lightcurves_from_colors = function (data, fn) {
-    return thisService.make_ajax_call("get_divided_lightcurves_from_colors", data, fn);
+    return make_service_json_request(thisService, "get_divided_lightcurves_from_colors", data, fn);
   };
 
   this.request_joined_lightcurves = function (data, fn) {
-    return thisService.make_ajax_call("get_joined_lightcurves", data, fn);
+    return make_service_json_request(thisService, "get_joined_lightcurves", data, fn);
   };
 
   this.request_divided_lightcurve_ds = function (data, fn) {
-    return thisService.make_ajax_call("get_divided_lightcurve_ds", data, fn);
+    return make_service_json_request(thisService, "get_divided_lightcurve_ds", data, fn);
   };
 
   this.request_power_density_spectrum = function (data, fn) {
-    return thisService.make_ajax_call("get_power_density_spectrum", data, fn);
+    return make_service_json_request(thisService, "get_power_density_spectrum", data, fn);
   };
 
   this.request_dynamical_spectrum = function (data, fn) {
-    return thisService.make_ajax_call("get_dynamical_spectrum", data, fn);
+    return make_service_json_request(thisService, "get_dynamical_spectrum", data, fn);
   };
 
   this.request_cross_spectrum = function (data, fn) {
-    return thisService.make_ajax_call("get_cross_spectrum", data, fn);
+    return make_service_json_request(thisService, "get_cross_spectrum", data, fn);
   };
 
   this.request_covariance_spectrum  = function ( data, fn ) {
-    return thisService.make_ajax_call("get_covariance_spectrum", data, fn);
+    return make_service_json_request(thisService, "get_covariance_spectrum", data, fn);
   };
 
   this.request_phase_lag_spectrum  = function ( data, fn ) {
-    return thisService.make_ajax_call("get_phase_lag_spectrum", data, fn);
+    return make_service_json_request(thisService, "get_phase_lag_spectrum", data, fn);
   };
 
   this.request_rms_spectrum  = function ( data, fn ) {
-    return thisService.make_ajax_call("get_rms_spectrum", data, fn);
+    return make_service_json_request(thisService, "get_rms_spectrum", data, fn);
   };
 
   this.request_rms_vs_countrate  = function ( data, fn ) {
-    return thisService.make_ajax_call("get_rms_vs_countrate", data, fn);
+    return make_service_json_request(thisService, "get_rms_vs_countrate", data, fn);
   };
 
   this.request_plot_data_from_models  = function ( data, fn ) {
-    return thisService.make_ajax_call("get_plot_data_from_models", data, fn);
+    return make_service_json_request(thisService, "get_plot_data_from_models", data, fn);
   };
 
   this.request_fit_powerspectrum_result = function (data, fn) {
-    return thisService.make_ajax_call("get_fit_powerspectrum_result", data, fn);
+    return make_service_json_request(thisService, "get_fit_powerspectrum_result", data, fn);
   };
 
   this.request_bootstrap_results  = function ( data, fn ) {
-    return thisService.make_ajax_call("get_bootstrap_results", data, fn);
+    return make_service_json_request(thisService, "get_bootstrap_results", data, fn);
   };
 
   this.request_intermediate_files = function (filepaths, fn) {
@@ -223,11 +228,11 @@ function Service (base_url) {
   };
 
   this.request_bulk_analisys  = function ( data, fn ) {
-    return thisService.make_ajax_call("bulk_analisys", data, fn);
+    return make_service_json_request(thisService, "bulk_analisys", data, fn);
   };
 
   this.set_config = function (config, fn) {
-     return thisService.make_ajax_call("set_config", config, fn);
+     return make_service_json_request(thisService, "set_config", config, fn);
   };
 
   this.clear_cache = function (fn) {
@@ -235,19 +240,19 @@ function Service (base_url) {
   };
 
   this.request_lomb_scargle_results  = function ( data, fn ) {
-    return thisService.make_ajax_call("get_lomb_scargle_results", data, fn);
+    return make_service_json_request(thisService, "get_lomb_scargle_results", data, fn);
   };
 
   this.request_fit_lomb_scargle_result  = function ( data, fn ) {
-    return thisService.make_ajax_call("get_fit_lomb_scargle_result", data, fn);
+    return make_service_json_request(thisService, "get_fit_lomb_scargle_result", data, fn);
   };
 
   this.request_pulse_search  = function ( data, fn ) {
-    return thisService.make_ajax_call("get_pulse_search", data, fn);
+    return make_service_json_request(thisService, "get_pulse_search", data, fn);
   };
 
   this.request_phaseogram  = function ( data, fn ) {
-    return thisService.make_ajax_call("get_phaseogram", data, fn);
+    return make_service_json_request(thisService, "get_phaseogram", data, fn);
   };
 
   this.subscribe_to_server_messages = function (fn) {

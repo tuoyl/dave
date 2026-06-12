@@ -822,6 +822,7 @@ def get_frontend_service_endpoints():
     service_source = get_service_source()
 
     frontend_endpoints.update(re.findall(r'make_ajax_call\("([^"]+)"', service_source))
+    frontend_endpoints.update(re.findall(r'make_service_json_request\([^,]+,\s*"([^"]+)"', service_source))
     frontend_endpoints.update(re.findall(r'make_service_get_call\([^,]+,\s*"([^"]+)"', service_source))
     frontend_endpoints.update(re.findall(r'make_service_form_upload\([^,]+,\s*"([^"]+)"', service_source))
     frontend_endpoints.update(re.findall(r'make_service_event_source_subscription\([^,]+,\s*"([^"]+)"', service_source))
@@ -976,7 +977,11 @@ def assert_service_method_transport(service_source, method, endpoint, transport)
     if transport == "internal-json-helper":
         assert re.search(method_prefix, service_source)
     elif transport == "ajax-json":
-        pattern = method_prefix + r'[\s\S]*?make_ajax_call\("%s"' % re.escape(endpoint)
+        pattern = (
+            method_prefix
+            + r'[\s\S]*?(?:make_ajax_call\("%s"|make_service_json_request\(\s*thisService\s*,\s*"%s")'
+            % (re.escape(endpoint), re.escape(endpoint))
+        )
         assert re.search(pattern, service_source)
     elif transport == "jquery-get":
         pattern = (
@@ -1032,7 +1037,15 @@ def assert_service_method_request_payload(service_source, method, endpoint, payl
         assert_exact_object_fields_are_forwarded(method_body, payload_contract["fields"])
     elif payload_kind == "json-argument":
         argument = payload_contract["argument"]
-        pattern = r'make_ajax_call\("%s",\s*%s\s*,' % (re.escape(endpoint), re.escape(argument))
+        pattern = (
+            r'(?:make_ajax_call\("%s",\s*%s\s*,|make_service_json_request\(\s*thisService\s*,\s*"%s",\s*%s\s*,)'
+            % (
+                re.escape(endpoint),
+                re.escape(argument),
+                re.escape(endpoint),
+                re.escape(argument),
+            )
+        )
         assert re.search(pattern, method_body)
     elif payload_kind == "json-null":
         assert re.search(r'make_ajax_call\("%s",\s*null\s*,' % re.escape(endpoint), method_body)
@@ -1429,6 +1442,7 @@ def test_frontend_service_constructor_normalizes_base_url():
     assert 'function notify_service_ajax_exception(e, fn, errorFn)' in service_source
     assert 'function build_service_json_ajax_options(base_url, callName, data, fn, errorFn)' in service_source
     assert 'function forward_service_response_with_params(fn, params)' in service_source
+    assert 'function make_service_json_request(service, callName, data, fn)' in service_source
     assert 'this.base_url = normalize_service_base_url(base_url);' in service_source
 
 
