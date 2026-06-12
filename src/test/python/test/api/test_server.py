@@ -135,6 +135,24 @@ def test_create_app_isolated_instance_registers_routes_and_json_errors():
     )
 
 
+def test_http_error_handler_returns_json_when_primary_response_fails(monkeypatch):
+    app = create_app(testing=True)
+
+    def failing_json_response(payload, status=200):
+        raise RuntimeError("response serialization failed")
+
+    monkeypatch.setattr(server, "json_response", failing_json_response)
+
+    with app.app_context():
+        response = server.http_error_handler(RuntimeError("original failure"))
+
+    assert response.status_code == 500
+    assert response.mimetype == "application/json"
+    assert json.loads(response.get_data(as_text=True)) == {
+        "error": "Internal server error",
+    }
+
+
 def test_clear_cache_route():
     client = get_test_client()
 

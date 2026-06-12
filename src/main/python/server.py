@@ -478,8 +478,12 @@ def http_error_handler(error):
         status = error.code if isinstance(error, HTTPException) else 500
         message = error.description if isinstance(error, HTTPException) else str(error)
         return json_response(dict(error=message), status)
-    except:
-        logging.error('ERROR: http_error_handler --> EXCEPT ')
+    except Exception as handler_error:
+        logging.exception('ERROR: http_error_handler failed: %s' % handler_error)
+        return current_app.response_class(
+            '{"error": "Internal server error"}',
+            status=500,
+            mimetype='application/json')
 
 
 def register_error_handlers(flask_app):
