@@ -113,7 +113,7 @@ SCIENCE_WORKFLOW_COVERAGE: Tuple[WorkflowCoverage, ...] = (
             "src/test/python/test/utils/test_dave_engine.py",
             "src/test/python/test/utils/test_stingray_compat.py",
         ),
-        "Engine smoke coverage plus Crossspectrum adapter invariants.",
+        "Engine frequency/lag/coherence numeric checks plus Crossspectrum adapter invariants.",
     ),
     WorkflowCoverage(
         "Covariance spectrum",
