@@ -40,7 +40,10 @@ Frontend contract tests now fail when:
 ## Known Gaps
 
 - These tests parse `service.js`; they do not execute browser JavaScript.
-- The tests do not yet validate exact payload object keys assembled by each
-  calling UI panel.
+- Exact Service wrapper payload keys for query/object-wrapper methods are
+  covered by
+  `2026-06-12-phase-3-frontend-service-wrapper-payload-keys.md`. Methods that
+  transparently pass caller-supplied `data` still rely on panel/factory payload
+  contract tests for exact key coverage.
 - The transport-pattern checks preserve the current legacy implementation and
   are intended as a migration guard, not as the final frontend API design.

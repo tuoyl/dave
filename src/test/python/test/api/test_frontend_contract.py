@@ -997,6 +997,13 @@ def assert_object_fields_are_forwarded(method_body, fields):
         assert re.search(r'\b%s\s*:\s*%s\b' % (re.escape(field), re.escape(field)), method_body)
 
 
+def assert_exact_object_fields_are_forwarded(method_body, fields):
+    forwarded_pairs = re.findall(r'\b([A-Za-z_]\w*)\s*:\s*([A-Za-z_]\w*)\b', method_body)
+    expected_pairs = [(field, field) for field in fields]
+
+    assert Counter(forwarded_pairs) == Counter(expected_pairs)
+
+
 def assert_service_method_request_payload(service_source, method, endpoint, payload_contract):
     method_body = get_service_method_body(service_source, method)
     payload_kind = payload_contract["kind"]
@@ -1007,10 +1014,10 @@ def assert_service_method_request_payload(service_source, method, endpoint, payl
         assert re.search(r'\bcontentType\s*:\s*false\b', method_body)
         assert re.search(r'\bprocessData\s*:\s*false\b', method_body)
     elif payload_kind == "query-object":
-        assert_object_fields_are_forwarded(method_body, payload_contract["fields"])
+        assert_exact_object_fields_are_forwarded(method_body, payload_contract["fields"])
     elif payload_kind == "json-object-wrapper":
         assert re.search(r'make_ajax_call\("%s"' % re.escape(endpoint), method_body)
-        assert_object_fields_are_forwarded(method_body, payload_contract["fields"])
+        assert_exact_object_fields_are_forwarded(method_body, payload_contract["fields"])
     elif payload_kind == "json-argument":
         argument = payload_contract["argument"]
         pattern = r'make_ajax_call\("%s",\s*%s\s*,' % (re.escape(endpoint), re.escape(argument))
