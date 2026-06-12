@@ -65,5 +65,5 @@ and phase-lag low-`n_ave` warnings.
   `2026-06-12-phase-2-dynamical-segment-size-regression.md`.
 - External GTI handling is now covered by
   `2026-06-12-phase-2-dynamical-external-gti-regression.md`.
-- Future slices should still add Dynamical spectrum coverage for background
-  inputs.
+- Background input handling is now covered by
+  `2026-06-12-phase-2-dynamical-background-regression.md`.

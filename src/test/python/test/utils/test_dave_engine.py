@@ -29,6 +29,13 @@ def write_minimal_rmf_file(path, channels=1024):
     return str(path)
 
 
+def write_decimated_event_background(source_path, path, step=4):
+    with fits.open(source_path) as hdulist:
+        hdulist["EVENTS"].data = hdulist["EVENTS"].data[::step]
+        hdulist.writeto(str(path))
+    return str(path)
+
+
 @given(text(min_size=1))
 @example("Test_Input_1.txt")
 @example("test.evt")
@@ -596,6 +603,59 @@ def test_get_dynamical_spectrum_uses_external_gti():
     )
     np.testing.assert_allclose(result[3]["values"], [1024.0])
     assert result[4]["values"] == [""]
+
+    DsCache.clear()
+
+
+def test_get_dynamical_spectrum_applies_background_subtraction(tmp_path):
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    bck_destination = write_decimated_event_background(
+        destination,
+        tmp_path / "background.evt",
+    )
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+
+    result = DaveEngine.get_dynamical_spectrum(
+        destination,
+        bck_destination,
+        "",
+        [],
+        axis,
+        16,
+        1,
+        128,
+        "leahy",
+        [0, 0.02],
+        0,
+    )
+
+    assert len(result) == 5
+    assert [sorted(item.keys()) for item in result] == [["values"]] * 5
+    np.testing.assert_allclose(result[0]["values"], [0.007812, 0.015625], rtol=1e-6)
+    assert len(result[1]["values"]) == 8
+    assert [len(power["values"]) for power in result[1]["values"]] == [2] * 8
+    np.testing.assert_allclose(
+        result[1]["values"][0]["values"],
+        [4.703058, 0.96],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["values"][1]["values"],
+        [0.156654, 0.277333],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[2]["values"][:3],
+        [63.763644, 191.763644, 319.763644],
+        rtol=1e-6,
+    )
+    assert len(result[2]["values"]) == 8
+    np.testing.assert_allclose(result[3]["values"], [1024.0])
+    assert result[4]["values"] == ["@WARN@GTIs obtained by splitting with segment length"]
 
     DsCache.clear()
 

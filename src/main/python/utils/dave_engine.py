@@ -2272,7 +2272,10 @@ def apply_background_to_lc(lc, bck_destination, filters, gti_destination, dt, sr
                 )
 
             #Substracts background lightcurve from source lightcurve
+            tseg = getattr(lc, "tseg", None)
             lc = lc - bck_lc
+            if tseg is not None:
+                lc.tseg = tseg
             bck_lc = None
 
         else:
