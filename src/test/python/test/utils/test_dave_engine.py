@@ -36,6 +36,23 @@ def write_decimated_event_background(source_path, path, step=4):
     return str(path)
 
 
+def assert_result_sections_allclose(actual, expected):
+    assert len(actual) == len(expected)
+    assert [sorted(item.keys()) for item in actual] == [
+        sorted(item.keys()) for item in expected
+    ]
+    for actual_section, expected_section in zip(actual, expected):
+        np.testing.assert_allclose(
+            actual_section["values"],
+            expected_section["values"],
+        )
+        if "error_values" in expected_section:
+            np.testing.assert_allclose(
+                actual_section["error_values"],
+                expected_section["error_values"],
+            )
+
+
 @given(text(min_size=1))
 @example("Test_Input_1.txt")
 @example("test.evt")
@@ -339,6 +356,60 @@ def test_get_rms_spectrum_uses_external_single_gti(tmp_path):
     DsCache.clear()
 
 
+def test_get_rms_spectrum_preserves_legacy_background_noop_behavior(tmp_path):
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    rmf_destination = write_minimal_rmf_file(tmp_path / "minimal.rmf")
+    DaveEngine.apply_rmf_file_to_dataset(destination, rmf_destination, "PHA")
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+
+    without_background = DaveEngine.get_rms_spectrum(
+        destination,
+        "",
+        "",
+        [],
+        axis,
+        16,
+        1,
+        128,
+        "frac",
+        "Avg",
+        0,
+        [0.001, 0.02],
+        [0, 1024],
+        4,
+        0,
+    )
+    with_background = DaveEngine.get_rms_spectrum(
+        destination,
+        destination,
+        "",
+        [],
+        axis,
+        16,
+        1,
+        128,
+        "frac",
+        "Avg",
+        0,
+        [0.001, 0.02],
+        [0, 1024],
+        4,
+        0,
+    )
+
+    assert_result_sections_allclose(with_background[:5], without_background[:5])
+    assert np.isfinite(with_background[5]["values"])
+    assert with_background[5]["values"] > 0
+    assert np.isfinite(without_background[5]["values"])
+    assert without_background[5]["values"] > 0
+
+    DsCache.clear()
+
+
 def test_get_rms_vs_countrate_returns_rmf_enriched_count_rate_bins(tmp_path):
     DsCache.clear()
     destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
@@ -506,6 +577,52 @@ def test_get_rms_vs_countrate_uses_external_single_gti(tmp_path):
     np.testing.assert_allclose(result[4]["values"], [0.001, 0.02])
     assert np.isfinite(result[5]["values"])
     assert result[5]["values"] > 0
+
+    DsCache.clear()
+
+
+def test_get_rms_vs_countrate_preserves_legacy_background_noop_behavior(tmp_path):
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    rmf_destination = write_minimal_rmf_file(tmp_path / "minimal.rmf")
+    DaveEngine.apply_rmf_file_to_dataset(destination, rmf_destination, "PHA")
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+
+    without_background = DaveEngine.get_rms_vs_countrate(
+        destination,
+        "",
+        "",
+        [],
+        axis,
+        16,
+        4,
+        0,
+        [0.001, 0.02],
+        [0, 1024],
+        0,
+    )
+    with_background = DaveEngine.get_rms_vs_countrate(
+        destination,
+        destination,
+        "",
+        [],
+        axis,
+        16,
+        4,
+        0,
+        [0.001, 0.02],
+        [0, 1024],
+        0,
+    )
+
+    assert_result_sections_allclose(with_background[:5], without_background[:5])
+    assert np.isfinite(with_background[5]["values"])
+    assert with_background[5]["values"] > 0
+    assert np.isfinite(without_background[5]["values"])
+    assert without_background[5]["values"] > 0
 
     DsCache.clear()
 

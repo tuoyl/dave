@@ -46,6 +46,8 @@ and low-`n_ave` cross-spectrum warnings.
 
 ## Known Gaps
 
-- RMS-vs-countrate still needs background input coverage.
+- Current background no-op behavior is now covered by
+  `2026-06-12-phase-2-rms-background-noop-regression.md`; implementing real
+  background-aware RMS semantics remains a future science-design slice.
 - Multi-interval GTIs still need a separate design decision because single-PDS
   Stingray paths can require one contiguous GTI interval.
