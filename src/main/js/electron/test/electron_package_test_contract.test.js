@@ -6,6 +6,11 @@ var Package = require('../package.json');
 var TestRunner = require('./electron_test_runner');
 
 
+function splitCommand(command) {
+  return command.split(/\s+/);
+}
+
+
 function testPackageTestUsesElectronTestRunner() {
   assert.strictEqual(Package.scripts.test, 'node test/electron_test_runner.js');
 }
@@ -64,9 +69,50 @@ function testElectronTestRunnerExecutesEveryNonSmokeTestByDefault() {
 }
 
 
+function assertBuildScriptContract(scriptName, platform, iconRelativePath) {
+  var rootDir = path.join(__dirname, '..');
+  var script = Package.scripts[scriptName];
+  var parts = splitCommand(script);
+
+  assert.strictEqual(parts[0], 'electron-packager');
+  assert.strictEqual(parts[1], '.');
+  assert.strictEqual(parts[2], 'DAVEApp');
+  assert.ok(parts.indexOf('--platform=' + platform) !== -1);
+  assert.ok(parts.indexOf('--arch=x64') !== -1);
+  assert.ok(parts.indexOf('--prune=true') !== -1);
+  assert.ok(parts.indexOf('--overwrite') !== -1);
+  assert.ok(parts.indexOf('--icon') !== -1);
+  assert.ok(parts.indexOf('--out') !== -1);
+  assert.strictEqual(parts[parts.indexOf('--icon') + 1], iconRelativePath);
+  assert.strictEqual(parts[parts.indexOf('--out') + 1], '../../../../build');
+  assert.ok(
+    JavaScriptFiles.normalizePath(path.relative(rootDir, path.resolve(rootDir, iconRelativePath))).indexOf('../../resources/static/img/') === 0,
+    scriptName + ' icon must remain under static img resources'
+  );
+  assert.ok(
+    require('fs').existsSync(path.resolve(rootDir, iconRelativePath)),
+    scriptName + ' icon path must exist'
+  );
+}
+
+
+function testElectronBuildScriptsUsePackagerWithExistingIcons() {
+  assertBuildScriptContract('build-linux', 'linux', '../../resources/static/img/icon/512x512.png');
+  assertBuildScriptContract('build-darwin', 'darwin', '../../resources/static/img/icon.icns');
+}
+
+
+function testElectronPackagerDependencyIsDeclaredForBuildScripts() {
+  assert.strictEqual(typeof Package.dependencies['electron-packager'], 'string');
+  assert.notStrictEqual(Package.dependencies['electron-packager'], '');
+}
+
+
 testPackageTestUsesElectronTestRunner();
 testElectronTestRunnerSyntaxChecksEveryFirstPartyJavaScriptFile();
 testElectronTestRunnerDefaultTestsIncludePackageContract();
 testElectronTestRunnerExecutesEveryNonSmokeTestByDefault();
+testElectronBuildScriptsUsePackagerWithExistingIcons();
+testElectronPackagerDependencyIsDeclaredForBuildScripts();
 
 console.log('electron_package_test_contract tests passed');
