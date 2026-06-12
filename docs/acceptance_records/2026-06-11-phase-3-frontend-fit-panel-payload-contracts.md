@@ -48,5 +48,6 @@ Frontend contract tests now fail when fit panel code:
 
 - These tests parse `fitTabpanel.js`; they do not execute browser JavaScript.
 - The contract verifies payload wiring, not numerical fit output.
-- Pulsar and AGN tab panel payload construction still need dedicated frontend
-  contracts.
+- Pulsar and AGN tab panel payload construction are covered by
+  `2026-06-11-phase-3-frontend-ph-panel-payload-contracts.md` and
+  `2026-06-11-phase-3-frontend-agn-panel-payload-contracts.md`.

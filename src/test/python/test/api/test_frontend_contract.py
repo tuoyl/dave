@@ -54,6 +54,8 @@ ELECTRON_SERVER_RUNTIME_JS = os.path.abspath(os.path.join(
 ELECTRON_WINDOW_OPTIONS_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/js/electron/electron_window_options.js"))
 RESOURCES_ROOT = os.path.abspath(os.path.join(APP_ROOT, "../../../main/resources"))
+DOCS_ROOT = os.path.abspath(os.path.join(APP_ROOT, "../../../../docs"))
+ACCEPTANCE_RECORDS_ROOT = os.path.join(DOCS_ROOT, "acceptance_records")
 
 
 EXPECTED_FRONTEND_SERVICE_METHOD_USAGE_COUNTS = Counter({
@@ -105,6 +107,13 @@ SUPPORTED_FRONTEND_SERVICE_PAYLOAD_KINDS = {
     "query-object",
     "sse-none",
 }
+
+FRONTEND_PAYLOAD_ACCEPTANCE_RECORDS = (
+    "2026-06-11-phase-3-frontend-fit-panel-payload-contracts.md",
+    "2026-06-11-phase-3-frontend-ph-panel-payload-contracts.md",
+    "2026-06-11-phase-3-frontend-agn-panel-payload-contracts.md",
+    "2026-06-12-phase-3-frontend-service-wrapper-payload-keys.md",
+)
 
 EXPECTED_WORKFLOW_PLOT_FACTORY_CONTRACTS = {
     "getLightCurvePlot": {
@@ -1065,6 +1074,16 @@ def test_expected_frontend_service_method_usage_inventory_is_declared_and_positi
         assert method.strip()
         assert isinstance(count, int)
         assert count > 0
+
+
+def test_frontend_payload_acceptance_records_are_present():
+    missing_records = [
+        record
+        for record in FRONTEND_PAYLOAD_ACCEPTANCE_RECORDS
+        if not os.path.exists(os.path.join(ACCEPTANCE_RECORDS_ROOT, record))
+    ]
+
+    assert missing_records == []
 
 
 def test_first_party_frontend_service_method_usage_inventory_is_current():

@@ -41,5 +41,6 @@ error payload shapes.
 
 - This slice only consolidates existing tests; it does not add new negative
   request cases.
-- Future Phase 3 work should add frontend payload construction checks and
-  boundary-value validation cases.
+- Frontend payload construction checks were added in later Phase 3 slices for
+  fit, pulsar/phaseogram, AGN, and Service wrapper forwarding contracts.
+- Additional boundary-value validation cases remain future Phase 3 work.

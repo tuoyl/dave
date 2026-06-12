@@ -47,4 +47,5 @@ Frontend contract tests now fail when PH panel code:
 
 - These tests parse `phTabpanel.js`; they do not execute browser JavaScript.
 - The contract verifies payload wiring, not rendered phaseogram/profile output.
-- AGN tab panel payload construction remains outside this slice.
+- AGN tab panel payload construction is covered by
+  `2026-06-11-phase-3-frontend-agn-panel-payload-contracts.md`.
