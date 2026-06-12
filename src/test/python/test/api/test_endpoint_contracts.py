@@ -1270,6 +1270,10 @@ def test_success_response_contracts_belong_to_declared_endpoints():
             )
         if "initial_comment" in contract:
             assert contract["initial_comment"]
+            assert isinstance(contract["initial_comment"], str)
+            assert contract["initial_comment"].strip()
+            assert contract["initial_comment"].startswith(":")
+            assert "\n" not in contract["initial_comment"]
 
 
 def test_success_response_series_names_are_unique():
