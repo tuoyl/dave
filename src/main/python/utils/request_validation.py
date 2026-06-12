@@ -555,6 +555,19 @@ def parse_int(value, field_name):
     return _parse_number(value, field_name, int, "integer")
 
 
+def parse_positive_int(value, field_name):
+    parsed = parse_int(value, field_name)
+    if parsed <= 0:
+        raise RequestValidationError(
+            "Invalid numeric field '%s': expected positive_integer" % field_name,
+            "invalid_numeric_field",
+            "json",
+            [field_name],
+            "positive_integer",
+        )
+    return parsed
+
+
 def _parse_number(value, field_name, number_type, type_name):
     try:
         if isinstance(value, bool):

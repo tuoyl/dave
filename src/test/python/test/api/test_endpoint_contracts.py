@@ -103,6 +103,12 @@ def numeric_json_field_cases():
                 yield endpoint, field, expected_type
 
 
+def positive_lomb_scargle_integer_cases():
+    for endpoint in ("get_fit_lomb_scargle_result", "get_lomb_scargle_results"):
+        for field in ("nyquist_factor", "samples_per_peak"):
+            yield endpoint, field
+
+
 def declared_json_fields(endpoint):
     return set(JSON_REQUIRED_FIELDS[endpoint]) | set(OPTIONAL_JSON_FIELDS.get(endpoint, ()))
 
@@ -461,6 +467,40 @@ def test_json_contracts_reject_boolean_numeric_fields(endpoint, field, expected_
         "Invalid numeric field '%s': expected %s" % (field, expected_type),
         expected_fields=[field],
         expected_type=expected_type,
+    )
+
+
+@pytest.mark.parametrize("endpoint, field", list(positive_lomb_scargle_integer_cases()))
+def test_lomb_scargle_contracts_reject_zero_integer_controls(endpoint, field):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = 0
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_request_validation_error(
+        response,
+        "invalid_numeric_field",
+        "Invalid numeric field '%s': expected positive_integer" % field,
+        expected_fields=[field],
+        expected_type="positive_integer",
+    )
+
+
+@pytest.mark.parametrize("endpoint, field", list(positive_lomb_scargle_integer_cases()))
+def test_lomb_scargle_contracts_reject_negative_integer_controls(endpoint, field):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = -1
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_request_validation_error(
+        response,
+        "invalid_numeric_field",
+        "Invalid numeric field '%s': expected positive_integer" % field,
+        expected_fields=[field],
+        expected_type="positive_integer",
     )
 
 
