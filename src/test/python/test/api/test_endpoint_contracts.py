@@ -58,6 +58,9 @@ from utils.request_validation import (
 )
 
 
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../.."))
+TEST_SERVER_PY = os.path.join(REPO_ROOT, "src", "test", "python", "test", "api", "test_server.py")
+
 NUMERIC_PAYLOAD_FACTORIES = {
     "get_bootstrap_results": bootstrap_results_payload,
     "get_covariance_spectrum": covariance_spectrum_payload,
@@ -104,6 +107,28 @@ JSON_FIELD_TYPE_PAYLOAD_FACTORIES = {
     "publish": publish_payload,
     "set_config": server_config_payload,
 }
+
+
+SERVER_REQUEST_VALIDATION_TESTS = (
+    "test_get_dataset_schema_requires_filename_query_parameter",
+    "test_get_plot_data_requires_json_body",
+    "test_get_plot_data_requires_json_object_body",
+    "test_get_plot_data_reports_missing_json_fields",
+    "test_get_lightcurve_reports_invalid_numeric_field",
+)
+
+
+def get_test_server_function_body(function_name):
+    with open(TEST_SERVER_PY) as test_server_file:
+        source = test_server_file.read()
+
+    match = re.search(
+        r"^def %s\(\):\n(?P<body>.*?)(?=^def test_|\Z)" % re.escape(function_name),
+        source,
+        re.MULTILINE | re.DOTALL,
+    )
+    assert match, "missing test_server function: %s" % function_name
+    return match.group("body")
 
 
 def numeric_json_field_cases():
@@ -1634,6 +1659,17 @@ def test_request_validation_error_payload_discards_blank_contract_strings():
         "fields": ["dt"],
         "expected_type": "float",
     }
+
+
+def test_server_request_validation_tests_use_shared_error_helper():
+    offenders = []
+
+    for function_name in SERVER_REQUEST_VALIDATION_TESTS:
+        function_body = get_test_server_function_body(function_name)
+        if "assert_request_validation_error(" not in function_body:
+            offenders.append(function_name)
+
+    assert offenders == []
 
 
 def test_endpoint_error_contracts_are_structured():

@@ -61,7 +61,8 @@ Error responses now fail shared contract assertions when:
 
 ## Known Gaps
 
-- Many request-validation tests still assert exact payloads inline; future
-  slices can migrate those to the shared helper gradually.
+- Server request-validation route tests now use the shared error helper, and
+  `test_server_request_validation_tests_use_shared_error_helper` prevents the
+  covered route tests from drifting back to inline payload assertions.
 - The transient fit-result numeric instability needs a dedicated scientific
   regression/tolerance audit before changing expected values.
