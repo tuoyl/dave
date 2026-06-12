@@ -146,6 +146,29 @@ def test_clear_cache_route():
     assert body == ""
 
 
+def test_clear_cache_route_accepts_frontend_json_null_body():
+    client = get_test_client()
+
+    response = client.post("/clear_cache", data="null", content_type="application/json")
+    body = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert_success_response_contract("clear_cache", body)
+    assert body == ""
+
+
+def test_clear_cache_route_rejects_non_null_json_body():
+    client = get_test_client()
+
+    response = client.post("/clear_cache", json={})
+
+    assert_request_validation_error(
+        response,
+        "expected_json_null",
+        "Expected JSON null request body",
+    )
+
+
 def test_upload_route_stores_file_and_returns_uploaded_filenames(tmp_path, monkeypatch):
     client = get_test_client()
     monkeypatch.setattr(server, "UPLOADS_TARGET", str(tmp_path))

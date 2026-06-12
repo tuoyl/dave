@@ -111,6 +111,21 @@ def require_json_keys(request, *keys):
     return payload
 
 
+def require_json_null(request, allow_missing=True):
+    raw_body = request.get_data(cache=True)
+    payload = request.get_json(silent=True)
+    is_empty_body = not raw_body.strip()
+    is_json_null_body = raw_body.strip() == b"null"
+    if payload is None and (is_json_null_body or (allow_missing and is_empty_body)):
+        return None
+
+    raise RequestValidationError(
+        "Expected JSON null request body",
+        "expected_json_null",
+        "body",
+    )
+
+
 def require_json_field_types(payload, field_types):
     expected_types = {
         "list": list,

@@ -32,6 +32,7 @@ from utils.request_validation import (
     require_json_field_schemas,
     require_json_field_types,
     require_json_keys,
+    require_json_null,
     require_query_args,
     parse_bounded_positive_float,
     parse_bounded_positive_int,
@@ -127,6 +128,10 @@ def require_route_query(endpoint_name):
 def require_route_form_files(endpoint_name):
     return require_form_files(request, *FORM_REQUIRED_FIELDS[endpoint_name])
 
+
+def require_route_json_null():
+    return require_json_null(request)
+
 # ------ Flask Server Profiler -----
 # from werkzeug.contrib.profiler import ProfilerMiddleware
 # app.config['PROFILE'] = True
@@ -160,6 +165,7 @@ def set_config():
 
 @app.route('/clear_cache', methods=['POST'])
 def clear_cache():
+    require_route_json_null()
     DsCache.clear()
     return ""
 

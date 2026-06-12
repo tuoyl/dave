@@ -631,6 +631,10 @@ REQUEST_VALIDATION_ERROR_CONTRACTS = {
         "status": 400,
         "location": "body",
     },
+    "expected_json_null": {
+        "status": 400,
+        "location": "body",
+    },
     "missing_json_field": {
         "status": 400,
         "location": "json",

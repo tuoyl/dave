@@ -68,6 +68,7 @@ from utils.request_validation import (
     require_json_field_types,
     require_json_field_schemas,
     require_json_keys,
+    require_json_null,
     require_query_args,
 )
 
@@ -713,6 +714,57 @@ def test_require_json_keys_reports_missing_fields():
         "Missing JSON field(s): axes",
         "json",
         ["axes"],
+    )
+
+
+def test_require_json_null_accepts_legacy_empty_body():
+    with REQUEST_VALIDATION_APP.test_request_context("/clear_cache", method="POST"):
+        payload = require_json_null(request)
+
+    assert payload is None
+
+
+def test_require_json_null_accepts_frontend_json_null_body():
+    with REQUEST_VALIDATION_APP.test_request_context(
+            "/clear_cache",
+            method="POST",
+            data="null",
+            content_type="application/json"):
+        payload = require_json_null(request)
+
+    assert payload is None
+
+
+def test_require_json_null_rejects_json_objects():
+    with REQUEST_VALIDATION_APP.test_request_context(
+            "/clear_cache",
+            method="POST",
+            json={}):
+        with pytest.raises(RequestValidationError) as exc_info:
+            require_json_null(request)
+
+    assert_validation_payload(
+        exc_info.value,
+        "expected_json_null",
+        "Expected JSON null request body",
+        "body",
+    )
+
+
+def test_require_json_null_rejects_invalid_non_empty_bodies():
+    with REQUEST_VALIDATION_APP.test_request_context(
+            "/clear_cache",
+            method="POST",
+            data="not-json",
+            content_type="text/plain"):
+        with pytest.raises(RequestValidationError) as exc_info:
+            require_json_null(request)
+
+    assert_validation_payload(
+        exc_info.value,
+        "expected_json_null",
+        "Expected JSON null request body",
+        "body",
     )
 
 
@@ -1887,6 +1939,7 @@ def test_json_contracts_reject_blank_server_config_string_values(endpoint, field
 def test_request_validation_error_contracts_are_structured():
     expected_codes = {
         "expected_json_body",
+        "expected_json_null",
         "expected_json_object",
         "invalid_json_field_schema",
         "invalid_json_field_type",
