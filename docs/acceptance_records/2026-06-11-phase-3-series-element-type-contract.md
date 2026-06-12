@@ -41,9 +41,9 @@ Successful `series-list` responses now fail contract assertions when:
 
 ## Known Gaps
 
-- This slice does not validate nested arrays, matrices, phaseogram payloads,
-  or model result arrays.
-- This slice does not validate numeric finiteness, units, ranges, or
-  tolerances.
-- This slice does not yet cover every endpoint that returns numeric-looking
-  series data; it starts with the PDS and Lomb-Scargle result paths.
+- Later Phase 3 records expanded this initial slice to cover nested numeric
+  value objects, matrix payloads, Phaseogram dimensions, scalar series,
+  parameter-error objects, and numeric finiteness for declared values and
+  `error_values`.
+- Physical units, scientifically meaningful ranges, and tolerance checks remain
+  future contract or science-design work.
