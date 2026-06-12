@@ -42,5 +42,7 @@ Invalid top-level string payloads now return:
 
 - This slice does not validate string enums such as PDS `norm`, PDS `type`,
   Lomb-Scargle normalization, or pulse-search mode.
-- This slice does not validate that filenames are non-empty, exist on disk, or
-  refer to an allowed project/cache location.
+- A later Phase 3 slice requires `append_file_to_dataset.filename` and
+  `append_file_to_dataset.nextfile` to be non-empty strings.
+- Other filename fields still are not validated for non-emptiness, filesystem
+  existence, or allowed project/cache location.

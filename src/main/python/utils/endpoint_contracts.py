@@ -490,6 +490,9 @@ JSON_FIELD_SCHEMAS = {
     "set_config": {
         "server_config": ("CONFIG",),
     },
+    "append_file_to_dataset": {
+        "non_empty_string": ("filename", "nextfile"),
+    },
     "get_plot_data": {
         "axis_list": ("axis",),
         "filter_list": ("filters",),
