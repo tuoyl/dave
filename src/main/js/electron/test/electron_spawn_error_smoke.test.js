@@ -12,6 +12,8 @@ var appDir = path.join(__dirname, '..');
 var tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dave-electron-spawn-error-smoke-'));
 var configPath = path.join(tempDir, 'config.js');
 var missingPythonCommand = path.join(tempDir, 'missing-python');
+var customScriptDir = path.join(tempDir, 'custom script dir');
+var customBuildVersion = 'smoke build';
 var output = '';
 var child = null;
 var completed = false;
@@ -25,8 +27,10 @@ function writeSmokeConfig() {
     '    enabled: "true",',
     '    command: ' + JSON.stringify(missingPythonCommand) + ',',
     '    path: "../../python/server.py",',
+    '    scriptDir: ' + JSON.stringify(customScriptDir) + ',',
     '    url: "http://127.0.0.1:59999"',
     '  },',
+    '  buildVersion: ' + JSON.stringify(customBuildVersion) + ',',
     '  logDebugMode: "true",',
     '  logsPath: ' + JSON.stringify(path.join(tempDir, 'flaskserver.log')) + ',',
     '  splash_path: "/../../resources/templates/splash_page.html"',
@@ -94,6 +98,16 @@ child.on('close', function(code) {
   }
   if (output.indexOf('Python process spawn error:') === -1) {
     output += 'Electron did not log the spawn error detail\n';
+    finish(1);
+    return;
+  }
+  if (output.indexOf('"' + customScriptDir + '"') === -1) {
+    output += 'Electron launch command did not include the configured script directory\n';
+    finish(1);
+    return;
+  }
+  if (output.indexOf('"' + customBuildVersion + '"') === -1) {
+    output += 'Electron launch command did not include the configured build version\n';
     finish(1);
     return;
   }

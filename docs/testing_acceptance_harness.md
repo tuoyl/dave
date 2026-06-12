@@ -319,7 +319,8 @@ by the splash UI.
 `smoke-spawn-error` starts the real Electron app entry point with a Python
 command that cannot be spawned. It verifies that the Electron main process
 reports the launch failure through the splash UI instead of crashing on an
-unhandled child-process `error` event.
+unhandled child-process `error` event. It also verifies that configured Python
+launch metadata appears in the debug command log.
 
 `smoke-python-server` starts the real Electron app entry point with a temporary
 configuration that launches the Python server process, waits for the main window
