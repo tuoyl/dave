@@ -706,6 +706,20 @@ def test_json_contracts_reject_invalid_filter_numeric_items(endpoint, field, exp
     assert_invalid_json_schema(response, field_path, "float")
 
 
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(filter_field_schema_cases()))
+def test_json_contracts_reject_inverted_filter_ranges(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [
+        {"table": "EVENTS", "column": "TIME", "from": 2, "to": 1},
+    ]
+    field_path = "%s[0].to" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "filter_range")
+
+
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(lightcurve_stat_options_field_schema_cases()))
 def test_json_contracts_reject_lightcurve_stat_options_without_active_params(endpoint, field, expected_schema):
     client = get_test_client()

@@ -264,8 +264,10 @@ def _validate_filter_list(value, field_name):
             if optional_key in filter_item and not _is_non_blank_string(filter_item[optional_key]):
                 _raise_invalid_json_field_schema(item_key_path, "string")
 
-        for item_key in ("from", "to"):
-            _parse_schema_float(filter_item[item_key], "%s.%s" % (item_path, item_key))
+        from_value = _parse_schema_float(filter_item["from"], "%s.from" % item_path)
+        to_value = _parse_schema_float(filter_item["to"], "%s.to" % item_path)
+        if from_value > to_value:
+            _raise_invalid_json_field_schema("%s.to" % item_path, "filter_range")
 
 
 def _validate_plot_config_list(value, field_name):
