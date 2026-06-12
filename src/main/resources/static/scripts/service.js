@@ -4,6 +4,11 @@ function normalize_service_base_url(base_url) {
 }
 
 
+function build_service_url(base_url, endpoint) {
+  return normalize_service_base_url(base_url) + "/" + String(endpoint).replace(/^\/+/, "");
+}
+
+
 function Service (base_url) {
 
   var thisService = this;
@@ -12,7 +17,7 @@ function Service (base_url) {
 
   this.upload_form_data = function (successFn, progressFn, errorFn, formData) {
     $.ajax({
-       url: thisService.base_url + "/upload",
+       url: build_service_url(thisService.base_url, "upload"),
        type: 'POST',
        //Ajax events
        success: successFn,
@@ -37,13 +42,13 @@ function Service (base_url) {
    };
 
   this.get_dataset_schema  = function ( filename, fn, errorFn, params ) {
-    $.get( thisService.base_url + "/get_dataset_schema", { filename: filename } )
+    $.get( build_service_url(thisService.base_url, "get_dataset_schema"), { filename: filename } )
       .done(function(res){fn(res, params);})
       .fail(errorFn);
   };
 
   this.get_dataset_header  = function ( filename, fn ) {
-    $.get( thisService.base_url + "/get_dataset_header", { filename: filename } )
+    $.get( build_service_url(thisService.base_url, "get_dataset_header"), { filename: filename } )
       .done(fn)
       .fail(fn);
   };
@@ -56,7 +61,7 @@ function Service (base_url) {
   };
 
   this.apply_rmf_file_to_dataset  = function ( filename, rmf_filename, column, fn ) {
-    $.get( thisService.base_url + "/apply_rmf_file_to_dataset", { filename: filename,
+    $.get( build_service_url(thisService.base_url, "apply_rmf_file_to_dataset"), { filename: filename,
                                                                   rmf_filename: rmf_filename,
                                                                   column: column } )
       .done(fn)
@@ -74,7 +79,7 @@ function Service (base_url) {
     try {
       return $.ajax({
          type : "POST",
-         url : thisService.base_url + "/" + callName,
+         url : build_service_url(thisService.base_url, callName),
          data: JSON.stringify(data, null, '\t'),
          contentType: 'application/json;charset=UTF-8',
          success: fn,
@@ -183,7 +188,7 @@ function Service (base_url) {
   };
 
   this.subscribe_to_server_messages = function (fn) {
-    var evtSrc = new EventSource(thisService.base_url + "/subscribe");
+    var evtSrc = new EventSource(build_service_url(thisService.base_url, "subscribe"));
     evtSrc.onmessage = function(e) {
         try {
           fn(e.data);

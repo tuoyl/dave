@@ -103,7 +103,7 @@ function testMakeAjaxCallInvokesAjaxWithJsonAndSuccessHandler() {
 
 
 function testServiceNormalizesTrailingSlashInBaseUrl() {
-  var harness = loadServiceHarness({baseUrl: 'http://dave.test/'});
+  var harness = loadServiceHarness({baseUrl: 'http://dave.test///'});
   function success() {}
 
   assert.strictEqual(harness.service.base_url, 'http://dave.test');
