@@ -368,6 +368,9 @@ def assert_success_response_contract(endpoint, payload):
                 assert isinstance(column_schema["id"], str), (
                     "%s.%s.%s id must be a string" % (endpoint, hdu_name, column_name)
                 )
+                assert column_schema["id"] == column_name, (
+                    "%s.%s.%s id must match column name" % (endpoint, hdu_name, column_name)
+                )
                 for field in ("count", "min_value", "max_value"):
                     assert _is_finite_number(column_schema[field]), (
                         "%s.%s.%s %s must be finite numeric"

@@ -723,6 +723,22 @@ def test_hdu_column_schema_contract_rejects_non_string_column_ids():
         assert_success_response_contract("get_dataset_schema", payload)
 
 
+def test_hdu_column_schema_contract_rejects_mismatched_column_ids():
+    payload = {
+        "EVENTS": {
+            "TIME": {
+                "id": "PHA",
+                "count": 3,
+                "min_value": 0.0,
+                "max_value": 2.0,
+            },
+        },
+    }
+
+    with pytest.raises(AssertionError, match="id must match column name"):
+        assert_success_response_contract("get_dataset_schema", payload)
+
+
 def test_hdu_column_schema_contract_rejects_non_finite_column_statistics():
     payload = {
         "EVENTS": {
