@@ -101,10 +101,11 @@ SCIENCE_WORKFLOW_COVERAGE: Tuple[WorkflowCoverage, ...] = (
     WorkflowCoverage(
         "Dynamical spectrum",
         (
+            "src/test/python/test/utils/test_dave_engine.py",
             "src/test/python/test/utils/test_stingray_compat.py",
             "src/test/python/test/api/test_server.py",
         ),
-        "Adapter grid checks and API route contracts.",
+        "Engine frequency-grid numeric checks, adapter grid checks, and API route contracts.",
     ),
     WorkflowCoverage(
         "Cross spectrum",
