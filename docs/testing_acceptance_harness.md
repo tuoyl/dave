@@ -89,6 +89,15 @@ List the current aggregate phases without running them:
 python tools/run_api_contract_checks.py --list
 ```
 
+The current aggregate phases are:
+
+- `compile-api-contracts`
+- `api-contract-runner-tests`
+- `contract-assertions`
+- `endpoint-contracts`
+- `frontend-contracts`
+- `api-route-contracts`
+
 Direct pytest fallback:
 
 ```bash

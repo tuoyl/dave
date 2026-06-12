@@ -1,8 +1,12 @@
 from __future__ import annotations
 
+import os
 import subprocess
 
 from tools.run_api_contract_checks import API_CONTRACT_CHECKS, Check, main, parse_args, run_checks
+
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../.."))
+TESTING_HARNESS_MD = os.path.join(REPO_ROOT, "docs", "testing_acceptance_harness.md")
 
 
 def completed(returncode):
@@ -40,6 +44,15 @@ def test_main_lists_checks_without_running_them(capsys):
     assert capsys.readouterr().out.splitlines() == [
         check.name for check in API_CONTRACT_CHECKS
     ]
+
+
+def test_api_contract_check_phases_are_documented():
+    with open(TESTING_HARNESS_MD) as testing_harness_file:
+        testing_harness = testing_harness_file.read()
+
+    assert "python tools/run_api_contract_checks.py --list" in testing_harness
+    for check in API_CONTRACT_CHECKS:
+        assert "`%s`" % check.name in testing_harness
 
 
 def test_run_checks_runs_all_checks_in_order(capsys):
