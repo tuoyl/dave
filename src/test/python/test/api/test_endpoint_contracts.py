@@ -111,6 +111,10 @@ def positive_route_integer_cases():
         yield "get_pulse_search", field
 
 
+def positive_route_float_cases():
+    yield "get_pulse_search", "segment_size"
+
+
 def declared_json_fields(endpoint):
     return set(JSON_REQUIRED_FIELDS[endpoint]) | set(OPTIONAL_JSON_FIELDS.get(endpoint, ()))
 
@@ -503,6 +507,40 @@ def test_route_contracts_reject_negative_positive_integer_controls(endpoint, fie
         "Invalid numeric field '%s': expected positive_integer" % field,
         expected_fields=[field],
         expected_type="positive_integer",
+    )
+
+
+@pytest.mark.parametrize("endpoint, field", list(positive_route_float_cases()))
+def test_route_contracts_reject_zero_positive_float_controls(endpoint, field):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = 0
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_request_validation_error(
+        response,
+        "invalid_numeric_field",
+        "Invalid numeric field '%s': expected positive_float" % field,
+        expected_fields=[field],
+        expected_type="positive_float",
+    )
+
+
+@pytest.mark.parametrize("endpoint, field", list(positive_route_float_cases()))
+def test_route_contracts_reject_negative_positive_float_controls(endpoint, field):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = -1
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_request_validation_error(
+        response,
+        "invalid_numeric_field",
+        "Invalid numeric field '%s': expected positive_float" % field,
+        expected_fields=[field],
+        expected_type="positive_float",
     )
 
 

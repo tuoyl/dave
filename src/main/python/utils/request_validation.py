@@ -551,6 +551,19 @@ def parse_float(value, field_name):
     return _parse_number(value, field_name, float, "float")
 
 
+def parse_positive_float(value, field_name):
+    parsed = parse_float(value, field_name)
+    if parsed <= 0:
+        raise RequestValidationError(
+            "Invalid numeric field '%s': expected positive_float" % field_name,
+            "invalid_numeric_field",
+            "json",
+            [field_name],
+            "positive_float",
+        )
+    return parsed
+
+
 def parse_int(value, field_name):
     return _parse_number(value, field_name, int, "integer")
 

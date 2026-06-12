@@ -32,6 +32,7 @@ from utils.request_validation import (
     require_query_args,
     parse_float,
     parse_int,
+    parse_positive_float,
     parse_positive_int,
 )
 from config import CONFIG
@@ -370,7 +371,7 @@ def get_pulse_search():
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
             payload['freq_range'], payload['mode'], parse_positive_int(payload['oversampling'], 'oversampling'),
             parse_positive_int(payload['nharm'], 'nharm'), parse_positive_int(payload['nbin'], 'nbin'),
-            parse_float(payload['segment_size'], 'segment_size'))
+            parse_positive_float(payload['segment_size'], 'segment_size'))
 
 
 @app.route('/get_phaseogram', methods=['POST'])
