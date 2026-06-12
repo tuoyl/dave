@@ -823,6 +823,7 @@ def get_frontend_service_endpoints():
 
     frontend_endpoints.update(re.findall(r'make_ajax_call\("([^"]+)"', service_source))
     frontend_endpoints.update(re.findall(r'make_service_get_call\([^,]+,\s*"([^"]+)"', service_source))
+    frontend_endpoints.update(re.findall(r'make_service_form_upload\([^,]+,\s*"([^"]+)"', service_source))
     frontend_endpoints.update(re.findall(
         r'build_service_url\(\s*thisService\.base_url\s*,\s*"([^"]+)"',
         service_source))
@@ -986,7 +987,7 @@ def assert_service_method_transport(service_source, method, endpoint, transport)
     elif transport == "ajax-form":
         pattern = (
             method_prefix
-            + r'[\s\S]*?url:\s*build_service_url\(\s*thisService\.base_url\s*,\s*"%s"\)'
+            + r'[\s\S]*?make_service_form_upload\(\s*thisService\.base_url\s*,\s*"%s"'
             % re.escape(endpoint)
         )
         assert re.search(pattern, service_source)
@@ -1019,9 +1020,10 @@ def assert_service_method_request_payload(service_source, method, endpoint, payl
 
     if payload_kind == "form-data-argument":
         argument = payload_contract["argument"]
-        assert re.search(r'\bdata\s*:\s*%s\b' % re.escape(argument), method_body)
-        assert re.search(r'\bcontentType\s*:\s*false\b', method_body)
-        assert re.search(r'\bprocessData\s*:\s*false\b', method_body)
+        assert re.search(r'make_service_form_upload\([\s\S]*\b%s\s*\)' % re.escape(argument), method_body)
+        assert re.search(r'\bdata\s*:\s*%s\b' % re.escape(argument), service_source)
+        assert re.search(r'\bcontentType\s*:\s*false\b', service_source)
+        assert re.search(r'\bprocessData\s*:\s*false\b', service_source)
     elif payload_kind == "query-object":
         assert_exact_object_fields_are_forwarded(method_body, payload_contract["fields"])
     elif payload_kind == "json-object-wrapper":
@@ -1416,6 +1418,7 @@ def test_frontend_service_constructor_normalizes_base_url():
     assert 'function build_service_url(base_url, endpoint)' in service_source
     assert 'function format_service_log_payload(data)' in service_source
     assert 'function make_service_get_call(base_url, callName, data, fn, errorFn)' in service_source
+    assert 'function make_service_form_upload(base_url, callName, successFn, progressFn, errorFn, formData)' in service_source
     assert 'this.base_url = normalize_service_base_url(base_url);' in service_source
 
 
@@ -1554,9 +1557,10 @@ def test_direct_service_methods_preserve_response_handlers():
     append_body = get_service_method_body(service_source, "append_file_to_dataset")
     rmf_body = get_service_method_body(service_source, "apply_rmf_file_to_dataset")
 
-    assert re.search(r'\bsuccess\s*:\s*successFn\b', upload_body)
-    assert re.search(r'\berror\s*:\s*errorFn\b', upload_body)
-    assert re.search(r'addEventListener\(\s*[\'"]progress[\'"]\s*,\s*progressFn\s*,\s*false\s*\)', upload_body)
+    assert re.search(r'make_service_form_upload\([\s\S]*successFn[\s\S]*progressFn[\s\S]*errorFn[\s\S]*formData\)', upload_body)
+    assert re.search(r'\bsuccess\s*:\s*successFn\b', service_source)
+    assert re.search(r'\berror\s*:\s*errorFn\b', service_source)
+    assert re.search(r'addEventListener\(\s*[\'"]progress[\'"]\s*,\s*progressFn\s*,\s*false\s*\)', service_source)
     assert_js_contains(schema_body, 'make_service_get_call(thisService.base_url, "get_dataset_schema",')
     assert 'function(res){fn(res, params);}' in schema_body
     assert re.search(r'make_service_get_call\([\s\S]*errorFn\)', schema_body)

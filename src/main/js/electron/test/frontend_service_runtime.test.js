@@ -205,9 +205,10 @@ function testUploadFormDataWiresCallbacksAndProgress() {
   function progress() {}
   function error() {}
 
-  harness.service.upload_form_data(success, progress, error, formData);
+  var result = harness.service.upload_form_data(success, progress, error, formData);
 
   assert.strictEqual(harness.ajaxCalls.length, 1);
+  assert.strictEqual(typeof result.abort, 'function');
   assert.strictEqual(harness.ajaxCalls[0].url, 'http://dave.test/upload');
   assert.strictEqual(harness.ajaxCalls[0].type, 'POST');
   assert.strictEqual(harness.ajaxCalls[0].success, success);

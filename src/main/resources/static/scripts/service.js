@@ -31,6 +31,33 @@ function make_service_get_call(base_url, callName, data, fn, errorFn) {
 }
 
 
+function make_service_form_upload(base_url, callName, successFn, progressFn, errorFn, formData) {
+  return $.ajax({
+     url: build_service_url(base_url, callName),
+     type: 'POST',
+     //Ajax events
+     success: successFn,
+     error: errorFn,
+     // Form data
+     data: formData,
+     //Options to tell jQuery not to process data or worry about content-type.
+     cache: false,
+     contentType: false,
+     processData: false,
+
+     // Custom XMLHttpRequest
+      xhr: function() {
+          var myXhr = $.ajaxSettings.xhr();
+          if (myXhr.upload) {
+              // For handling the progress of the upload
+              myXhr.upload.addEventListener('progress', progressFn, false);
+          }
+          return myXhr;
+      }
+   });
+}
+
+
 function Service (base_url) {
 
   var thisService = this;
@@ -38,29 +65,12 @@ function Service (base_url) {
   this.base_url = normalize_service_base_url(base_url);
 
   this.upload_form_data = function (successFn, progressFn, errorFn, formData) {
-    $.ajax({
-       url: build_service_url(thisService.base_url, "upload"),
-       type: 'POST',
-       //Ajax events
-       success: successFn,
-       error: errorFn,
-       // Form data
-       data: formData,
-       //Options to tell jQuery not to process data or worry about content-type.
-       cache: false,
-       contentType: false,
-       processData: false,
-
-       // Custom XMLHttpRequest
-        xhr: function() {
-            var myXhr = $.ajaxSettings.xhr();
-            if (myXhr.upload) {
-                // For handling the progress of the upload
-                myXhr.upload.addEventListener('progress', progressFn, false);
-            }
-            return myXhr;
-        }
-     });
+    return make_service_form_upload(thisService.base_url,
+                                    "upload",
+                                    successFn,
+                                    progressFn,
+                                    errorFn,
+                                    formData);
   };
 
   this.get_dataset_schema  = function ( filename, fn, errorFn, params ) {
