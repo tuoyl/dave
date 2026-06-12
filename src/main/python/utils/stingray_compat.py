@@ -53,11 +53,14 @@ try:
 except ImportError:  # Modern HENDRICS exposes load_events instead.
     _hendrics_load_events_and_gtis = None
 from hendrics.io import get_file_type as _get_intermediate_file_type
+from hendrics.io import HEN_FILE_EXTENSION as _HEN_FILE_EXTENSION
 from hendrics.io import load_data as _load_intermediate_data
 from hendrics.io import save_events as _save_events
 from hendrics.io import save_lcurve as _save_lcurve
 from hendrics.io import save_pds as _save_pds
+from hendrics.fspec import main as _run_hendrics_fspec
 from hendrics.lcurve import lcurve_from_fits as _lcurve_from_fits
+from hendrics.lcurve import main as _run_hendrics_lcurve
 
 
 def make_event_list(time, gti=None, pi=None, energy=None):
@@ -134,6 +137,21 @@ def load_lightcurve_from_fits(destination, gtistring, timecolumn, ratecolumn,
         fracexp_limit=fracexp_limit,
     )[0]
     return _load_intermediate_data(outfile)
+
+
+def get_intermediate_file_extension():
+    """Return the HENDRICS intermediate-file extension used by DAVE."""
+    return _HEN_FILE_EXTENSION
+
+
+def run_lightcurve_bulk_analysis(args):
+    """Run the HENDRICS lightcurve CLI entrypoint behind the adapter boundary."""
+    return _run_hendrics_lcurve(args)
+
+
+def run_frequency_spectrum_bulk_analysis(args):
+    """Run the HENDRICS frequency-spectrum CLI entrypoint behind the adapter boundary."""
+    return _run_hendrics_fspec(args)
 
 
 def join_gti_intervals(gti_0, gti_1):

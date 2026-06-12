@@ -3,9 +3,11 @@ import utils.file_utils as FileUtils
 import utils.dave_reader as DaveReader
 import utils.filters_helper as FltHelper
 import utils.exception_helper as ExHelper
-from hendrics.lcurve import main as MPlcurve
-from hendrics.fspec import main as MPfspec
-from hendrics.io import HEN_FILE_EXTENSION
+from utils.stingray_compat import (
+    get_intermediate_file_extension,
+    run_frequency_spectrum_bulk_analysis,
+    run_lightcurve_bulk_analysis,
+)
 from config import CONFIG
 
 
@@ -17,7 +19,11 @@ def get_intermediate_file(filepath, target):
     try:
         stingray_object = DaveReader.get_stingray_object(filepath)
         if stingray_object:
-            filename = FileUtils.get_intermediate_filename(target, filepath, HEN_FILE_EXTENSION)
+            filename = FileUtils.get_intermediate_filename(
+                target,
+                filepath,
+                get_intermediate_file_extension(),
+            )
             if DaveReader.save_to_intermediate_file(stingray_object, filename):
                 return filename
     except:
@@ -60,9 +66,9 @@ def bulk_analisys(filenames, plot_configs, outdir):
 
                     args.extend(filenames)
 
-                    logging.debug("Calling MPlcurve, args: " + str(args))
+                    logging.debug("Calling lightcurve bulk analysis, args: " + str(args))
 
-                    MPlcurve(args)
+                    run_lightcurve_bulk_analysis(args)
 
                     push_plotconfig_results(results["plot_configs"], plot_config["id"], plot_config_outdir)
 
@@ -85,7 +91,7 @@ def bulk_analisys(filenames, plot_configs, outdir):
 
                     args.extend(filenames)
 
-                    MPfspec(args)
+                    run_frequency_spectrum_bulk_analysis(args)
 
                     push_plotconfig_results(results["plot_configs"], plot_config["id"], plot_config_outdir)
                     '''

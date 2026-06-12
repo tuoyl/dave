@@ -17,6 +17,7 @@ from utils.stingray_compat import (
     find_best_pulse_peaks,
     fit_psd_log_likelihood,
     get_gti_length,
+    get_intermediate_file_extension,
     is_cross_spectrum,
     is_event_list,
     is_lightcurve,
@@ -99,6 +100,10 @@ def test_intermediate_object_helpers_save_and_load_lightcurve(tmp_path):
     assert is_lightcurve(loaded)
     np.testing.assert_allclose(loaded.time, lightcurve.time)
     np.testing.assert_allclose(loaded.counts, lightcurve.counts)
+
+
+def test_get_intermediate_file_extension_returns_hendrics_extension():
+    assert get_intermediate_file_extension() in {".p", ".nc"}
 
 
 def test_intermediate_object_save_rejects_unknown_objects(tmp_path):
