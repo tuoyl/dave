@@ -312,6 +312,39 @@ def test_find_best_pulse_peaks_returns_matching_arrays():
     assert np.all(candidate_stats > 1.0)
 
 
+def test_find_best_pulse_peaks_includes_threshold_equal_peak():
+    candidate_freqs, candidate_stats = find_best_pulse_peaks(
+        np.array([1.0, 2.0, 3.0]),
+        np.array([0.0, 1.0, 0.0]),
+        threshold=1.0,
+    )
+
+    np.testing.assert_allclose(candidate_freqs, [2.0])
+    np.testing.assert_allclose(candidate_stats, [1.0])
+
+
+def test_find_best_pulse_peaks_returns_empty_arrays_below_threshold():
+    candidate_freqs, candidate_stats = find_best_pulse_peaks(
+        np.array([1.0, 2.0, 3.0]),
+        np.array([0.0, 0.5, 0.0]),
+        threshold=1.0,
+    )
+
+    assert len(candidate_freqs) == 0
+    assert len(candidate_stats) == 0
+
+
+def test_find_best_pulse_peaks_orders_candidates_by_statistic():
+    candidate_freqs, candidate_stats = find_best_pulse_peaks(
+        np.array([1.0, 2.0, 3.0, 4.0, 5.0]),
+        np.array([0.0, 3.0, 1.0, 4.0, 0.0]),
+        threshold=2.0,
+    )
+
+    np.testing.assert_allclose(candidate_freqs, [4.0, 2.0])
+    np.testing.assert_allclose(candidate_stats, [4.0, 3.0])
+
+
 def test_calculate_phaseogram_returns_expected_bins():
     phaseogr, phases, times, additional_info = calculate_phaseogram(
         np.linspace(0.0, 31.0, 32),
