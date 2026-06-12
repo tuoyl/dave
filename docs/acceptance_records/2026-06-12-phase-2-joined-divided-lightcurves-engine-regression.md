@@ -64,6 +64,6 @@ cross-spectrum low-`n_ave`/sqrt, and phase-lag low-`n_ave` warnings.
 ## Known Gaps
 
 - The direct engine regressions cover the current color-ratio and identical
-  lightcurve fixture paths. Four-color ratio joins are now covered separately.
-  Future slices should add coverage for unequal lightcurve durations,
-  background subtraction, and user filters.
+  lightcurve fixture paths. Four-color ratio joins and user filters are now
+  covered separately. Future slices should add coverage for unequal
+  lightcurve durations and background subtraction.
