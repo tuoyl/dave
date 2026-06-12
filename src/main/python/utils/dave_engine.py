@@ -1216,7 +1216,7 @@ def get_rms_spectrum(src_destination, bck_destination, gti_destination,
                                         if lc and np.sqrt(lc.meancounts * lc.meancounts) > 0:
 
                                             gti = base_gti
-                                            if not gti:
+                                            if gti is None or len(gti) == 0:
                                                 gti = lc.gti
 
                                             if segm_size > lc.tseg:
@@ -1390,7 +1390,7 @@ def get_rms_vs_countrate(src_destination, bck_destination, gti_destination,
                                             rms, rms_err = 0, 0
 
                                             gti = base_gti
-                                            if not gti:
+                                            if gti is None or len(gti) == 0:
                                                 gti = lc.gti
 
                                             pds = make_power_spectrum(lc, norm='frac', gti=gti)
@@ -2558,7 +2558,7 @@ def get_white_noise_offset (event_arr, gti, dt, pds_type, segm_size, df):
             lc = evt_list.to_lc(dt)
             if lc and np.sqrt(lc.meancounts * lc.meancounts) > 0:
 
-                if not gti:
+                if gti is None or len(gti) == 0:
                     gti = lc.gti
 
                 if segm_size > lc.tseg:

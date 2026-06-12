@@ -63,4 +63,6 @@ time sorting, HENDRICS FITS lightcurve, and low-segment RMS warnings.
 
 - The direct engine regression now covers the fixture numeric path. Future work
   should still add broader RMS-vs-countrate coverage for alternate frequency
-  ranges, GTIs, and background inputs.
+  ranges and background inputs.
+- External single-interval GTI handling is now covered by
+  `2026-06-12-phase-2-rms-vs-countrate-external-gti-regression.md`.
