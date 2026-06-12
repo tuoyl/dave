@@ -82,6 +82,24 @@ EXPECTED_FRONTEND_SERVICE_METHOD_USAGE_COUNTS = Counter({
     "upload_form_data": 13,
 })
 
+SUPPORTED_FRONTEND_SERVICE_TRANSPORTS = {
+    "ajax-form",
+    "ajax-json",
+    "internal-json-helper",
+    "jquery-get",
+    "sse",
+}
+
+SUPPORTED_FRONTEND_SERVICE_PAYLOAD_KINDS = {
+    "form-data-argument",
+    "internal-json-helper",
+    "json-argument",
+    "json-null",
+    "json-object-wrapper",
+    "query-object",
+    "sse-none",
+}
+
 EXPECTED_WORKFLOW_PLOT_FACTORY_CONTRACTS = {
     "getLightCurvePlot": {
         "plot_constructor": "new LcPlot(",
@@ -904,6 +922,7 @@ def get_flask_route_methods():
 
 
 def expected_http_method_for_service_transport(transport):
+    assert transport in SUPPORTED_FRONTEND_SERVICE_TRANSPORTS
     if transport in {"ajax-form", "ajax-json"}:
         return "POST"
     if transport in {"jquery-get", "sse"}:
@@ -1282,22 +1301,12 @@ def test_frontend_service_method_endpoints_have_success_response_contracts():
 
 
 def test_frontend_service_method_payload_contracts_are_supported_and_consistent():
-    supported_kinds = {
-        "form-data-argument",
-        "internal-json-helper",
-        "json-argument",
-        "json-null",
-        "json-object-wrapper",
-        "query-object",
-        "sse-none",
-    }
-
     for method, contract in FRONTEND_SERVICE_METHOD_CONTRACTS.items():
         endpoint = contract["endpoint"]
         payload_contract = contract["request_payload"]
         payload_kind = payload_contract["kind"]
 
-        assert payload_kind in supported_kinds, method
+        assert payload_kind in SUPPORTED_FRONTEND_SERVICE_PAYLOAD_KINDS, method
 
         if payload_kind == "form-data-argument":
             assert tuple(payload_contract.get("fields", FORM_REQUIRED_FIELDS[endpoint])) == FORM_REQUIRED_FIELDS[endpoint]
@@ -1311,6 +1320,29 @@ def test_frontend_service_method_payload_contracts_are_supported_and_consistent(
             assert endpoint in NO_REQUEST_FIELD_ENDPOINTS
         elif payload_kind == "internal-json-helper":
             assert endpoint is None
+
+
+def test_frontend_service_contract_metadata_is_nonblank():
+    for method, contract in FRONTEND_SERVICE_METHOD_CONTRACTS.items():
+        assert isinstance(method, str)
+        assert method.strip()
+        assert isinstance(contract["transport"], str), method
+        assert contract["transport"].strip(), method
+        assert contract["transport"] in SUPPORTED_FRONTEND_SERVICE_TRANSPORTS, method
+
+        payload_contract = contract["request_payload"]
+        assert isinstance(payload_contract["kind"], str), method
+        assert payload_contract["kind"].strip(), method
+        assert payload_contract["kind"] in SUPPORTED_FRONTEND_SERVICE_PAYLOAD_KINDS, method
+
+        if "argument" in payload_contract:
+            assert isinstance(payload_contract["argument"], str), method
+            assert payload_contract["argument"].strip(), method
+        if "fields" in payload_contract:
+            assert payload_contract["fields"], method
+            for field in payload_contract["fields"]:
+                assert isinstance(field, str), method
+                assert field.strip(), method
 
 
 def test_frontend_service_methods_route_to_declared_endpoints():
