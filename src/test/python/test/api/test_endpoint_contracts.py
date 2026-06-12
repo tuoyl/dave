@@ -296,7 +296,17 @@ def numeric_triple_field_schema_cases():
 
 def numeric_list_field_schema_cases():
     for endpoint, field, expected_schema in json_field_schema_cases():
-        if expected_schema in {"numeric_list", "non_empty_numeric_list"}:
+        if expected_schema in {
+            "numeric_list",
+            "non_empty_numeric_list",
+            "strictly_increasing_numeric_list",
+        }:
+            yield endpoint, field, expected_schema
+
+
+def strictly_increasing_numeric_list_field_schema_cases():
+    for endpoint, field, expected_schema in json_field_schema_cases():
+        if expected_schema == "strictly_increasing_numeric_list":
             yield endpoint, field, expected_schema
 
 
@@ -381,7 +391,7 @@ def non_empty_string_field_schema_cases():
 
 def non_empty_numeric_list_field_schema_cases():
     for endpoint, field, expected_schema in json_field_schema_cases():
-        if expected_schema == "non_empty_numeric_list":
+        if expected_schema in {"non_empty_numeric_list", "strictly_increasing_numeric_list"}:
             yield endpoint, field, expected_schema
 
 
@@ -410,7 +420,7 @@ def invalid_schema_value(field, expected_schema):
         return [], field, expected_schema
     if expected_schema == "non_empty_string":
         return "", field, expected_schema
-    if expected_schema == "non_empty_numeric_list":
+    if expected_schema in {"non_empty_numeric_list", "strictly_increasing_numeric_list"}:
         return [], field, expected_schema
     if expected_schema == "numeric_list":
         return [0, "not-a-number"], "%s[1]" % field, "float"
@@ -802,6 +812,21 @@ def test_json_contracts_reject_boolean_numeric_list_items(endpoint, field, expec
     response = client.post("/" + endpoint, json=payload)
 
     assert_invalid_json_schema(response, field_path, "float")
+
+
+@pytest.mark.parametrize(
+    "endpoint, field, expected_schema",
+    list(strictly_increasing_numeric_list_field_schema_cases()),
+)
+def test_json_contracts_reject_non_increasing_numeric_list_items(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [0.0, 1.0, 1.0]
+    field_path = "%s[2]" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "strictly_increasing_numeric_list")
 
 
 @pytest.mark.parametrize(

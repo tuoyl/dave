@@ -33,6 +33,7 @@ Result:
 
 ## Known Gaps
 
-- The contract validates that `x_values` is non-empty and numeric, but does not
-  impose monotonicity or spacing rules. Those remain scientific workflow
-  decisions for future model-plot tests.
+- Monotonicity is now covered by
+  `2026-06-12-phase-3-model-x-values-monotonic-contract.md`.
+- The contract does not impose spacing rules or scientific suitability checks
+  for a specific model or dataset.

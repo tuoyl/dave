@@ -552,7 +552,7 @@ JSON_FIELD_SCHEMAS = {
     },
     "get_plot_data_from_models": {
         "non_empty_model_list": ("models",),
-        "non_empty_numeric_list": ("x_values",),
+        "strictly_increasing_numeric_list": ("x_values",),
     },
     "get_fit_powerspectrum_result": {
         "axis_pair": ("axis",),

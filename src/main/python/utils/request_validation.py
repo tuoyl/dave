@@ -158,6 +158,7 @@ def require_json_field_schemas(payload, field_schemas):
         "sampling_params": _validate_sampling_params,
         "server_config": _validate_server_config,
         "string_list": _validate_string_list,
+        "strictly_increasing_numeric_list": _validate_strictly_increasing_numeric_list,
     }
     for schema_name, field_names in field_schemas.items():
         validator = validators[schema_name]
@@ -225,6 +226,19 @@ def _validate_non_empty_numeric_list(value, field_name):
     if not value:
         _raise_invalid_json_field_schema(field_name, "non_empty_numeric_list")
     _validate_numeric_list(value, field_name)
+
+
+def _validate_strictly_increasing_numeric_list(value, field_name):
+    if not value:
+        _raise_invalid_json_field_schema(field_name, "strictly_increasing_numeric_list")
+
+    previous_value = None
+    for index, item in enumerate(value):
+        field_path = "%s[%s]" % (field_name, index)
+        parsed = _parse_schema_float(item, field_path)
+        if previous_value is not None and parsed <= previous_value:
+            _raise_invalid_json_field_schema(field_path, "strictly_increasing_numeric_list")
+        previous_value = parsed
 
 
 def _validate_string_list(value, field_name):
