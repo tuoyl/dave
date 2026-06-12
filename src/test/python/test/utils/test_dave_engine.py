@@ -865,6 +865,54 @@ def test_get_pulse_search_applies_external_gti_dataset():
     DsCache.clear()
 
 
+def test_get_pulse_search_preserves_legacy_background_noop_behavior():
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    bck_destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+
+    without_background = DaveEngine.get_pulse_search(
+        destination,
+        "",
+        "",
+        [],
+        axis,
+        16,
+        [0.001, 0.02],
+        "z_n_search",
+        1,
+        2,
+        16,
+        5000,
+    )
+    with_background = DaveEngine.get_pulse_search(
+        destination,
+        bck_destination,
+        "",
+        [],
+        axis,
+        16,
+        [0.001, 0.02],
+        "z_n_search",
+        1,
+        2,
+        16,
+        5000,
+    )
+
+    assert len(with_background) == len(without_background)
+    assert [sorted(item.keys()) for item in with_background] == [
+        sorted(item.keys()) for item in without_background
+    ]
+    for actual, expected in zip(with_background, without_background):
+        np.testing.assert_allclose(actual["values"], expected["values"], rtol=1e-6)
+
+    DsCache.clear()
+
+
 def test_get_pulse_search_epoch_folding_returns_candidate_peaks():
     DsCache.clear()
     destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")

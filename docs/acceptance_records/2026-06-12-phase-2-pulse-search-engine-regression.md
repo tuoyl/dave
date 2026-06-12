@@ -62,6 +62,8 @@ and phase-lag low-`n_ave` warnings.
   `2026-06-12-phase-2-pulse-search-alternate-binning-regression.md`.
 - External GTI filtering is now covered by
   `2026-06-12-phase-2-pulse-search-external-gti-regression.md`.
-- Future slices should still add Pulse search coverage or documented
-  compatibility behavior for background inputs, plus candidate threshold edge
-  cases.
+- Current background no-op compatibility behavior is now covered by
+  `2026-06-12-phase-2-pulse-search-background-noop-regression.md`.
+- Future science-design work should decide whether Pulse search should
+  implement real background-aware event weighting or subtraction semantics.
+- Candidate threshold edge cases remain future Pulse search coverage.
