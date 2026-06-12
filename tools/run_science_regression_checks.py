@@ -182,7 +182,7 @@ SCIENCE_WORKFLOW_COVERAGE: Tuple[WorkflowCoverage, ...] = (
             "src/test/python/test/utils/test_stingray_compat.py",
             "src/test/python/test/api/test_server.py",
         ),
-        "Engine frequency-statistic numeric checks, adapter statistic checks, and API route contracts.",
+        "Engine Z^2_n and epoch-folding numeric checks, adapter statistic checks, and API route contracts.",
     ),
     WorkflowCoverage(
         "Phaseogram",

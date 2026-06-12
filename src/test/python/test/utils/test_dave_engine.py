@@ -539,6 +539,56 @@ def test_get_pulse_search_returns_frequency_statistic_grid():
     DsCache.clear()
 
 
+def test_get_pulse_search_epoch_folding_returns_candidate_peaks():
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+
+    result = DaveEngine.get_pulse_search(
+        destination,
+        "",
+        "",
+        [],
+        axis,
+        16,
+        [0.001, 0.02],
+        "epoch_folding",
+        1,
+        2,
+        16,
+        5000,
+    )
+
+    assert len(result) == 4
+    assert [sorted(item.keys()) for item in result] == [["values"]] * 4
+    assert [len(item["values"]) for item in result] == [20, 20, 4, 4]
+    np.testing.assert_allclose(
+        result[0]["values"][:5],
+        [0.001, 0.001977, 0.002954, 0.003932, 0.004909],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["values"][:5],
+        [7.498998, 10.609218, 14.360721, 8.172345, 7.97996],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[2]["values"],
+        [0.015658, 0.009795, 0.019566, 0.011749],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[3]["values"],
+        [24.813627, 23.274549, 21.639279, 19.811623],
+        rtol=1e-6,
+    )
+
+    DsCache.clear()
+
+
 def test_get_phaseogram_returns_phase_time_profile_grid():
     DsCache.clear()
     destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
