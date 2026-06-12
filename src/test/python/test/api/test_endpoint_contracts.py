@@ -111,6 +111,13 @@ def positive_route_integer_cases():
         yield "get_pulse_search", field
     for field in ("nph", "nt"):
         yield "get_phaseogram", field
+    for endpoint in (
+        "get_covariance_spectrum",
+        "get_phase_lag_spectrum",
+        "get_rms_spectrum",
+        "get_rms_vs_countrate",
+    ):
+        yield endpoint, "n_bands"
 
 
 def positive_route_float_cases():

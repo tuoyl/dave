@@ -245,7 +245,7 @@ def get_covariance_spectrum():
     return DaveEndpoint.get_covariance_spectrum(payload['filename'],
             payload['bck_filename'], payload['gti_filename'], payload['filters'],
             UPLOADS_TARGET, parse_float(payload['dt'], 'dt'), payload['ref_band_interest'],
-            payload['energy_range'], parse_int(payload['n_bands'], 'n_bands'),
+            payload['energy_range'], parse_positive_int(payload['n_bands'], 'n_bands'),
             parse_float(payload['std'], 'std'))
 
 
@@ -257,7 +257,7 @@ def get_phase_lag_spectrum():
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
             parse_float(payload['nsegm'], 'nsegm'), parse_float(payload['segment_size'], 'segment_size'),
             payload['norm'], payload['type'], parse_float(payload['df'], 'df'),
-            payload['freq_range'], payload['energy_range'], parse_int(payload['n_bands'], 'n_bands'))
+            payload['freq_range'], payload['energy_range'], parse_positive_int(payload['n_bands'], 'n_bands'))
 
 
 @app.route('/get_rms_spectrum', methods=['POST'])
@@ -268,7 +268,7 @@ def get_rms_spectrum():
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
             parse_float(payload['nsegm'], 'nsegm'), parse_float(payload['segment_size'], 'segment_size'),
             payload['norm'], payload['type'], parse_float(payload['df'], 'df'),
-            payload['freq_range'], payload['energy_range'], parse_int(payload['n_bands'], 'n_bands'),
+            payload['freq_range'], payload['energy_range'], parse_positive_int(payload['n_bands'], 'n_bands'),
             parse_float(payload['white_noise'], 'white_noise'))
 
 
@@ -278,7 +278,7 @@ def get_rms_vs_countrate():
     return DaveEndpoint.get_rms_vs_countrate(payload['filename'],
             payload['bck_filename'], payload['gti_filename'], UPLOADS_TARGET,
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
-            parse_int(payload['n_bands'], 'n_bands'), parse_float(payload['df'], 'df'),
+            parse_positive_int(payload['n_bands'], 'n_bands'), parse_float(payload['df'], 'df'),
             payload['freq_range'], payload['energy_range'],
             parse_float(payload['white_noise'], 'white_noise'))
 
