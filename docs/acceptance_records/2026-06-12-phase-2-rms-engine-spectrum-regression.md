@@ -55,5 +55,6 @@ time sorting, HENDRICS FITS lightcurve, and low-segment RMS warnings.
 
 ## Known Gaps
 
-- RMS-vs-countrate still has API-route contract coverage but does not yet have a
-  direct engine-level L4 numeric regression.
+- RMS spectrum external single-interval GTI behavior is now covered separately.
+  Future slices should still add broader RMS spectrum coverage for alternate
+  frequency ranges, energy ranges, and background inputs.
