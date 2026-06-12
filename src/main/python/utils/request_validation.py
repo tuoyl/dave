@@ -261,6 +261,8 @@ def _validate_filter_list(value, field_name):
 
 
 def _validate_plot_config_list(value, field_name):
+    supported_plot_classes = ("LcPlot",)
+
     for index, plot_config in enumerate(value):
         item_path = "%s[%s]" % (field_name, index)
         if not isinstance(plot_config, dict):
@@ -275,6 +277,10 @@ def _validate_plot_config_list(value, field_name):
             item_key_path = "%s.%s" % (item_path, item_key)
             if not _is_non_blank_string(plot_config[item_key]):
                 _raise_invalid_json_field_schema(item_key_path, "string")
+
+        class_path = "%s.class" % item_path
+        if plot_config["class"] not in supported_plot_classes:
+            _raise_invalid_json_field_schema(class_path, "plot_config_class")
 
         _parse_schema_float(plot_config["dt"], "%s.dt" % item_path)
 

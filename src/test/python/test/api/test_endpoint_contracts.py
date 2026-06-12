@@ -744,6 +744,20 @@ def test_json_contracts_reject_blank_plot_config_strings(endpoint, field, expect
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(plot_config_field_schema_cases()))
+def test_json_contracts_reject_unsupported_plot_config_classes(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = [
+        {"id": "bulk_pds", "class": "PDSPlot", "dt": 16, "filters": [], "styles": {"title": "Bulk"}},
+    ]
+    field_path = "%s[0].class" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "plot_config_class")
+
+
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(plot_config_field_schema_cases()))
 def test_json_contracts_reject_invalid_plot_config_numeric_fields(endpoint, field, expected_schema):
     client = get_test_client()
     payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
