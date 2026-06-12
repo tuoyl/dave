@@ -51,4 +51,4 @@ low-`n_ave` warnings.
 ## Known Gaps
 
 - Future slices should add Joined/divided lightcurve coverage for unequal
-  lightcurve durations and background subtraction.
+  lightcurve durations. Background subtraction is covered separately.
