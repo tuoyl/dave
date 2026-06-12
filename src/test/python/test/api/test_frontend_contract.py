@@ -21,6 +21,10 @@ SERVICE_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/resources/static/scripts/service.js"))
 PLOT_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/resources/static/scripts/plots/plot.js"))
+PG_PLOT_JS = os.path.abspath(os.path.join(
+    APP_ROOT, "../../../main/resources/static/scripts/plots/pgPlot.js"))
+FREQ_RANGE_PLOT_JS = os.path.abspath(os.path.join(
+    APP_ROOT, "../../../main/resources/static/scripts/plots/freqRangePlot.js"))
 WF_OUTPUT_PANEL_JS = os.path.abspath(os.path.join(
     APP_ROOT, "../../../main/resources/static/scripts/outputPanels/wfOutputPanel.js"))
 FIT_TAB_PANEL_JS = os.path.abspath(os.path.join(
@@ -345,6 +349,11 @@ EXPECTED_PULSE_SEARCH_CONTROL_BOUNDS = {
     "segment_size": {"default": 5000, "min": 1, "max": 100000},
 }
 
+EXPECTED_LOMB_SCARGLE_CONTROL_BOUNDS = {
+    "samples_per_peak": {"default": 5, "min": 1, "max": 100},
+    "nyquist_factor": {"default": 1, "min": 1, "max": 100},
+}
+
 EXPECTED_PHASEOGRAM_CONTROL_BOUNDS = {
     "nph": {"default": 64, "min": 1, "max": 256},
     "nt": {"default": 128, "min": 1, "max": 512},
@@ -636,6 +645,16 @@ def get_service_source():
 def get_plot_source():
     with open(PLOT_JS) as plot_file:
         return plot_file.read()
+
+
+def get_pg_plot_source():
+    with open(PG_PLOT_JS) as pg_plot_file:
+        return pg_plot_file.read()
+
+
+def get_freq_range_plot_source():
+    with open(FREQ_RANGE_PLOT_JS) as freq_range_plot_file:
+        return freq_range_plot_file.read()
 
 
 def get_wf_output_panel_source():
@@ -1166,6 +1185,24 @@ def test_fit_info_panel_renders_mcmc_sample_summary_from_response_comments():
 
     for token in EXPECTED_FIT_INFO_PANEL_SAMPLE_TOKENS:
         assert_js_contains(method_body, token)
+
+
+def test_lomb_scargle_plot_control_bounds_match_backend_contracts():
+    for source in (get_pg_plot_source(), get_freq_range_plot_source()):
+        for field, bounds in EXPECTED_LOMB_SCARGLE_CONTROL_BOUNDS.items():
+            assert_js_contains(
+                source,
+                "this.ls_opts.%s = { default:%s, min:%s, max: %s};" % (
+                    field,
+                    bounds["default"],
+                    bounds["min"],
+                    bounds["max"],
+                ),
+            )
+            assert_js_contains(
+                source,
+                "this.plotConfig.%s = this.ls_opts.%s.default;" % (field, field),
+            )
 
 
 def test_ph_panel_plot_factories_bind_service_methods_to_payload_configs():

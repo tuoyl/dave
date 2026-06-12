@@ -132,6 +132,9 @@ def positive_route_float_cases():
 
 
 def bounded_positive_route_integer_cases():
+    for endpoint in ("get_fit_lomb_scargle_result", "get_lomb_scargle_results"):
+        for field in ("nyquist_factor", "samples_per_peak"):
+            yield endpoint, field, 100
     yield "get_phaseogram", "nph", 256
     yield "get_phaseogram", "nt", 512
     for endpoint in (

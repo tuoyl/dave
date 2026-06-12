@@ -38,6 +38,7 @@ Result:
 
 ## Known Gaps
 
-- The contract enforces positivity only. It does not yet enforce the frontend
-  upper bound of `100` or validate frequency-range suitability for a specific
-  dataset.
+- Frontend max-bound parity for `nyquist_factor` and `samples_per_peak` is
+  covered by `2026-06-12-phase-3-lomb-scargle-frontend-bounds-contract.md`.
+- Frequency-range suitability remains dataset-dependent and needs scientific
+  workflow coverage before deeper validation.

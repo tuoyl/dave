@@ -351,8 +351,10 @@ def get_lomb_scargle_results():
     return DaveEndpoint.get_lomb_scargle_results(payload['filename'],
             payload['bck_filename'], payload['gti_filename'], UPLOADS_TARGET,
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
-            payload['freq_range'], parse_positive_int(payload['nyquist_factor'], 'nyquist_factor'),
-            payload['ls_norm'], parse_positive_int(payload['samples_per_peak'], 'samples_per_peak'))
+            payload['freq_range'],
+            parse_bounded_positive_int(payload['nyquist_factor'], 'nyquist_factor', 100),
+            payload['ls_norm'],
+            parse_bounded_positive_int(payload['samples_per_peak'], 'samples_per_peak', 100))
 
 
 @app.route('/get_fit_lomb_scargle_result', methods=['POST'])
@@ -369,8 +371,10 @@ def get_fit_lomb_scargle_result():
     return DaveEndpoint.get_fit_lomb_scargle_result(payload['filename'],
             payload['bck_filename'], payload['gti_filename'], UPLOADS_TARGET,
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
-            payload['freq_range'], parse_positive_int(payload['nyquist_factor'], 'nyquist_factor'),
-            payload['ls_norm'], parse_positive_int(payload['samples_per_peak'], 'samples_per_peak'),
+            payload['freq_range'],
+            parse_bounded_positive_int(payload['nyquist_factor'], 'nyquist_factor', 100),
+            payload['ls_norm'],
+            parse_bounded_positive_int(payload['samples_per_peak'], 'samples_per_peak', 100),
             payload['models'], priors, sampling_params)
 
 
