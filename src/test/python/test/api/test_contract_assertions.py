@@ -41,6 +41,18 @@ def test_series_list_contract_rejects_non_empty_mismatched_error_values_length()
         assert_success_response_contract("get_plot_data", payload)
 
 
+def test_series_list_contract_rejects_string_series_error_values():
+    payload = [
+        {"values": []},
+        {"values": []},
+        {"values": []},
+        {"values": [""], "error_values": []},
+    ]
+
+    with pytest.raises(AssertionError, match="error_values are only allowed for numeric series"):
+        assert_success_response_contract("get_power_density_spectrum", payload)
+
+
 def test_series_list_contract_allows_declared_scalar_series():
     payload = [
         {"values": []},
@@ -207,6 +219,20 @@ def test_series_list_contract_rejects_boolean_declared_numeric_matrix_values():
         assert_success_response_contract("get_cross_spectrum", payload)
 
 
+def test_series_list_contract_rejects_matrix_series_error_values():
+    payload = [
+        {"values": []},
+        {"values": []},
+        {"values": [[1.0]], "error_values": []},
+        {"values": [[1.0]]},
+        {"values": []},
+        {"values": [""]},
+    ]
+
+    with pytest.raises(AssertionError, match="error_values are only allowed for numeric series"):
+        assert_success_response_contract("get_cross_spectrum", payload)
+
+
 def test_series_list_contract_rejects_empty_declared_numeric_matrix_rows():
     payload = [
         {"values": [[1.0], []]},
@@ -271,6 +297,19 @@ def test_series_list_contract_rejects_boolean_declared_numeric_value_objects():
     ]
 
     with pytest.raises(AssertionError, match="values must be numeric value objects"):
+        assert_success_response_contract("get_dynamical_spectrum", payload)
+
+
+def test_series_list_contract_rejects_numeric_value_object_series_error_values():
+    payload = [
+        {"values": []},
+        {"values": [{"values": [1.0]}], "error_values": []},
+        {"values": []},
+        {"values": []},
+        {"values": [""]},
+    ]
+
+    with pytest.raises(AssertionError, match="error_values are only allowed for numeric series"):
         assert_success_response_contract("get_dynamical_spectrum", payload)
 
 

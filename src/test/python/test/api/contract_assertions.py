@@ -128,6 +128,10 @@ def _assert_series_payload(endpoint, payload, contract):
             "%s series %s has unexpected keys: %s" % (endpoint, index, sorted(item))
         )
         if "error_values" in item:
+            assert series_name in numeric_series, (
+                "%s series %s error_values are only allowed for numeric series"
+                % (endpoint, index)
+            )
             assert isinstance(item["error_values"], list), (
                 "%s series %s error_values must be a list" % (endpoint, index)
             )
