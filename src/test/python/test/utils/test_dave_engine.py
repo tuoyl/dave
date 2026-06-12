@@ -537,3 +537,68 @@ def test_get_pulse_search_returns_frequency_statistic_grid():
     assert len(result[3]["values"]) == 0
 
     DsCache.clear()
+
+
+def test_get_phaseogram_returns_phase_time_profile_grid():
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+
+    result = DaveEngine.get_phaseogram(
+        destination,
+        "",
+        "",
+        [],
+        axis,
+        16,
+        0.01,
+        16,
+        8,
+        0,
+        0,
+    )
+
+    assert len(result) == 6
+    assert [sorted(item.keys()) for item in result] == [["values"]] * 6
+    assert len(result[0]["values"]) == 8
+    assert [len(row) for row in result[0]["values"]] == [32] * 8
+    assert len(result[1]["values"]) == 33
+    assert len(result[2]["values"]) == 9
+    assert len(result[3]["values"]) == 32
+    assert len(result[4]["values"]) == 8
+    assert len(result[5]["values"]) == 2
+    np.testing.assert_allclose(
+        result[0]["values"][0][:5],
+        [12.0, 13.0, 13.0, 17.0, 10.0],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["values"][:5],
+        [0.0, 0.0625, 0.125, 0.1875, 0.25],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[2]["values"][:3],
+        [0.0, 127.918941, 255.837883],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[3]["values"][:5],
+        [0.03125, 0.09375, 0.15625, 0.21875, 0.28125],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[4]["values"][:5],
+        [246.0, 250.0, 270.0, 244.0, 224.0],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[5]["values"],
+        [233.957096, 266.574591],
+        rtol=1e-6,
+    )
+
+    DsCache.clear()

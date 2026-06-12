@@ -187,10 +187,11 @@ SCIENCE_WORKFLOW_COVERAGE: Tuple[WorkflowCoverage, ...] = (
     WorkflowCoverage(
         "Phaseogram",
         (
+            "src/test/python/test/utils/test_dave_engine.py",
             "src/test/python/test/utils/test_stingray_compat.py",
             "src/test/python/test/api/test_server.py",
         ),
-        "Adapter bin checks and API route contracts.",
+        "Engine phase-time/profile numeric checks, adapter bin checks, and API route contracts.",
     ),
     WorkflowCoverage(
         "RMF mapping",
