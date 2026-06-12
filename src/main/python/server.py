@@ -530,9 +530,12 @@ def register_error_handlers(flask_app):
         flask_app.register_error_handler(error, http_error_handler)
 
 
-def run_server(flask_app=app):
-    GeHelper.start(server_port, flask_app)
-    return flask_app.run(debug=CONFIG.DEBUG_MODE, threaded=True)
+def run_server(flask_app=app, port=None, debug=None):
+    selected_port = server_port if port is None else port
+    selected_debug = CONFIG.DEBUG_MODE if debug is None else debug
+
+    GeHelper.start(selected_port, flask_app)
+    return flask_app.run(debug=selected_debug, threaded=True)
 
 
 register_error_handlers(app)
