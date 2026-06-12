@@ -307,3 +307,41 @@ def test_get_rms_vs_countrate_returns_rmf_enriched_count_rate_bins(tmp_path):
     assert result[5]["values"] > 0
 
     DsCache.clear()
+
+
+def test_get_covariance_spectrum_returns_rmf_enriched_energy_bands(tmp_path):
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    rmf_destination = write_minimal_rmf_file(tmp_path / "minimal.rmf")
+    DaveEngine.apply_rmf_file_to_dataset(destination, rmf_destination, "PHA")
+
+    result = DaveEngine.get_covariance_spectrum(
+        destination,
+        "",
+        "",
+        [],
+        16,
+        [0, 1024],
+        [0, 1024],
+        4,
+        -1,
+    )
+
+    assert len(result) == 2
+    assert [sorted(item.keys()) for item in result] == [
+        ["values"],
+        ["error_values", "values"],
+    ]
+    np.testing.assert_allclose(result[0]["values"], [128.0, 384.0, 640.0, 896.0])
+    np.testing.assert_allclose(
+        result[1]["values"],
+        [-8.161568, -6.386417, -6.321365, -6.514097],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["error_values"],
+        [0.376363, 0.334059, 0.323344, 0.356999],
+        rtol=1e-6,
+    )
+
+    DsCache.clear()

@@ -117,10 +117,11 @@ SCIENCE_WORKFLOW_COVERAGE: Tuple[WorkflowCoverage, ...] = (
     WorkflowCoverage(
         "Covariance spectrum",
         (
+            "src/test/python/test/utils/test_dave_engine.py",
             "src/test/python/test/utils/test_stingray_compat.py",
             "src/test/python/test/api/test_server.py",
         ),
-        "Adapter covariance checks and RMF-enriched API route contracts.",
+        "Engine RMF-enriched covariance numeric checks, adapter covariance checks, and API route contracts.",
     ),
     WorkflowCoverage(
         "Lag-energy spectrum",
