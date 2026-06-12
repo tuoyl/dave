@@ -62,8 +62,11 @@ cross-spectrum low-`n_ave`/sqrt, and phase-lag low-`n_ave` warnings.
   detections.
 - Alternate harmonic/bin settings are now covered by
   `2026-06-12-phase-2-pulse-search-alternate-binning-regression.md`.
-- Future slices should still add Pulse search coverage for GTIs, background
-  inputs, and candidate threshold edge cases.
+- External GTI filtering is now covered by
+  `2026-06-12-phase-2-pulse-search-external-gti-regression.md`.
+- Future slices should still add Pulse search coverage or documented
+  compatibility behavior for background inputs, plus candidate threshold edge
+  cases.
 - A fixed-seed Bootstrap probe still showed non-repeatable fitted errors and
   power errors across repeated calls, so Bootstrap golden confidence regression
   remains a separate algorithm/reproducibility task.

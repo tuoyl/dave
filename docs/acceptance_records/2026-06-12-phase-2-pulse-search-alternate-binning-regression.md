@@ -48,5 +48,8 @@ cross-spectrum, and phase-lag low-`n_ave` warnings.
 
 ## Known Gaps
 
-- Future slices should still add Pulse search coverage for GTIs, background
-  inputs, and candidate threshold edge cases.
+- External GTI filtering is now covered by
+  `2026-06-12-phase-2-pulse-search-external-gti-regression.md`.
+- Future slices should still add Pulse search coverage or documented
+  compatibility behavior for background inputs, plus candidate threshold edge
+  cases.

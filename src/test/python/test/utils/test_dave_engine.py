@@ -817,6 +817,54 @@ def test_get_pulse_search_respects_alternate_harmonic_bin_settings():
     DsCache.clear()
 
 
+def test_get_pulse_search_applies_external_gti_dataset():
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    gti_destination = FileUtils.get_destination(TEST_RESOURCES, "test_Gtis.evt")
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+
+    result = DaveEngine.get_pulse_search(
+        destination,
+        "",
+        gti_destination,
+        [],
+        axis,
+        16,
+        [0.001, 0.02],
+        "z_n_search",
+        1,
+        2,
+        16,
+        5000,
+    )
+
+    assert len(result) == 4
+    assert [sorted(item.keys()) for item in result] == [["values"]] * 4
+    assert [len(item["values"]) for item in result] == [20, 20, 1, 1]
+    np.testing.assert_allclose(
+        result[0]["values"][:5],
+        [0.001, 0.001983, 0.002965, 0.003948, 0.00493],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[0]["values"][-5:],
+        [0.015738, 0.01672, 0.017703, 0.018685, 0.019668],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["values"][:10],
+        [239.816379, 173.170277, 98.336257, 19.293441, 3.869556, 10.76819, 11.732982, 16.448507, 2.193519, 4.382415],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(result[2]["values"], [0.001], rtol=1e-6)
+    np.testing.assert_allclose(result[3]["values"], [239.816379], rtol=1e-6)
+
+    DsCache.clear()
+
+
 def test_get_pulse_search_epoch_folding_returns_candidate_peaks():
     DsCache.clear()
     destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
