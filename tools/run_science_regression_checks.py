@@ -139,6 +139,14 @@ SCIENCE_WORKFLOW_COVERAGE: Tuple[WorkflowCoverage, ...] = (
         "Engine RMF-enriched energy-band numeric checks and API route contracts.",
     ),
     WorkflowCoverage(
+        "RMS-vs-countrate",
+        (
+            "src/test/python/test/utils/test_dave_engine.py",
+            "src/test/python/test/api/test_server.py",
+        ),
+        "Engine RMF-enriched count-rate/RMS numeric checks and API route contracts.",
+    ),
+    WorkflowCoverage(
         "Lomb-Scargle",
         (
             "src/test/python/test/utils/test_stingray_compat.py",

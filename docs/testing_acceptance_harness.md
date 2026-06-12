@@ -376,6 +376,7 @@ Each workflow needs fixture coverage before refactoring its implementation.
 | Covariance spectrum | `dave_engine.py` | events with energy/PI | band definitions, covariance values |
 | Lag-energy spectrum | `dave_engine.py` | events with energy/PI | frequency range, energy bins, lag values |
 | RMS spectrum | `dave_engine.py` | events with energy/PI | RMS values and white-noise handling |
+| RMS-vs-countrate | `dave_engine.py` | events with energy/PI | sorted count-rate bins, RMS values, white-noise handling |
 | Lomb-Scargle | `dave_engine.py` | uneven or light curve fixture | frequency range, power peaks |
 | Model fitting | `model_helper.py`, `dave_engine.py` | synthetic or fixture PDS | parameter names, fixed params, priors |
 | Bootstrap | `dave_engine.py` | deterministic seed | reproducible confidence output |
