@@ -335,9 +335,27 @@ def assert_success_response_contract(endpoint, payload):
                     "%s.%s.%s must be a schema object" % (endpoint, hdu_name, column_name)
                 )
                 if column_name in {"HEADER", "HEADER_COMMENTS"}:
+                    for header_name, header_value in column_schema.items():
+                        assert isinstance(header_name, str), (
+                            "%s.%s.%s header name must be a string"
+                            % (endpoint, hdu_name, column_name)
+                        )
+                        assert isinstance(header_value, str), (
+                            "%s.%s.%s.%s header value must be a string"
+                            % (endpoint, hdu_name, column_name, header_name)
+                        )
                     continue
                 assert {"id", "count", "min_value", "max_value"}.issubset(column_schema), (
                     "%s.%s.%s schema is missing required fields" % (endpoint, hdu_name, column_name)
+                )
+                assert set(column_schema) == {"id", "count", "min_value", "max_value"}, (
+                    "%s.%s.%s schema has unexpected fields: %s"
+                    % (
+                        endpoint,
+                        hdu_name,
+                        column_name,
+                        sorted(set(column_schema) - {"id", "count", "min_value", "max_value"}),
+                    )
                 )
                 assert isinstance(column_schema["id"], str), (
                     "%s.%s.%s id must be a string" % (endpoint, hdu_name, column_name)

@@ -713,6 +713,41 @@ def test_hdu_column_schema_contract_rejects_non_finite_column_statistics():
         assert_success_response_contract("get_dataset_schema", payload)
 
 
+def test_hdu_column_schema_contract_rejects_unexpected_column_schema_fields():
+    payload = {
+        "EVENTS": {
+            "TIME": {
+                "id": "TIME",
+                "count": 3,
+                "min_value": 0.0,
+                "max_value": 2.0,
+                "unit": "s",
+            },
+        },
+    }
+
+    with pytest.raises(AssertionError, match="schema has unexpected fields"):
+        assert_success_response_contract("get_dataset_schema", payload)
+
+
+def test_hdu_column_schema_contract_rejects_non_string_header_metadata_values():
+    payload = {
+        "EVENTS": {
+            "HEADER": {"EXTNAME": 1},
+            "HEADER_COMMENTS": {"EXTNAME": "extension name"},
+            "TIME": {
+                "id": "TIME",
+                "count": 3,
+                "min_value": 0.0,
+                "max_value": 2.0,
+            },
+        },
+    }
+
+    with pytest.raises(AssertionError, match="header value must be a string"):
+        assert_success_response_contract("get_dataset_schema", payload)
+
+
 def test_hdu_column_schema_contract_allows_header_metadata_maps():
     payload = {
         "EVENTS": {
