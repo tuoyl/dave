@@ -20,6 +20,15 @@ class Check:
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 API_TEST_DIR = os.path.join(REPO_ROOT, "src", "test", "python", "test", "api")
 TOOLS_TEST_DIR = os.path.join(REPO_ROOT, "src", "test", "python", "test", "tools")
+API_CONTRACT_MODULES = (
+    "src/main/python/server.py",
+    "src/main/python/utils/dave_endpoint.py",
+    "src/main/python/utils/endpoint_contracts.py",
+    "src/main/python/utils/exception_helper.py",
+    "src/main/python/utils/np_encoder.py",
+    "src/main/python/utils/request_validation.py",
+    "src/test/python/test/api/contract_assertions.py",
+)
 
 
 def _repo_relative(path: str) -> str:
@@ -49,9 +58,7 @@ def tools_test_files() -> Tuple[str, ...]:
 def api_contract_compile_paths() -> Tuple[str, ...]:
     return (
         "tools/run_api_contract_checks.py",
-        "src/main/python/utils/endpoint_contracts.py",
-        "src/test/python/test/api/contract_assertions.py",
-    ) + api_contract_test_files() + tools_test_files()
+    ) + API_CONTRACT_MODULES + api_contract_test_files() + tools_test_files()
 
 
 API_CONTRACT_CHECKS: Tuple[Check, ...] = (

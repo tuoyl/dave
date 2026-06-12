@@ -4,6 +4,7 @@ import os
 import subprocess
 
 from tools.run_api_contract_checks import (
+    API_CONTRACT_MODULES,
     API_CONTRACT_CHECKS,
     Check,
     api_contract_compile_paths,
@@ -80,6 +81,16 @@ def test_compile_phase_covers_api_contract_assertion_helpers():
     compile_paths = set(compile_check.args[2:])
 
     assert "src/test/python/test/api/contract_assertions.py" in compile_paths
+
+
+def test_compile_phase_covers_api_contract_runtime_modules():
+    compile_check = API_CONTRACT_CHECKS[0]
+    compile_paths = set(compile_check.args[2:])
+
+    assert set(API_CONTRACT_MODULES).issubset(compile_paths)
+    assert "src/main/python/server.py" in compile_paths
+    assert "src/main/python/utils/dave_endpoint.py" in compile_paths
+    assert "src/main/python/utils/request_validation.py" in compile_paths
 
 
 def test_compile_phase_covers_every_tools_test_file():
