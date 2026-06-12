@@ -454,7 +454,7 @@ def _validate_sampling_params(value, field_name):
         param_path = "%s.%s" % (field_name, param_name)
         if param_name not in value:
             _raise_invalid_json_field_schema(param_path, "sampling_param")
-        _parse_schema_int(value[param_name], param_path)
+        _parse_positive_schema_int(value[param_name], param_path)
 
 
 def _validate_server_config(value, field_name):
@@ -512,6 +512,13 @@ def _parse_schema_int(value, field_path):
         return _parse_number(value, field_path, int, "integer")
     except RequestValidationError:
         _raise_invalid_json_field_schema(field_path, "integer")
+
+
+def _parse_positive_schema_int(value, field_path):
+    parsed = _parse_schema_int(value, field_path)
+    if parsed <= 0:
+        _raise_invalid_json_field_schema(field_path, "positive_integer")
+    return parsed
 
 
 def _is_non_blank_string(value):
