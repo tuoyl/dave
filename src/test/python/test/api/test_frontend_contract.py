@@ -895,6 +895,24 @@ def get_flask_routes():
     return {rule.rule.lstrip("/") for rule in app.url_map.iter_rules()}
 
 
+def get_flask_route_methods():
+    app = create_app(testing=True)
+    return {
+        rule.rule.lstrip("/"): rule.methods - {"HEAD", "OPTIONS"}
+        for rule in app.url_map.iter_rules()
+    }
+
+
+def expected_http_method_for_service_transport(transport):
+    if transport in {"ajax-form", "ajax-json"}:
+        return "POST"
+    if transport in {"jquery-get", "sse"}:
+        return "GET"
+    if transport == "internal-json-helper":
+        return None
+    raise AssertionError("Unsupported service transport: %s" % transport)
+
+
 def assert_service_method_transport(service_source, method, endpoint, transport):
     method_prefix = r'this\.%s\s*=\s*function' % re.escape(method)
 
@@ -1305,6 +1323,20 @@ def test_frontend_service_methods_route_to_declared_endpoints():
             contract["endpoint"],
             contract["transport"],
         )
+
+
+def test_frontend_service_transports_match_flask_route_methods():
+    route_methods = get_flask_route_methods()
+
+    for method, contract in FRONTEND_SERVICE_METHOD_CONTRACTS.items():
+        endpoint = contract["endpoint"]
+        expected_method = expected_http_method_for_service_transport(contract["transport"])
+        if endpoint is None:
+            assert expected_method is None, method
+            continue
+
+        assert endpoint in route_methods, method
+        assert expected_method in route_methods[endpoint], method
 
 
 def test_frontend_service_methods_forward_declared_request_payloads():

@@ -101,6 +101,7 @@ python -m pytest src/test/python/test/api/test_server.py -q
 Acceptance:
 
 - every `Service` method has a matching server route test;
+- every `Service` transport declaration matches the Flask route HTTP method;
 - missing or malformed input returns structured JSON errors;
 - successful responses retain documented field names and compatible types;
 - every declared success response contract kind has a test assertion helper, and
