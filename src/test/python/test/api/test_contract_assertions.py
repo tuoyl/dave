@@ -99,7 +99,7 @@ def test_series_list_contract_rejects_boolean_declared_numeric_values():
         {"values": [""]},
     ]
 
-    with pytest.raises(AssertionError, match="values must be finite"):
+    with pytest.raises(AssertionError, match="values must be numeric"):
         assert_success_response_contract("get_power_density_spectrum", payload)
 
 
@@ -124,6 +124,18 @@ def test_series_list_contract_rejects_non_finite_declared_numeric_error_values()
     ]
 
     with pytest.raises(AssertionError, match="error_values must be finite"):
+        assert_success_response_contract("get_power_density_spectrum", payload)
+
+
+def test_series_list_contract_rejects_boolean_declared_numeric_error_values():
+    payload = [
+        {"values": []},
+        {"values": [1.0], "error_values": [True]},
+        {"values": []},
+        {"values": [""]},
+    ]
+
+    with pytest.raises(AssertionError, match="error_values must be numeric"):
         assert_success_response_contract("get_power_density_spectrum", payload)
 
 
@@ -164,6 +176,20 @@ def test_series_list_contract_rejects_non_finite_declared_numeric_matrix_values(
     ]
 
     with pytest.raises(AssertionError, match="values must be a finite numeric matrix"):
+        assert_success_response_contract("get_cross_spectrum", payload)
+
+
+def test_series_list_contract_rejects_boolean_declared_numeric_matrix_values():
+    payload = [
+        {"values": []},
+        {"values": []},
+        {"values": [[1.0], [True]]},
+        {"values": [[1.0], []]},
+        {"values": []},
+        {"values": [""]},
+    ]
+
+    with pytest.raises(AssertionError, match="values must be a numeric matrix"):
         assert_success_response_contract("get_cross_spectrum", payload)
 
 
@@ -218,6 +244,19 @@ def test_series_list_contract_rejects_non_finite_declared_numeric_value_objects(
     ]
 
     with pytest.raises(AssertionError, match="values must be finite numeric value objects"):
+        assert_success_response_contract("get_dynamical_spectrum", payload)
+
+
+def test_series_list_contract_rejects_boolean_declared_numeric_value_objects():
+    payload = [
+        {"values": []},
+        {"values": [{"values": [1.0]}, {"values": [True]}]},
+        {"values": []},
+        {"values": []},
+        {"values": [""]},
+    ]
+
+    with pytest.raises(AssertionError, match="values must be numeric value objects"):
         assert_success_response_contract("get_dynamical_spectrum", payload)
 
 
@@ -276,6 +315,17 @@ def test_series_list_contract_rejects_non_finite_parameter_error_objects():
         assert_success_response_contract("get_bootstrap_results", payload)
 
 
+def test_series_list_contract_rejects_boolean_parameter_error_objects():
+    payload = [
+        {"values": [{"index": True, "name": "amplitude", "err": [0.1]}]},
+        {"values": []},
+        {"values": []},
+    ]
+
+    with pytest.raises(AssertionError, match="values must be parameter error objects"):
+        assert_success_response_contract("get_bootstrap_results", payload)
+
+
 def test_series_list_contract_rejects_non_finite_declared_scalar_series():
     payload = [
         {"values": []},
@@ -300,7 +350,7 @@ def test_series_list_contract_rejects_boolean_declared_scalar_series():
         {"values": True},
     ]
 
-    with pytest.raises(AssertionError, match="values must be finite"):
+    with pytest.raises(AssertionError, match="values must be a scalar number"):
         assert_success_response_contract("get_rms_spectrum", payload)
 
 
@@ -510,7 +560,7 @@ def test_fit_result_contract_rejects_boolean_parameter_fields():
         },
     ]
 
-    with pytest.raises(AssertionError, match="fit parameter .* must be finite"):
+    with pytest.raises(AssertionError, match="fit parameter .* must be numeric"):
         assert_success_response_contract("get_fit_powerspectrum_result", payload)
 
 
@@ -548,7 +598,7 @@ def test_fit_result_contract_rejects_boolean_statistics_fields():
         },
     ]
 
-    with pytest.raises(AssertionError, match="fit statistics .* must be finite"):
+    with pytest.raises(AssertionError, match="fit statistics .* must be numeric"):
         assert_success_response_contract("get_fit_powerspectrum_result", payload)
 
 

@@ -31,14 +31,16 @@ ERROR_RESPONSE_CONTRACTS.update(ENGINE_ERROR_CONTRACTS)
 
 
 def _is_finite_number(value):
-    if isinstance(value, bool):
-        return False
-    if not isinstance(value, Number):
+    if not _is_numeric(value):
         return False
     try:
         return isfinite(value)
     except TypeError:
         return False
+
+
+def _is_numeric(value):
+    return isinstance(value, Number) and not isinstance(value, bool)
 
 
 def _assert_series_payload(endpoint, payload, contract):
@@ -62,7 +64,7 @@ def _assert_series_payload(endpoint, payload, contract):
         assert isinstance(item, dict), "%s series %s must be an object" % (endpoint, index)
         assert "values" in item, "%s series %s is missing values" % (endpoint, index)
         if series_name in scalar_series:
-            assert isinstance(item["values"], Number), (
+            assert _is_numeric(item["values"]), (
                 "%s series %s values must be a scalar number" % (endpoint, index)
             )
             assert _is_finite_number(item["values"]), (
@@ -73,7 +75,7 @@ def _assert_series_payload(endpoint, payload, contract):
                 "%s series %s values must be a list" % (endpoint, index)
             )
             if series_name in numeric_series:
-                assert all(isinstance(value, Number) for value in item["values"]), (
+                assert all(_is_numeric(value) for value in item["values"]), (
                     "%s series %s values must be numeric" % (endpoint, index)
                 )
                 assert all(_is_finite_number(value) for value in item["values"]), (
@@ -88,7 +90,7 @@ def _assert_series_payload(endpoint, payload, contract):
                     isinstance(row, dict)
                     and set(row) == {"values"}
                     and isinstance(row["values"], list)
-                    and all(isinstance(value, Number) for value in row["values"])
+                    and all(_is_numeric(value) for value in row["values"])
                     for row in item["values"]
                 ), "%s series %s values must be numeric value objects" % (endpoint, index)
                 assert all(
@@ -102,12 +104,12 @@ def _assert_series_payload(endpoint, payload, contract):
                 assert all(
                     isinstance(row, dict)
                     and set(row) == {"index", "name", "err"}
-                    and isinstance(row["index"], Number)
+                    and _is_numeric(row["index"])
                     and isinstance(row["name"], str)
                     and row["name"].strip()
                     and isinstance(row["err"], list)
                     and row["err"]
-                    and all(isinstance(value, Number) for value in row["err"])
+                    and all(_is_numeric(value) for value in row["err"])
                     for row in item["values"]
                 ), "%s series %s values must be parameter error objects" % (endpoint, index)
                 assert all(
@@ -131,7 +133,7 @@ def _assert_series_payload(endpoint, payload, contract):
                     "%s series %s error_values length must match values length" % (endpoint, index)
                 )
                 if series_name in numeric_series:
-                    assert all(isinstance(value, Number) for value in item["error_values"]), (
+                    assert all(_is_numeric(value) for value in item["error_values"]), (
                         "%s series %s error_values must be numeric" % (endpoint, index)
                     )
                     assert all(_is_finite_number(value) for value in item["error_values"]), (
@@ -178,7 +180,7 @@ def _assert_fit_result(endpoint, payload, contract):
             % (endpoint, parameter_index, sorted(set(parameter) - allowed_parameter_fields))
         )
         for field in numeric_parameter_fields:
-            assert isinstance(parameter[field], Number), (
+            assert _is_numeric(parameter[field]), (
                 "%s fit parameter %s.%s must be numeric" % (endpoint, parameter_index, field)
             )
             assert _is_finite_number(parameter[field]), (
@@ -208,7 +210,7 @@ def _assert_fit_result(endpoint, payload, contract):
     for field in allowed_statistics_fields:
         if field not in statistics:
             continue
-        assert isinstance(statistics[field], Number), (
+        assert _is_numeric(statistics[field]), (
             "%s fit statistics %s must be numeric" % (endpoint, field)
         )
         assert _is_finite_number(statistics[field]), (
@@ -226,7 +228,7 @@ def _assert_required_top_level_map(endpoint, payload, contract):
 def _assert_numeric_matrix(endpoint, series_index, values):
     assert all(
         isinstance(row, list)
-        and all(isinstance(value, Number) for value in row)
+        and all(_is_numeric(value) for value in row)
         for row in values
     ), "%s series %s values must be a numeric matrix" % (endpoint, series_index)
     assert all(
