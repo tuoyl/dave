@@ -12,6 +12,7 @@ from utils.stingray_compat import (
     calculate_z_n_search,
     cross_gti_intervals,
     find_best_pulse_peaks,
+    fit_psd_log_likelihood,
     get_gti_length,
     is_cross_spectrum,
     is_event_list,
@@ -348,6 +349,18 @@ def test_psd_modeling_adapters_fit_constant_model():
     result = estimator.fit(likelihood, [2.0], neg=True)
 
     assert posterior is not None
+    assert len(result.p_opt) == 1
+    assert np.isfinite(result.p_opt[0])
+    assert np.isfinite(result.err[0])
+
+
+def test_psd_log_likelihood_fit_adapter_returns_fit_result():
+    frequency = np.array([1.0, 2.0, 3.0, 4.0])
+    power = np.array([2.0, 2.1, 1.9, 2.05])
+    model = models.Const1D(amplitude=2.0)
+
+    result = fit_psd_log_likelihood(frequency, power, model, [2.0])
+
     assert len(result.p_opt) == 1
     assert np.isfinite(result.p_opt[0])
     assert np.isfinite(result.err[0])

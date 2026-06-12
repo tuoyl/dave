@@ -17,6 +17,7 @@ from stingray.gti import join_gtis as _join_gtis
 from stingray.modeling import PSDLogLikelihood as _PSDLogLikelihood
 from stingray.modeling import PSDParEst as _PSDParEst
 from stingray.modeling import PSDPosterior as _PSDPosterior
+from stingray.modeling import ParameterEstimation as _ParameterEstimation
 from stingray.varenergyspectrum import LagEnergySpectrum as _LagEnergySpectrum
 from stingray.utils import excess_variance as _excess_variance
 from stingray.simulator import simulator as _simulator
@@ -276,6 +277,13 @@ def make_psd_log_likelihood(frequency, power, model, m):
 def make_psd_parameter_estimator(power_spectrum, fitmethod, max_post):
     """Create a PSD parameter estimator behind DAVE's adapter boundary."""
     return _PSDParEst(power_spectrum, fitmethod=fitmethod, max_post=max_post)
+
+
+def fit_psd_log_likelihood(frequency, power, model, parameters, neg=True):
+    """Fit a PSD log-likelihood using the selected Stingray modeling API."""
+    likelihood = _PSDLogLikelihood(frequency, power, model)
+    estimator = _ParameterEstimation()
+    return estimator.fit(likelihood, parameters, neg=neg)
 
 
 def make_covariance_spectrum(events, dt, band_interest, ref_band_interest, std):

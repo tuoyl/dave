@@ -1,7 +1,7 @@
 import utils.dave_logger as logging
 from astropy.modeling.models import Const1D, Gaussian1D, Lorentz1D
 from astropy.modeling.powerlaws import PowerLaw1D, BrokenPowerLaw1D
-from stingray.modeling import ParameterEstimation, PSDLogLikelihood
+from utils.stingray_compat import fit_psd_log_likelihood
 import scipy.stats
 
 
@@ -111,9 +111,7 @@ def get_astropy_model_from_dave_models(models):
 #
 def fit_data_with_gaussian(x_values, y_values, amplitude=1., mean=0, stddev=1.):
     g_init = Gaussian1D(amplitude, mean, stddev)
-    lpost = PSDLogLikelihood(x_values, y_values, g_init)
-    parest = ParameterEstimation()
-    res = parest.fit(lpost, [amplitude, mean, stddev], neg=True)
+    res = fit_psd_log_likelihood(x_values, y_values, g_init, [amplitude, mean, stddev])
     opt_amplitude = res.p_opt[0]
     opt_mean = res.p_opt[1]
     opt_stddev = res.p_opt[2]
@@ -185,9 +183,7 @@ def fit_data_with_lorentz_and_const(x_values, y_values):
     const=5.
     g_init = Lorentz1D(amplitude, x_0, fwhm)
     g_init += Const1D(const)
-    lpost = PSDLogLikelihood(x_values, y_values, g_init)
-    parest = ParameterEstimation()
-    res = parest.fit(lpost, [amplitude, x_0, fwhm, const], neg=True)
+    res = fit_psd_log_likelihood(x_values, y_values, g_init, [amplitude, x_0, fwhm, const])
     opt_amplitude = res.p_opt[0]
     opt_x_0 = res.p_opt[1]
     opt_fwhm = res.p_opt[2]
