@@ -755,6 +755,22 @@ def test_hdu_column_schema_contract_rejects_non_finite_column_statistics():
         assert_success_response_contract("get_dataset_schema", payload)
 
 
+def test_hdu_column_schema_contract_rejects_inverted_min_max_values():
+    payload = {
+        "EVENTS": {
+            "TIME": {
+                "id": "TIME",
+                "count": 3,
+                "min_value": 2.0,
+                "max_value": 1.0,
+            },
+        },
+    }
+
+    with pytest.raises(AssertionError, match="min_value must be <= max_value"):
+        assert_success_response_contract("get_dataset_schema", payload)
+
+
 def test_hdu_column_schema_contract_rejects_non_integer_counts():
     payload = {
         "EVENTS": {

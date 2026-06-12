@@ -383,6 +383,10 @@ def assert_success_response_contract(endpoint, payload):
                         "%s.%s.%s %s must be finite numeric"
                         % (endpoint, hdu_name, column_name, field)
                     )
+                assert column_schema["min_value"] <= column_schema["max_value"], (
+                    "%s.%s.%s min_value must be <= max_value"
+                    % (endpoint, hdu_name, column_name)
+                )
     elif kind == "hdu-header-map":
         _assert_required_top_level_map(endpoint, payload, contract)
         for hdu_name, header in payload.items():
