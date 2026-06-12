@@ -780,7 +780,7 @@ def get_cross_spectrum(src_destination1, bck_destination1, gti_destination1, fil
 
         # Prepares GTI1 if passed
         gti1 = load_gti_from_destination (gti_destination1)
-        if not gti1:
+        if gti1 is None or len(gti1) == 0:
             logging.debug("External GTIs 1 not loaded using defaults")
             gti1 = lc1.gti
 
@@ -791,7 +791,7 @@ def get_cross_spectrum(src_destination1, bck_destination1, gti_destination1, fil
 
         # Prepares GTI2 if passed
         gti2 = load_gti_from_destination (gti_destination2)
-        if not gti2:
+        if gti2 is None or len(gti2) == 0:
             logging.debug("External GTIs 2 not loaded using defaults")
             gti2 = lc2.gti
 

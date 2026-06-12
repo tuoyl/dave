@@ -59,6 +59,8 @@ cross-spectrum low-`n_ave`/sqrt, and phase-lag low-`n_ave` warnings.
 ## Known Gaps
 
 - The direct engine regression covers the current single-segment
-  Leahy-normalized identical-input fixture path. Future slices should add
-  engine coverage for averaged cross spectra, non-identical source inputs,
-  alternate normalizations, GTIs, and background subtraction.
+  Leahy-normalized identical-input fixture path.
+- Averaged cross spectra with external GTI inputs are now covered by
+  `2026-06-12-phase-2-cross-spectrum-external-gti-regression.md`.
+- Future slices should add engine coverage for non-identical source inputs,
+  alternate normalizations, and background subtraction.
