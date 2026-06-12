@@ -142,8 +142,14 @@ def test_api_contract_entrypoint_is_documented_for_agents_and_maintainers():
         docs_readme = docs_readme_file.read()
 
     command = "python tools/run_api_contract_checks.py"
+    override_command = (
+        "/path/to/dave-python tools/run_api_contract_checks.py "
+        "--python /path/to/dave-python"
+    )
     assert command in agents_guide
     assert command in docs_readme
+    assert override_command in agents_guide
+    assert override_command in docs_readme
 
 
 def test_run_checks_runs_all_checks_in_order(capsys):

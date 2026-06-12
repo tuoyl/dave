@@ -71,6 +71,14 @@ prefer the aggregate Phase 2/L4 harness:
 python tools/run_science_regression_checks.py
 ```
 
+If the host default `python` is not the maintained DAVE development
+environment, use the runner override documented in the testing harness:
+
+```bash
+/path/to/dave-python tools/run_api_contract_checks.py --python /path/to/dave-python
+/path/to/dave-python tools/run_science_regression_checks.py --python /path/to/dave-python
+```
+
 For Electron startup, preload, connection, shutdown, and smoke-runner changes,
 prefer the aggregate Phase 4 harness:
 

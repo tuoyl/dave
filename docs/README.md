@@ -39,6 +39,14 @@ python tools/run_api_contract_checks.py
 DAVE_PYTHON_COMMAND=/path/to/dave-python npm --prefix src/main/js/electron run smoke-phase4
 ```
 
+If the shell's default `python` is not the active DAVE development
+environment, pass the intended interpreter through the aggregate runner:
+
+```bash
+/path/to/dave-python tools/run_science_regression_checks.py --python /path/to/dave-python
+/path/to/dave-python tools/run_api_contract_checks.py --python /path/to/dave-python
+```
+
 `setup/environment-dev.yml` keeps conda responsible for Python and `libmagic`;
 Python package dependencies are installed through pip inside the environment.
 This keeps the initial solver surface small while DAVE is being revived.
