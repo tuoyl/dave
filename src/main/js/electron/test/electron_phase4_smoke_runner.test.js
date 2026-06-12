@@ -146,6 +146,17 @@ function testPackageTestSyntaxChecksElectronMainEntrypoint() {
 }
 
 
+function testPackageTestSyntaxChecksDefaultSmokeScripts() {
+  SmokeRunner.DEFAULT_CHECKS.forEach(function(check) {
+    var expected = 'node --check test/' + check.script;
+    assert.ok(
+      Package.scripts.test.indexOf(expected) !== -1,
+      'npm test must syntax-check default smoke script: ' + check.script
+    );
+  });
+}
+
+
 function testSmokeTimeoutOverrideIsDocumented() {
   var testingHarness = fs.readFileSync(
     path.join(DOCS_ROOT, 'testing_acceptance_harness.md'),
@@ -404,6 +415,7 @@ testDefaultChecksHaveUniqueNames();
 testDefaultCheckScriptsExist();
 testDefaultChecksMatchPackageSmokeScripts();
 testPackageTestSyntaxChecksElectronMainEntrypoint();
+testPackageTestSyntaxChecksDefaultSmokeScripts();
 testSmokeTimeoutOverrideIsDocumented();
 testDefaultSmokeChecksAreDocumented();
 testRunSmokeChecksFailsFastWithoutPythonWhenNeeded();
