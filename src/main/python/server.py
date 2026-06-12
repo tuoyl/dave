@@ -385,8 +385,8 @@ def get_phaseogram():
     return DaveEndpoint.get_phaseogram(payload['filename'],
             payload['bck_filename'], payload['gti_filename'], UPLOADS_TARGET,
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
-            parse_float(payload['f'], 'f'), parse_int(payload['nph'], 'nph'),
-            parse_int(payload['nt'], 'nt'), parse_float(payload['fdot'], 'fdot'),
+            parse_float(payload['f'], 'f'), parse_positive_int(payload['nph'], 'nph'),
+            parse_positive_int(payload['nt'], 'nt'), parse_float(payload['fdot'], 'fdot'),
             parse_float(payload['fddot'], 'fddot'), binary_params)
 
 

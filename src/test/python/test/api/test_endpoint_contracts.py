@@ -109,6 +109,8 @@ def positive_route_integer_cases():
             yield endpoint, field
     for field in ("oversampling", "nharm", "nbin"):
         yield "get_pulse_search", field
+    for field in ("nph", "nt"):
+        yield "get_phaseogram", field
 
 
 def positive_route_float_cases():
