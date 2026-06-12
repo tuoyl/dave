@@ -71,6 +71,13 @@ prefer the aggregate Phase 4 harness:
 DAVE_PYTHON_COMMAND=/path/to/dave-python npm --prefix src/main/js/electron run smoke-phase4
 ```
 
+For Electron dependency upgrade work, run the Node/npm runtime gate before
+changing `package.json` or lock metadata:
+
+```bash
+npm --prefix src/main/js/electron run check-node-runtime
+```
+
 Use `DAVE_PHASE4_SMOKE_TIMEOUT_MS=<milliseconds>` to override the default
 `120000` ms per-check smoke timeout on slow CI hosts or when diagnosing a hung
 Electron smoke process.
