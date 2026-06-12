@@ -81,7 +81,13 @@ def configure_server_logging(logs_directory, scripts_directory):
 
 configure_server_logging(logsdir, scriptdir)
 
-UPLOADS_TARGET = os.path.join(APP_ROOT, 'uploadeddataset')
+
+def resolve_uploads_target(app_root=None):
+    app_root = app_root or APP_ROOT
+    return os.path.join(app_root, 'uploadeddataset')
+
+
+UPLOADS_TARGET = resolve_uploads_target()
 
 
 def make_flask_app(scripts_directory=None):

@@ -1,5 +1,6 @@
 import json
 import math
+import os
 from io import BytesIO
 
 import pytest
@@ -207,6 +208,21 @@ def test_configure_server_logging_uses_log_and_template_paths(monkeypatch):
         ("info", "Logs file is " + logs_path),
         ("info", "Templates dir is " + templates_path),
     ]
+
+
+def test_resolve_uploads_target_uses_default_app_root():
+    assert server.resolve_uploads_target() == os.path.join(
+        server.APP_ROOT,
+        "uploadeddataset",
+    )
+    assert server.UPLOADS_TARGET == server.resolve_uploads_target()
+
+
+def test_resolve_uploads_target_accepts_custom_app_root():
+    assert server.resolve_uploads_target("/tmp/dave-app") == os.path.join(
+        "/tmp/dave-app",
+        "uploadeddataset",
+    )
 
 
 def test_run_server_starts_gevent_and_flask_app(monkeypatch):
