@@ -123,6 +123,21 @@ function testEnsureDirectoryExistsCreatesNestedDirectory() {
 }
 
 
+function testEnsureDirectoryExistsRejectsFilePath() {
+  var tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dave-runtime-file-log-dir-'));
+  var filePath = path.join(tempDir, 'not-a-directory');
+  try {
+    fs.writeFileSync(filePath, 'not a directory');
+    assert.throws(function() {
+      Runtime.ensureDirectoryExists(filePath);
+    }, /Log directory path is not a directory/);
+  } finally {
+    fs.unlinkSync(filePath);
+    fs.rmdirSync(tempDir);
+  }
+}
+
+
 function testBuildLogTailPlan() {
   assert.deepStrictEqual(Runtime.buildLogTailPlan('/tmp/flaskserver.log', true), {
     logMessage: 'Getting log info from: /tmp/flaskserver.log',
@@ -434,6 +449,7 @@ testGetLogDirectory();
 testEnsureDirectoryExistsNoopsForEmptyAndCurrentDirectory();
 testEnsureDirectoryExistsReturnsExistingDirectory();
 testEnsureDirectoryExistsCreatesNestedDirectory();
+testEnsureDirectoryExistsRejectsFilePath();
 testBuildLogTailPlan();
 testBuildPythonLaunchPlan();
 testBuildEnvironmentLaunchPlan();

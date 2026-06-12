@@ -83,7 +83,11 @@ function getLogDirectory(logPath) {
 function directoryExists(directoryPath, fsModule) {
   var fsImpl = fsModule || fs;
   try {
-    return fsImpl.statSync(directoryPath).isDirectory();
+    var stat = fsImpl.statSync(directoryPath);
+    if (!stat.isDirectory()) {
+      throw new Error("Log directory path is not a directory: " + directoryPath);
+    }
+    return true;
   } catch (ex) {
     if (ex && ex.code === "ENOENT") {
       return false;
