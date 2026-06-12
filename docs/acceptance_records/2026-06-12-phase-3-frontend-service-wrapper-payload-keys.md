@@ -41,5 +41,9 @@ conda run -n dave-dev python tools/run_api_contract_checks.py
 
 ## Known Gaps
 
-- Methods that transparently pass a caller-supplied `data` object still rely on
-  panel/factory payload contract tests for exact key coverage.
+- Methods that transparently pass a caller-supplied `data` object now have
+  runtime Service wrapper coverage for endpoint selection and payload
+  forwarding in
+  `2026-06-12-phase-3-frontend-service-json-wrapper-runtime.md`.
+- Exact scientific payload keys for the caller-supplied `data` objects still
+  rely on panel/factory payload contract tests.

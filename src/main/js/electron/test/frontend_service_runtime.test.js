@@ -241,6 +241,88 @@ function testApplyRmfWrapperUsesSameCallbackForSuccessAndFailure() {
 }
 
 
+function assertAjaxJsonCall(call, endpoint, payload) {
+  assert.strictEqual(call.type, 'POST');
+  assert.strictEqual(call.url, 'http://dave.test/' + endpoint);
+  assert.strictEqual(call.contentType, 'application/json;charset=UTF-8');
+  assert.deepStrictEqual(JSON.parse(call.data), payload);
+}
+
+
+function testAjaxJsonRequestWrappersForwardEndpointAndPayload() {
+  var harness = loadServiceHarness();
+  var payload = {
+    filename: 'obs.evt',
+    dt: 1.5,
+    nested: {
+      keep: 'value',
+    },
+  };
+  var configPayload = {
+    display: {
+      theme: 'legacy',
+    },
+  };
+  var files = ['plot-a.json', 'plot-b.json'];
+  function callback() {}
+
+  var cases = [
+    ['request_plot_data', 'get_plot_data', payload],
+    ['request_lightcurve', 'get_lightcurve', payload],
+    ['request_divided_lightcurves_from_colors', 'get_divided_lightcurves_from_colors', payload],
+    ['request_joined_lightcurves', 'get_joined_lightcurves', payload],
+    ['request_divided_lightcurve_ds', 'get_divided_lightcurve_ds', payload],
+    ['request_power_density_spectrum', 'get_power_density_spectrum', payload],
+    ['request_dynamical_spectrum', 'get_dynamical_spectrum', payload],
+    ['request_cross_spectrum', 'get_cross_spectrum', payload],
+    ['request_covariance_spectrum', 'get_covariance_spectrum', payload],
+    ['request_phase_lag_spectrum', 'get_phase_lag_spectrum', payload],
+    ['request_rms_spectrum', 'get_rms_spectrum', payload],
+    ['request_rms_vs_countrate', 'get_rms_vs_countrate', payload],
+    ['request_plot_data_from_models', 'get_plot_data_from_models', payload],
+    ['request_fit_powerspectrum_result', 'get_fit_powerspectrum_result', payload],
+    ['request_bootstrap_results', 'get_bootstrap_results', payload],
+    ['request_bulk_analisys', 'bulk_analisys', payload],
+    ['request_lomb_scargle_results', 'get_lomb_scargle_results', payload],
+    ['request_fit_lomb_scargle_result', 'get_fit_lomb_scargle_result', payload],
+    ['request_pulse_search', 'get_pulse_search', payload],
+    ['request_phaseogram', 'get_phaseogram', payload],
+  ];
+
+  cases.forEach(function(testCase) {
+    var result = harness.service[testCase[0]](testCase[2], callback);
+    assert.strictEqual(typeof result.abort, 'function');
+    assert.strictEqual(harness.ajaxCalls[harness.ajaxCalls.length - 1].success, callback);
+    assertAjaxJsonCall(
+      harness.ajaxCalls[harness.ajaxCalls.length - 1],
+      testCase[1],
+      testCase[2]
+    );
+  });
+
+  harness.service.request_intermediate_files(files, callback);
+  assertAjaxJsonCall(
+    harness.ajaxCalls[harness.ajaxCalls.length - 1],
+    'get_intermediate_files',
+    {filepaths: files}
+  );
+
+  harness.service.set_config(configPayload, callback);
+  assertAjaxJsonCall(
+    harness.ajaxCalls[harness.ajaxCalls.length - 1],
+    'set_config',
+    configPayload
+  );
+
+  harness.service.clear_cache(callback);
+  assertAjaxJsonCall(
+    harness.ajaxCalls[harness.ajaxCalls.length - 1],
+    'clear_cache',
+    null
+  );
+}
+
+
 function testSubscribeForwardsEventData() {
   var harness = loadServiceHarness();
   var seenMessage = null;
@@ -265,6 +347,7 @@ testDatasetSchemaWrapperForwardsParamsOnSuccessAndErrorFnOnFailure();
 testDatasetHeaderWrapperUsesSameCallbackForSuccessAndFailure();
 testAppendFileWrapperForwardsParamsOnSuccessAndErrorFnOnFailure();
 testApplyRmfWrapperUsesSameCallbackForSuccessAndFailure();
+testAjaxJsonRequestWrappersForwardEndpointAndPayload();
 testSubscribeForwardsEventData();
 
 console.log('frontend_service_runtime tests passed');
