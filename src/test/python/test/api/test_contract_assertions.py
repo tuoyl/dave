@@ -814,6 +814,26 @@ def test_fit_result_contract_rejects_non_finite_statistics_fields():
         assert_success_response_contract("get_fit_powerspectrum_result", payload)
 
 
+def test_fit_result_contract_rejects_non_finite_optional_statistics_fields():
+    payload = [
+        {"values": [{"index": 0, "name": "amplitude", "opt": 1.0, "err": 0.1}]},
+        {
+            "values": {
+                "deviance": 1.0,
+                "aic": 1.0,
+                "bic": 1.0,
+                "merit": 1.0,
+                "dof": 1.0,
+                "dof_ratio": 1.0,
+                "sobs": float("inf"),
+            }
+        },
+    ]
+
+    with pytest.raises(AssertionError, match="fit statistics .* must be finite"):
+        assert_success_response_contract("get_fit_powerspectrum_result", payload)
+
+
 def test_fit_result_contract_rejects_boolean_statistics_fields():
     payload = [
         {"values": [{"index": 0, "name": "amplitude", "opt": 1.0, "err": 0.1}]},

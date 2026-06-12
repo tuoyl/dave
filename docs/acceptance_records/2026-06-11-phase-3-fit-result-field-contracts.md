@@ -41,12 +41,15 @@ Fit-result responses now fail contract assertions when:
 - declared string parameter fields are not strings;
 - fit statistics are missing required endpoint-specific fields;
 - declared statistic fields are not numeric.
+- declared statistic fields, including optional statistic fields, are not
+  finite.
 
 ## Known Gaps
 
-- Fit parameter contracts do not yet validate optional fields, frozen flags,
-  priors, bounds, or units.
-- Statistic contracts do not yet validate finiteness, ranges, or scientific
-  tolerance.
+- Fit parameter contracts validate the legacy optional `fixed` flag as a
+  boolean, and reject unexpected parameter fields. Priors and request-side prior
+  alignment are tracked by dedicated Phase 3 prior-contract records.
+- Parameter bounds, units, statistic ranges, and scientific tolerances remain
+  future contract or science-design work.
 - Bootstrap parameter-error dictionaries were closed by
   `2026-06-12-phase-3-bootstrap-parameter-error-positive-contract.md`.
