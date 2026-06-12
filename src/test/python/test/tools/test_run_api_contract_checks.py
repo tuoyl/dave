@@ -6,6 +6,8 @@ import subprocess
 from tools.run_api_contract_checks import API_CONTRACT_CHECKS, Check, main, parse_args, run_checks
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../.."))
+AGENTS_MD = os.path.join(REPO_ROOT, "AGENTS.md")
+DOCS_README_MD = os.path.join(REPO_ROOT, "docs", "README.md")
 TESTING_HARNESS_MD = os.path.join(REPO_ROOT, "docs", "testing_acceptance_harness.md")
 
 
@@ -53,6 +55,17 @@ def test_api_contract_check_phases_are_documented():
     assert "python tools/run_api_contract_checks.py --list" in testing_harness
     for check in API_CONTRACT_CHECKS:
         assert "`%s`" % check.name in testing_harness
+
+
+def test_api_contract_entrypoint_is_documented_for_agents_and_maintainers():
+    with open(AGENTS_MD) as agents_file:
+        agents_guide = agents_file.read()
+    with open(DOCS_README_MD) as docs_readme_file:
+        docs_readme = docs_readme_file.read()
+
+    command = "python tools/run_api_contract_checks.py"
+    assert command in agents_guide
+    assert command in docs_readme
 
 
 def test_run_checks_runs_all_checks_in_order(capsys):
