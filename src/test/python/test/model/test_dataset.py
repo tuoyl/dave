@@ -62,6 +62,17 @@ def test_get_eventlist_dataset_from_stingray_Eventlist(capsys):
     assert np.allclose(ds.tables["EVENTS"].columns["PI"].values, ev.pi)
 
 
+def test_dataset_header_parsing_stays_behind_adapter():
+    import model.dataset as Dataset
+
+    with open(Dataset.__file__) as dataset_file:
+        source = dataset_file.read()
+
+    assert "from astropy.io.fits import Header" not in source
+    assert "fits.Header" not in source
+    assert "get_header_maps" in source
+
+
 @given(st.text(min_size=1), st.text(min_size=1), st.text(min_size=1))
 def test_add_table(s, t, c):
     dataset = DataSet(s)

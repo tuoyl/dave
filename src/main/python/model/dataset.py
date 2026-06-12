@@ -5,6 +5,7 @@ import utils.dave_logger as logging
 from random import randint
 import numpy as np
 from config import CONFIG
+from utils.stingray_compat import get_header_maps
 
 
 class DataSet:
@@ -184,29 +185,10 @@ def get_lightcurve_dataset_from_stingray_lcurve(lcurve, header, header_comments,
 
 
 def get_header_info_from_stingray_object(stingray_object, missing_header_message):
-    from astropy.io.fits import Header
-
     raw_header = getattr(stingray_object, 'header', None)
     if raw_header is None:
         logging.warn(missing_header_message)
-        astropy_header = Header()
-    elif isinstance(raw_header, Header):
-        astropy_header = raw_header
-    elif isinstance(raw_header, (bytes, str)):
-        astropy_header = Header.fromstring(raw_header)
-    elif isinstance(raw_header, dict):
-        return dict((key, str(value)) for key, value in raw_header.items()), \
-            dict((key, "") for key in raw_header)
-    else:
-        astropy_header = Header(raw_header)
-
-    header = dict()
-    header_comments = dict()
-    for header_column in astropy_header:
-        header[header_column] = str(astropy_header[header_column])
-        header_comments[header_column] = str(astropy_header.comments[header_column])
-
-    return header, header_comments
+    return get_header_maps(raw_header)
 
 
 def get_lightcurve_dataset_from_stingray_Lightcurve(lcurve, header=None,

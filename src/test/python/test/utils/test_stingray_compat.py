@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+from astropy.io import fits
 from astropy.modeling import models
 
 import utils.file_utils as FileUtils
@@ -17,6 +18,7 @@ from utils.stingray_compat import (
     find_best_pulse_peaks,
     fit_psd_log_likelihood,
     get_gti_length,
+    get_header_maps,
     get_intermediate_file_extension,
     is_cross_spectrum,
     is_event_list,
@@ -104,6 +106,21 @@ def test_intermediate_object_helpers_save_and_load_lightcurve(tmp_path):
 
 def test_get_intermediate_file_extension_returns_hendrics_extension():
     assert get_intermediate_file_extension() in {".p", ".nc"}
+
+
+def test_get_header_maps_converts_astropy_string_and_dict_headers():
+    header = fits.Header()
+    header["TELESCOP"] = ("XMM", "Mission")
+
+    header_values, header_comments = get_header_maps(header.tostring())
+
+    assert header_values["TELESCOP"] == "XMM"
+    assert header_comments["TELESCOP"] == "Mission"
+
+    dict_values, dict_comments = get_header_maps({"MISSION": "NICER"})
+
+    assert dict_values == {"MISSION": "NICER"}
+    assert dict_comments == {"MISSION": ""}
 
 
 def test_intermediate_object_save_rejects_unknown_objects(tmp_path):

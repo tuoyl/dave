@@ -154,6 +154,31 @@ def run_frequency_spectrum_bulk_analysis(args):
     return _run_hendrics_fspec(args)
 
 
+def get_header_maps(raw_header):
+    """Convert a Stingray/Astropy header value into DAVE header maps."""
+    if raw_header is None:
+        astropy_header = fits.Header()
+    elif isinstance(raw_header, fits.Header):
+        astropy_header = raw_header
+    elif isinstance(raw_header, (bytes, str)):
+        astropy_header = fits.Header.fromstring(raw_header)
+    elif isinstance(raw_header, dict):
+        return (
+            dict((key, str(value)) for key, value in raw_header.items()),
+            dict((key, "") for key in raw_header),
+        )
+    else:
+        astropy_header = fits.Header(raw_header)
+
+    header = dict()
+    header_comments = dict()
+    for header_column in astropy_header:
+        header[header_column] = str(astropy_header[header_column])
+        header_comments[header_column] = str(astropy_header.comments[header_column])
+
+    return header, header_comments
+
+
 def join_gti_intervals(gti_0, gti_1):
     """Join two GTI arrays using the selected Stingray implementation."""
     return _join_gtis(gti_0, gti_1)
