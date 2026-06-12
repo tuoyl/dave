@@ -186,6 +186,31 @@ function testRunSmokeChecksUsesIsolatedEnvPerCheck() {
 }
 
 
+function testRunSmokeChecksReportsSignalTermination() {
+  var stdout = makeWriter();
+  var stderr = makeWriter();
+
+  var status = SmokeRunner.runSmokeChecks({
+    checks: [{name: 'smoke-preload', script: 'preload.js'}],
+    env: {
+      DAVE_PYTHON_COMMAND: '/env/bin/python',
+    },
+    nodePath: '/node',
+    spawnSync: function() {
+      return {status: null, signal: 'SIGTERM', stdout: '', stderr: ''};
+    },
+    stderr: stderr,
+    stdout: stdout,
+    testDir: '/repo/test',
+  });
+
+  assert.strictEqual(status, 1);
+  assert.ok(stderr.text.indexOf('smoke-preload terminated by signal SIGTERM') !== -1);
+  assert.ok(stdout.text.indexOf('Running smoke-preload') !== -1);
+  assert.strictEqual(stdout.text.indexOf('electron phase 4 smoke checks passed'), -1);
+}
+
+
 testHasPythonCommand();
 testBuildSmokeEnvRemovesPythonForNonPythonChecks();
 testBuildSmokeEnvKeepsPythonForPythonServerCheck();
@@ -197,5 +222,6 @@ testDefaultChecksMatchPackageSmokeScripts();
 testPackageTestSyntaxChecksElectronMainEntrypoint();
 testRunSmokeChecksFailsFastWithoutPython();
 testRunSmokeChecksUsesIsolatedEnvPerCheck();
+testRunSmokeChecksReportsSignalTermination();
 
 console.log('electron_phase4_smoke_runner tests passed');

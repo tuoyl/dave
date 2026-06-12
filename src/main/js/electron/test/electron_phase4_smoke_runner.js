@@ -116,6 +116,10 @@ function runSmokeChecks(options) {
       stderr.write(check.name + ' failed to start: ' + (result.error.stack || result.error) + '\n');
       return 1;
     }
+    if (result.signal) {
+      stderr.write(check.name + ' terminated by signal ' + result.signal + '\n');
+      return 1;
+    }
     if (result.status !== 0) {
       stderr.write(check.name + ' failed with exit code ' + result.status + '\n');
       return result.status || 1;
