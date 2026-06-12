@@ -152,6 +152,15 @@ def require_json_field_schemas(payload, field_schemas):
     return payload
 
 
+def require_json_cross_field_schemas(payload, cross_field_schemas):
+    validators = {
+        "model_prior_alignment": _validate_model_prior_alignment,
+    }
+    for schema_name in cross_field_schemas:
+        validators[schema_name](payload)
+    return payload
+
+
 def _validate_axis_pair(value, field_name):
     _validate_axis_list(value, field_name)
     if len(value) != 2:
@@ -462,6 +471,26 @@ def _validate_prior_list(value, field_name):
                     _raise_invalid_json_field_schema("%s.max" % param_path, "prior_range")
             elif prior["type"] in {"normal", "lognormal"}:
                 _parse_positive_schema_float(prior["sigma"], "%s.sigma" % param_path)
+
+
+def _validate_model_prior_alignment(payload):
+    if "priors" not in payload:
+        return
+
+    priors = payload["priors"]
+    models = payload["models"]
+    if len(priors) != len(models):
+        _raise_invalid_json_field_schema("priors", "model_prior_alignment")
+
+    for model_index, model_item in enumerate(models):
+        model_params = set(MODEL_PARAMETERS[model_item["type"]])
+        fixed_params = set(model_item.get("fixed", ()))
+        allowed_prior_params = model_params - fixed_params
+
+        for param_name in priors[model_index]:
+            param_path = "priors[%s].%s" % (model_index, param_name)
+            if param_name not in allowed_prior_params:
+                _raise_invalid_json_field_schema(param_path, "model_prior_alignment")
 
 
 def _validate_sampling_params(value, field_name):

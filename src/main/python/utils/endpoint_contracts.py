@@ -607,6 +607,12 @@ JSON_FIELD_SCHEMAS = {
 }
 
 
+JSON_CROSS_FIELD_SCHEMAS = {
+    "get_fit_powerspectrum_result": ("model_prior_alignment",),
+    "get_fit_lomb_scargle_result": ("model_prior_alignment",),
+}
+
+
 NO_REQUEST_FIELD_ENDPOINTS = {
     "clear_cache",
     "subscribe",

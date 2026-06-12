@@ -40,6 +40,7 @@ from utils.endpoint_contracts import (
     ENDPOINT_ERROR_CONTRACTS,
     ENGINE_ERROR_CONTRACTS,
     FORM_REQUIRED_FIELDS,
+    JSON_CROSS_FIELD_SCHEMAS,
     JSON_FIELD_SCHEMAS,
     JSON_FIELD_TYPES,
     JSON_REQUIRED_FIELDS,
@@ -321,6 +322,12 @@ def prior_field_schema_cases():
     for endpoint, field, expected_schema in json_field_schema_cases():
         if expected_schema == "prior_list":
             yield endpoint, field, expected_schema
+
+
+def model_prior_alignment_cases():
+    for endpoint, schemas in JSON_CROSS_FIELD_SCHEMAS.items():
+        if "model_prior_alignment" in schemas:
+            yield endpoint
 
 
 def sampling_params_field_schema_cases():
@@ -1332,6 +1339,45 @@ def test_json_contracts_reject_negative_lognormal_prior_sigma(endpoint, field, e
     assert_invalid_json_schema(response, field_path, "positive_float")
 
 
+@pytest.mark.parametrize("endpoint", list(model_prior_alignment_cases()))
+def test_json_contracts_reject_prior_lists_that_do_not_match_model_count(endpoint):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload["models"] = [
+        {"type": "Const", "amplitude": 1.0},
+        {"type": "Const", "amplitude": 2.0},
+    ]
+    payload["priors"] = [{"amplitude": {"type": "uniform", "min": 0, "max": 1}}]
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, "priors", "model_prior_alignment")
+
+
+@pytest.mark.parametrize("endpoint", list(model_prior_alignment_cases()))
+def test_json_contracts_reject_priors_for_unknown_model_parameters(endpoint):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload["models"] = [{"type": "Const", "amplitude": 1.0}]
+    payload["priors"] = [{"not_a_parameter": {"type": "uniform", "min": 0, "max": 1}}]
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, "priors[0].not_a_parameter", "model_prior_alignment")
+
+
+@pytest.mark.parametrize("endpoint", list(model_prior_alignment_cases()))
+def test_json_contracts_reject_priors_for_fixed_model_parameters(endpoint):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload["models"] = [{"type": "Const", "amplitude": 1.0, "fixed": ["amplitude"]}]
+    payload["priors"] = [{"amplitude": {"type": "uniform", "min": 0, "max": 1}}]
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, "priors[0].amplitude", "model_prior_alignment")
+
+
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(sampling_params_field_schema_cases()))
 def test_json_contracts_reject_invalid_sampling_param_values(endpoint, field, expected_schema):
     client = get_test_client()
@@ -1553,6 +1599,11 @@ def test_request_contract_endpoint_and_field_metadata_is_nonblank():
             assert expected_schema.strip()
             assert_nonblank_string_tuple("%s.%s" % (endpoint, expected_schema), fields)
 
+    for endpoint, schemas in JSON_CROSS_FIELD_SCHEMAS.items():
+        assert isinstance(endpoint, str)
+        assert endpoint.strip()
+        assert_nonblank_string_tuple("%s.cross_field_schemas" % endpoint, schemas)
+
 
 def test_optional_json_fields_belong_to_json_contracts():
     for endpoint, optional_fields in OPTIONAL_JSON_FIELDS.items():
@@ -1586,6 +1637,15 @@ def test_json_field_schemas_belong_to_json_contracts():
         for fields in fields_by_schema.values():
             assert set(fields).issubset(declared_json_fields(endpoint))
             assert set(fields).issubset(typed_fields)
+
+
+def test_json_cross_field_schemas_belong_to_json_contracts():
+    assert set(JSON_CROSS_FIELD_SCHEMAS).issubset(JSON_REQUIRED_FIELDS)
+    assert set(JSON_CROSS_FIELD_SCHEMAS).issubset(JSON_FIELD_TYPE_PAYLOAD_FACTORIES)
+    for endpoint, schemas in JSON_CROSS_FIELD_SCHEMAS.items():
+        assert "models" in declared_json_fields(endpoint)
+        assert "priors" in declared_json_fields(endpoint)
+        assert set(schemas).issubset({"model_prior_alignment"})
 
 
 def test_success_response_contracts_belong_to_declared_endpoints():
