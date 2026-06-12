@@ -1,3 +1,6 @@
+import os
+import re
+
 import numpy as np
 import pytest
 from astropy.io import fits
@@ -5,7 +8,7 @@ from astropy.modeling import models
 
 import utils.file_utils as FileUtils
 from config import CONFIG
-from test.fixture import TEST_RESOURCES
+from test.fixture import MAIN_PYTHON, TEST_RESOURCES
 from utils.stingray_compat import (
     calculate_epoch_folding_search,
     calculate_excess_variance,
@@ -41,6 +44,33 @@ from utils.stingray_compat import (
     save_intermediate_object,
     simulate_lightcurve_from_model,
 )
+
+
+DIRECT_STINGRAY_IMPORT_PATTERN = re.compile(
+    r"^\s*(?:from|import)\s+(?:stingray|hendrics)(?:[\s.]|$)",
+    re.MULTILINE,
+)
+
+
+def production_python_files():
+    for root, _dirs, filenames in os.walk(MAIN_PYTHON):
+        for filename in filenames:
+            if filename.endswith(".py"):
+                yield os.path.join(root, filename)
+
+
+def test_stingray_and_hendrics_imports_stay_behind_adapter():
+    allowed_path = os.path.join(MAIN_PYTHON, "utils", "stingray_compat.py")
+    violations = []
+
+    for python_file in production_python_files():
+        if os.path.abspath(python_file) == os.path.abspath(allowed_path):
+            continue
+        with open(python_file) as source_file:
+            if DIRECT_STINGRAY_IMPORT_PATTERN.search(source_file.read()):
+                violations.append(os.path.relpath(python_file, MAIN_PYTHON))
+
+    assert not violations
 
 
 def test_make_event_list_preserves_time_pi_and_gti():
