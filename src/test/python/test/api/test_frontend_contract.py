@@ -13,6 +13,7 @@ from utils.endpoint_contracts import (
     QUERY_REQUIRED_FIELDS,
     SUCCESS_RESPONSE_CONTRACTS,
 )
+from utils.request_validation import PLOT_STYLE_TYPES
 from server import create_app
 
 
@@ -1055,6 +1056,17 @@ def test_frontend_service_methods_forward_declared_request_payloads():
             contract["endpoint"],
             contract["request_payload"],
         )
+
+
+def test_plot_style_type_contract_matches_generic_frontend_plot_branches():
+    method_body = get_plot_method_body("getPlotlyConfig")
+    frontend_plot_style_types = set(re.findall(
+        r'plotConfig\.styles\.type\s*==\s*"([^"]+)"',
+        method_body,
+    ))
+
+    assert frontend_plot_style_types
+    assert frontend_plot_style_types == set(PLOT_STYLE_TYPES)
 
 
 def test_make_ajax_call_response_callbacks_are_preserved():
