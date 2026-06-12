@@ -150,6 +150,30 @@ function testDefaultChecksIncludePortConflictSmoke() {
 }
 
 
+function testDefaultChecksIncludePythonServerShutdownSmoke() {
+  var matches = SmokeRunner.DEFAULT_CHECKS.filter(function(check) {
+    return check.name === 'smoke-python-server';
+  });
+
+  assert.strictEqual(matches.length, 1);
+  assert.strictEqual(matches[0].script, 'electron_python_server_smoke.test.js');
+  assert.strictEqual(matches[0].usesPythonCommand, true);
+}
+
+
+function testPythonServerSmokeVerifiesShutdownPortClosure() {
+  var smokeSource = fs.readFileSync(
+    path.join(__dirname, 'electron_python_server_smoke.test.js'),
+    'utf8'
+  );
+
+  assert.ok(
+    smokeSource.indexOf('Python server port still responds after Electron shutdown') !== -1,
+    'python-server smoke must verify the server port closes after Electron shutdown'
+  );
+}
+
+
 function testPackageTestSyntaxChecksElectronMainEntrypoint() {
   var rootDir = path.join(__dirname, '..');
   var targets = TestRunner.syntaxCheckTargets(rootDir);
@@ -461,6 +485,8 @@ testDefaultChecksHaveUniqueNames();
 testDefaultCheckScriptsExist();
 testDefaultChecksMatchPackageSmokeScripts();
 testDefaultChecksIncludePortConflictSmoke();
+testDefaultChecksIncludePythonServerShutdownSmoke();
+testPythonServerSmokeVerifiesShutdownPortClosure();
 testPackageTestSyntaxChecksElectronMainEntrypoint();
 testPackageTestSyntaxChecksDefaultSmokeScripts();
 testSmokeTimeoutOverrideIsDocumented();

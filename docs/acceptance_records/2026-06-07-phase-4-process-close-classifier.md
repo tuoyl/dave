@@ -47,5 +47,8 @@ Results:
 
 ## Residual Risk
 
-- This classifies process close outcomes but does not yet run a full Electron
-  app startup and shutdown smoke test against the Python server.
+- A later Phase 4 slice added full Electron startup and shutdown smoke coverage
+  against the Python server; see
+  `2026-06-07-phase-4-electron-python-server-smoke.md`.
+- Packaged-app shutdown behavior still needs release-phase validation on target
+  platforms.
