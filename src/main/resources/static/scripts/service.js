@@ -103,6 +103,16 @@ function make_service_json_request(service, callName, data, fn) {
 }
 
 
+function build_intermediate_files_payload(filepaths) {
+  return { filepaths: filepaths };
+}
+
+
+function empty_service_payload() {
+  return null;
+}
+
+
 function Service (base_url) {
 
   var thisService = this;
@@ -224,7 +234,7 @@ function Service (base_url) {
   };
 
   this.request_intermediate_files = function (filepaths, fn) {
-     return thisService.make_ajax_call("get_intermediate_files", { filepaths: filepaths }, fn);
+     return thisService.make_ajax_call("get_intermediate_files", build_intermediate_files_payload(filepaths), fn);
   };
 
   this.request_bulk_analisys  = function ( data, fn ) {
@@ -236,7 +246,7 @@ function Service (base_url) {
   };
 
   this.clear_cache = function (fn) {
-     return thisService.make_ajax_call("clear_cache", null, fn);
+     return thisService.make_ajax_call("clear_cache", empty_service_payload(), fn);
   };
 
   this.request_lomb_scargle_results  = function ( data, fn ) {

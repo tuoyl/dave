@@ -1034,7 +1034,16 @@ def assert_service_method_request_payload(service_source, method, endpoint, payl
         assert_exact_object_fields_are_forwarded(method_body, payload_contract["fields"])
     elif payload_kind == "json-object-wrapper":
         assert re.search(r'make_ajax_call\("%s"' % re.escape(endpoint), method_body)
-        assert_exact_object_fields_are_forwarded(method_body, payload_contract["fields"])
+        if "build_intermediate_files_payload" in method_body:
+            assert len(payload_contract["fields"]) == 1
+            assert re.search(
+                r'build_intermediate_files_payload\(\s*%s\s*\)'
+                % re.escape(payload_contract["fields"][0]),
+                method_body,
+            )
+            assert '{ filepaths: filepaths }' in service_source
+        else:
+            assert_exact_object_fields_are_forwarded(method_body, payload_contract["fields"])
     elif payload_kind == "json-argument":
         argument = payload_contract["argument"]
         pattern = (
@@ -1048,7 +1057,13 @@ def assert_service_method_request_payload(service_source, method, endpoint, payl
         )
         assert re.search(pattern, method_body)
     elif payload_kind == "json-null":
-        assert re.search(r'make_ajax_call\("%s",\s*null\s*,' % re.escape(endpoint), method_body)
+        assert re.search(
+            r'make_ajax_call\("%s",\s*(?:null|empty_service_payload\(\))\s*,'
+            % re.escape(endpoint),
+            method_body,
+        )
+        if "empty_service_payload()" in method_body:
+            assert re.search(r'function\s+empty_service_payload\(\)\s*\{[\s\S]*?return\s+null\s*;', service_source)
     elif payload_kind == "internal-json-helper":
         argument = payload_contract["argument"]
         assert re.search(
@@ -1443,6 +1458,8 @@ def test_frontend_service_constructor_normalizes_base_url():
     assert 'function build_service_json_ajax_options(base_url, callName, data, fn, errorFn)' in service_source
     assert 'function forward_service_response_with_params(fn, params)' in service_source
     assert 'function make_service_json_request(service, callName, data, fn)' in service_source
+    assert 'function build_intermediate_files_payload(filepaths)' in service_source
+    assert 'function empty_service_payload()' in service_source
     assert 'this.base_url = normalize_service_base_url(base_url);' in service_source
 
 
