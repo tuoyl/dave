@@ -2,6 +2,8 @@ var ALLOWED_IPC_EVENTS = [
   'connectedToServer',
   'disableLogError',
   'enableLogError',
+  'frontend-service-smoke-fail',
+  'frontend-service-smoke-ok',
   'onBrowserReady',
   'preload-smoke-fail-missing-bridge',
   'preload-smoke-fail-require-available',

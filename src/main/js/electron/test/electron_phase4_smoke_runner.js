@@ -22,6 +22,10 @@ var DEFAULT_CHECKS = [
     script: 'electron_connection_retry_limit_smoke.test.js',
   },
   {
+    name: 'smoke-frontend-service',
+    script: 'electron_frontend_service_smoke.test.js',
+  },
+  {
     name: 'smoke-log-directory-conflict',
     script: 'electron_log_directory_conflict_smoke.test.js',
   },

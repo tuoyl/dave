@@ -161,6 +161,16 @@ function testDefaultChecksIncludePythonServerShutdownSmoke() {
 }
 
 
+function testDefaultChecksIncludeFrontendServiceSmoke() {
+  var matches = SmokeRunner.DEFAULT_CHECKS.filter(function(check) {
+    return check.name === 'smoke-frontend-service';
+  });
+
+  assert.strictEqual(matches.length, 1);
+  assert.strictEqual(matches[0].script, 'electron_frontend_service_smoke.test.js');
+}
+
+
 function testPythonServerSmokeVerifiesShutdownPortClosure() {
   var smokeSource = fs.readFileSync(
     path.join(__dirname, 'electron_python_server_smoke.test.js'),
@@ -486,6 +496,7 @@ testDefaultCheckScriptsExist();
 testDefaultChecksMatchPackageSmokeScripts();
 testDefaultChecksIncludePortConflictSmoke();
 testDefaultChecksIncludePythonServerShutdownSmoke();
+testDefaultChecksIncludeFrontendServiceSmoke();
 testPythonServerSmokeVerifiesShutdownPortClosure();
 testPackageTestSyntaxChecksElectronMainEntrypoint();
 testPackageTestSyntaxChecksDefaultSmokeScripts();

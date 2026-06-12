@@ -198,6 +198,7 @@ npm --prefix src/main/js/electron run smoke-preload
 npm --prefix src/main/js/electron run smoke-app-startup
 npm --prefix src/main/js/electron run smoke-config-error
 npm --prefix src/main/js/electron run smoke-connection-retry-limit
+npm --prefix src/main/js/electron run smoke-frontend-service
 npm --prefix src/main/js/electron run smoke-log-directory-conflict
 npm --prefix src/main/js/electron run smoke-port-conflict
 npm --prefix src/main/js/electron run smoke-spawn-error
@@ -292,6 +293,11 @@ one timing/lightcurve request against the launched server, runs the existing
 Electron shutdown path, and verifies that the server port no longer responds.
 Set `DAVE_PYTHON_COMMAND` to the Python executable for the DAVE development
 environment.
+
+`smoke-frontend-service` starts a hidden Electron renderer, loads the legacy
+`service.js` script with controlled jQuery and `EventSource` globals, and
+verifies Service callback wiring in a real BrowserWindow renderer without
+starting the Python backend.
 
 `smoke-phase4` runs the Electron runtime check and every current Phase 4 smoke
 runner in sequence. It requires `DAVE_PYTHON_COMMAND` or `PYTHON` to point at

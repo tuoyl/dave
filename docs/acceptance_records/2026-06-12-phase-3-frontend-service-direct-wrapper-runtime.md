@@ -30,7 +30,7 @@ families previously protected only by static source parsing.
 
 ## Known Gaps
 
-- The harness still runs with controlled Node VM globals rather than real
-  browser, jsdom, or jQuery behavior.
+- The Node VM harness still uses controlled globals. A later Electron renderer
+  smoke covers a representative Service subset in a hidden BrowserWindow.
 - DOM-level upload panel workflows still need browser-backed coverage before
   large frontend rewrites.

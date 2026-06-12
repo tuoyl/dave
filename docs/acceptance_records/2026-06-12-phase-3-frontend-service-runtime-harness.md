@@ -42,7 +42,8 @@ to preserve while the old frontend is incrementally refactored.
 ## Known Gaps
 
 - The harness uses Node VM with controlled globals; it is not a browser, jsdom,
-  or real jQuery execution environment.
+  or real jQuery execution environment. A later Electron renderer smoke covers
+  a representative Service subset in a hidden BrowserWindow.
 - It preserves legacy callback semantics and does not redesign the response API.
 - DOM-level workflows still need browser-backed coverage before large frontend
   rewrites.

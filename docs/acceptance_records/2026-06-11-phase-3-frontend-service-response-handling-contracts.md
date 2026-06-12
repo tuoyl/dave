@@ -45,7 +45,8 @@ callback paths.
 - Static Python checks parse `service.js`; the Node VM runtime harness in
   `src/main/js/electron/test/frontend_service_runtime.test.js` now executes the
   legacy Service callbacks without requiring a browser.
-- A browser-level or jsdom-level Service test harness is still needed before
-  DOM- or jQuery-heavy frontend rewrites.
+- A later renderer-level smoke now executes a representative Service callback
+  subset in a hidden BrowserWindow; broader DOM- or jQuery-heavy frontend
+  rewrites still need workflow-level browser coverage.
 - These tests preserve legacy callback behavior rather than redesigning the
   response API.
