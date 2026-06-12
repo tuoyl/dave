@@ -332,7 +332,7 @@ function testSubscribeForwardsEventData() {
   });
 
   assert.strictEqual(harness.eventSources.length, 1);
-  assert.strictEqual(harness.eventSources[0].url, '/subscribe');
+  assert.strictEqual(harness.eventSources[0].url, 'http://dave.test/subscribe');
 
   harness.eventSources[0].onmessage({data: 'server-ready'});
   assert.strictEqual(seenMessage, 'server-ready');

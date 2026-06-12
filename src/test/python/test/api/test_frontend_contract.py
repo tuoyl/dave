@@ -828,10 +828,9 @@ def get_frontend_service_endpoints():
     frontend_endpoints.update(re.findall(
         r'url:\s*thisService\.base_url\s*\+\s*"\/([^"]+)"',
         service_source))
-    frontend_endpoints.update(
-        endpoint.lstrip("/")
-        for endpoint in re.findall(r'new EventSource\("([^"]+)"', service_source)
-    )
+    frontend_endpoints.update(re.findall(
+        r'new EventSource\(\s*thisService\.base_url\s*\+\s*"\/([^"]+)"',
+        service_source))
     return frontend_endpoints
 
 
@@ -997,7 +996,11 @@ def assert_service_method_transport(service_source, method, endpoint, transport)
         )
         assert re.search(pattern, service_source)
     elif transport == "sse":
-        pattern = method_prefix + r'[\s\S]*?new EventSource\("\/%s"\)' % re.escape(endpoint)
+        pattern = (
+            method_prefix
+            + r'[\s\S]*?new EventSource\(\s*thisService\.base_url\s*\+\s*"\/%s"\)'
+            % re.escape(endpoint)
+        )
         assert re.search(pattern, service_source)
     else:
         raise AssertionError("Unsupported service transport: %s" % transport)
@@ -1040,7 +1043,11 @@ def assert_service_method_request_payload(service_source, method, endpoint, payl
         assert re.search(r'\bdata\s*:\s*JSON\.stringify\(%s\b' % re.escape(argument), method_body)
         assert "application/json" in method_body
     elif payload_kind == "sse-none":
-        assert re.search(r'new EventSource\("\/%s"\)' % re.escape(endpoint), method_body)
+        assert re.search(
+            r'new EventSource\(\s*thisService\.base_url\s*\+\s*"\/%s"\)'
+            % re.escape(endpoint),
+            method_body,
+        )
     else:
         raise AssertionError("Unsupported service request payload kind: %s" % payload_kind)
 
@@ -1556,6 +1563,7 @@ def test_direct_service_methods_preserve_response_handlers():
 def test_subscribe_service_method_preserves_message_handler():
     method_body = get_service_method_body(get_service_source(), "subscribe_to_server_messages")
 
+    assert 'new EventSource(thisService.base_url + "/subscribe")' in method_body
     assert 'evtSrc.onmessage = function(e)' in method_body
     assert 'fn(e.data);' in method_body
     assert 'catch (ex)' in method_body

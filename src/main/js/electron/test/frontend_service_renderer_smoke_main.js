@@ -160,6 +160,7 @@ function rendererAssertionsScript() {
     '    service.subscribe_to_server_messages(function(message) {',
     '      assert(message === "server-ready", "SSE payload drifted");',
     '    });',
+    '    assert(eventSources[0].url === "http://renderer.test/subscribe", "SSE URL drifted");',
     '    eventSources[0].onmessage({data: "server-ready"});',
     '    window.daveElectron.send("frontend-service-smoke-ok");',
     '  } catch (ex) {',

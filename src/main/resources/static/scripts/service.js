@@ -178,7 +178,7 @@ function Service (base_url) {
   };
 
   this.subscribe_to_server_messages = function (fn) {
-    var evtSrc = new EventSource("/subscribe");
+    var evtSrc = new EventSource(thisService.base_url + "/subscribe");
     evtSrc.onmessage = function(e) {
         try {
           fn(e.data);
