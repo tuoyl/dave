@@ -10,6 +10,7 @@ from utils.endpoint_contracts import (
     FRONTEND_SERVICE_METHOD_CONTRACTS,
     JSON_REQUIRED_FIELDS,
     NO_REQUEST_FIELD_ENDPOINTS,
+    NO_REQUEST_PAYLOAD_KINDS,
     QUERY_REQUIRED_FIELDS,
     SUCCESS_RESPONSE_CONTRACTS,
 )
@@ -1441,6 +1442,7 @@ def test_frontend_service_method_payload_contracts_are_supported_and_consistent(
             assert endpoint in JSON_REQUIRED_FIELDS
         elif payload_kind in {"json-null", "sse-none"}:
             assert endpoint in NO_REQUEST_FIELD_ENDPOINTS
+            assert NO_REQUEST_PAYLOAD_KINDS[endpoint] == payload_kind
         elif payload_kind == "internal-json-helper":
             assert endpoint is None
 

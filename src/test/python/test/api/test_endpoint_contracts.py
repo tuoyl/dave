@@ -47,6 +47,7 @@ from utils.endpoint_contracts import (
     JSON_FIELD_TYPES,
     JSON_REQUIRED_FIELDS,
     NO_REQUEST_FIELD_ENDPOINTS,
+    NO_REQUEST_PAYLOAD_KINDS,
     NUMERIC_JSON_FIELDS,
     OPTIONAL_JSON_FIELDS,
     QUERY_REQUIRED_FIELDS,
@@ -2043,6 +2044,11 @@ def test_request_contract_endpoint_and_field_metadata_is_nonblank():
         assert isinstance(endpoint, str)
         assert endpoint.strip()
 
+    for endpoint, payload_kind in NO_REQUEST_PAYLOAD_KINDS.items():
+        assert isinstance(endpoint, str)
+        assert endpoint.strip()
+        assert payload_kind in {"json-null", "sse-none"}
+
     for endpoint, fields_by_type in NUMERIC_JSON_FIELDS.items():
         assert isinstance(endpoint, str)
         assert endpoint.strip()
@@ -2130,6 +2136,10 @@ def test_json_cross_field_schemas_belong_to_json_contracts():
         assert "models" in declared_json_fields(endpoint)
         assert "priors" in declared_json_fields(endpoint)
         assert set(schemas).issubset({"model_prior_alignment"})
+
+
+def test_no_request_field_endpoints_are_derived_from_payload_kinds():
+    assert NO_REQUEST_FIELD_ENDPOINTS == set(NO_REQUEST_PAYLOAD_KINDS)
 
 
 def test_success_response_contracts_belong_to_declared_endpoints():

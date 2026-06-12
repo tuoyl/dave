@@ -616,10 +616,12 @@ JSON_CROSS_FIELD_SCHEMAS = {
 }
 
 
-NO_REQUEST_FIELD_ENDPOINTS = {
-    "clear_cache",
-    "subscribe",
+NO_REQUEST_PAYLOAD_KINDS = {
+    "clear_cache": "json-null",
+    "subscribe": "sse-none",
 }
+
+NO_REQUEST_FIELD_ENDPOINTS = set(NO_REQUEST_PAYLOAD_KINDS)
 
 
 REQUEST_VALIDATION_ERROR_CONTRACTS = {
