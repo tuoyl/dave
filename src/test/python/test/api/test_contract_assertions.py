@@ -322,6 +322,24 @@ def test_fit_result_contract_allows_statistics_object():
     assert_success_response_contract("get_fit_powerspectrum_result", payload)
 
 
+def test_fit_result_contract_allows_boolean_fixed_parameter_field():
+    payload = [
+        {"values": [{"index": 0, "name": "amplitude", "opt": 1.0, "err": 0.1, "fixed": False}]},
+        {
+            "values": {
+                "deviance": 1.0,
+                "aic": 1.0,
+                "bic": 1.0,
+                "merit": 1.0,
+                "dof": 1.0,
+                "dof_ratio": 1.0,
+            }
+        },
+    ]
+
+    assert_success_response_contract("get_fit_powerspectrum_result", payload)
+
+
 def test_fit_result_contract_rejects_missing_parameter_fields():
     payload = [
         {"values": [{"name": "amplitude", "opt": 1.0, "err": 0.1}]},
@@ -338,6 +356,63 @@ def test_fit_result_contract_rejects_missing_parameter_fields():
     ]
 
     with pytest.raises(AssertionError, match="missing required fields"):
+        assert_success_response_contract("get_fit_powerspectrum_result", payload)
+
+
+def test_fit_result_contract_rejects_unexpected_parameter_fields():
+    payload = [
+        {"values": [{"index": 0, "name": "amplitude", "opt": 1.0, "err": 0.1, "unit": "Hz"}]},
+        {
+            "values": {
+                "deviance": 1.0,
+                "aic": 1.0,
+                "bic": 1.0,
+                "merit": 1.0,
+                "dof": 1.0,
+                "dof_ratio": 1.0,
+            }
+        },
+    ]
+
+    with pytest.raises(AssertionError, match="unexpected fields"):
+        assert_success_response_contract("get_fit_powerspectrum_result", payload)
+
+
+def test_fit_result_contract_rejects_blank_parameter_names():
+    payload = [
+        {"values": [{"index": 0, "name": "   ", "opt": 1.0, "err": 0.1}]},
+        {
+            "values": {
+                "deviance": 1.0,
+                "aic": 1.0,
+                "bic": 1.0,
+                "merit": 1.0,
+                "dof": 1.0,
+                "dof_ratio": 1.0,
+            }
+        },
+    ]
+
+    with pytest.raises(AssertionError, match="must not be blank"):
+        assert_success_response_contract("get_fit_powerspectrum_result", payload)
+
+
+def test_fit_result_contract_rejects_non_boolean_fixed_parameter_fields():
+    payload = [
+        {"values": [{"index": 0, "name": "amplitude", "opt": 1.0, "err": 0.1, "fixed": "false"}]},
+        {
+            "values": {
+                "deviance": 1.0,
+                "aic": 1.0,
+                "bic": 1.0,
+                "merit": 1.0,
+                "dof": 1.0,
+                "dof_ratio": 1.0,
+            }
+        },
+    ]
+
+    with pytest.raises(AssertionError, match="must be boolean"):
         assert_success_response_contract("get_fit_powerspectrum_result", payload)
 
 

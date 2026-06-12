@@ -768,6 +768,7 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "parameter_fields": ("index", "name", "opt", "err"),
         "numeric_parameter_fields": ("index", "opt", "err"),
         "string_parameter_fields": ("name",),
+        "boolean_parameter_fields": ("fixed",),
         "statistics_fields": ("deviance", "aic", "bic", "merit", "dof", "dof_ratio"),
     },
     "get_bootstrap_results": {
@@ -795,6 +796,7 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "parameter_fields": ("index", "name", "opt", "err"),
         "numeric_parameter_fields": ("index", "opt", "err"),
         "string_parameter_fields": ("name",),
+        "boolean_parameter_fields": ("fixed",),
         "statistics_fields": (
             "deviance",
             "aic",

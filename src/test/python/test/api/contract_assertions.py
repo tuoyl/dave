@@ -144,6 +144,10 @@ def _assert_fit_result(endpoint, payload, contract):
     parameter_fields = set(contract.get("parameter_fields", ()))
     numeric_parameter_fields = set(contract.get("numeric_parameter_fields", ()))
     string_parameter_fields = set(contract.get("string_parameter_fields", ()))
+    boolean_parameter_fields = set(contract.get("boolean_parameter_fields", ()))
+    allowed_parameter_fields = (
+        parameter_fields | numeric_parameter_fields | string_parameter_fields | boolean_parameter_fields
+    )
     statistics_fields = set(contract.get("statistics_fields", ()))
 
     assert isinstance(payload, list), "%s response must be a series list" % endpoint
@@ -167,6 +171,10 @@ def _assert_fit_result(endpoint, payload, contract):
         assert parameter_fields.issubset(parameter), (
             "%s fit parameter %s is missing required fields" % (endpoint, parameter_index)
         )
+        assert set(parameter).issubset(allowed_parameter_fields), (
+            "%s fit parameter %s has unexpected fields: %s"
+            % (endpoint, parameter_index, sorted(set(parameter) - allowed_parameter_fields))
+        )
         for field in numeric_parameter_fields:
             assert isinstance(parameter[field], Number), (
                 "%s fit parameter %s.%s must be numeric" % (endpoint, parameter_index, field)
@@ -178,6 +186,14 @@ def _assert_fit_result(endpoint, payload, contract):
             assert isinstance(parameter[field], str), (
                 "%s fit parameter %s.%s must be a string" % (endpoint, parameter_index, field)
             )
+            assert parameter[field].strip(), (
+                "%s fit parameter %s.%s must not be blank" % (endpoint, parameter_index, field)
+            )
+        for field in boolean_parameter_fields:
+            if field in parameter:
+                assert isinstance(parameter[field], bool), (
+                    "%s fit parameter %s.%s must be boolean" % (endpoint, parameter_index, field)
+                )
 
     statistics = payload[1]["values"]
     assert statistics_fields.issubset(statistics), (
