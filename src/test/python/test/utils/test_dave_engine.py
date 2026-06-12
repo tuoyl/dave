@@ -36,6 +36,15 @@ def write_decimated_event_background(source_path, path, step=4):
     return str(path)
 
 
+def write_event_file_with_backscale(source_path, path, backscale, step=None):
+    with fits.open(source_path) as hdulist:
+        if step:
+            hdulist["EVENTS"].data = hdulist["EVENTS"].data[::step]
+        hdulist["EVENTS"].header["BACKSCAL"] = backscale
+        hdulist.writeto(str(path))
+    return str(path)
+
+
 def write_truncated_lightcurve_file(source_path, path, rows):
     with fits.open(source_path) as hdulist:
         hdulist["RATE"].data = hdulist["RATE"].data[:rows]
@@ -1639,6 +1648,69 @@ def test_get_lomb_scargle_results_applies_decimated_background_subtraction(tmp_p
     np.testing.assert_allclose(
         result[1]["values"][-5:],
         [0.023671, 0.017398, 0.009613, 0.005444, 0.003609],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(result[2]["values"], [1024.0])
+    assert result[3]["values"] == [""]
+
+    DsCache.clear()
+
+
+def test_get_lomb_scargle_results_applies_backscale_background_scaling(tmp_path):
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    src_destination = write_event_file_with_backscale(
+        destination,
+        tmp_path / "source_backscale.evt",
+        backscale=2,
+    )
+    bck_destination = write_event_file_with_backscale(
+        destination,
+        tmp_path / "background_backscale.evt",
+        backscale=4,
+        step=4,
+    )
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+
+    result = DaveEngine.get_lomb_scargle_results(
+        src_destination,
+        bck_destination,
+        "",
+        [],
+        axis,
+        16,
+        [0.001, 0.02],
+        1,
+        "standard",
+        1,
+    )
+
+    assert len(result) == 4
+    assert [sorted(item.keys()) for item in result] == [
+        ["values"],
+        ["error_values", "values"],
+        ["values"],
+        ["values"],
+    ]
+    assert len(result[0]["values"]) == 20
+    assert len(result[1]["values"]) == 20
+    assert len(result[1]["error_values"]) == 0
+    np.testing.assert_allclose(
+        result[0]["values"][:5],
+        [0.001, 0.001992, 0.002984, 0.003976, 0.004968],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["values"][:10],
+        [0.006801, 0.092102, 0.029243, 0.000066, 0.005313, 0.085931, 0.015655, 0.038523, 0.020914, 0.034335],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["values"][-5:],
+        [0.015294, 0.02204, 0.001382, 0.006384, 0.001408],
         rtol=1e-6,
     )
     np.testing.assert_allclose(result[2]["values"], [1024.0])

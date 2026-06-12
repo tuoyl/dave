@@ -69,4 +69,5 @@ and phase-lag low-`n_ave` warnings.
   `2026-06-12-phase-2-lomb-scargle-background-regression.md`.
 - Non-identical source/background rates are covered by
   `2026-06-12-phase-2-lomb-scargle-decimated-background-regression.md`.
-  BACKSCAL-specific scaling remains future coverage.
+- BACKSCAL-specific scaling is covered by
+  `2026-06-12-phase-2-lomb-scargle-backscale-background-regression.md`.

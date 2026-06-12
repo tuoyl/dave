@@ -26,6 +26,7 @@ from utils.stingray_compat import (
     make_dynamical_power_spectrum,
     make_event_list,
     make_lag_energy_spectrum,
+    make_lightcurve,
     make_averaged_power_spectrum,
     make_power_spectrum,
     make_psd_log_likelihood,
@@ -2261,8 +2262,8 @@ def apply_background_to_lc(lc, bck_destination, filters, gti_destination, dt, sr
             if backscale_ratio != 1:
                 # Applies the backscale_ratio to background lightcurve
                 logging.debug("Applying backscale_ratio: " + str(backscale_ratio))
-                bck_lc.counts *= backscale_ratio
-                bck_lc.counts_err *= backscale_ratio
+                bck_lc.counts = np.asarray(bck_lc.counts, dtype=float) * backscale_ratio
+                bck_lc.counts_err = np.asarray(bck_lc.counts_err, dtype=float) * backscale_ratio
                 bck_lc = make_lightcurve(
                     bck_lc.time,
                     bck_lc.counts,

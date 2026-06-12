@@ -49,4 +49,5 @@ low-`n_ave` warnings.
 
 ## Known Gaps
 
-- BACKSCAL-specific Lomb-Scargle scaling remains future coverage.
+- BACKSCAL-specific Lomb-Scargle scaling is covered by
+  `2026-06-12-phase-2-lomb-scargle-backscale-background-regression.md`.
