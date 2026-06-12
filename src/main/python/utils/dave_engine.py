@@ -666,7 +666,7 @@ def get_dynamical_spectrum(src_destination, bck_destination, gti_destination,
 
         # Prepares GTI if passed
         gti = load_gti_from_destination (gti_destination)
-        if not gti:
+        if gti is None or len(gti) == 0:
             logging.debug("External GTIs not loaded using defaults")
             gti = lc.gti
 

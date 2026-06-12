@@ -48,5 +48,7 @@ cross-spectrum, and phase-lag low-`n_ave` warnings.
 
 ## Known Gaps
 
-- Future slices should still add Dynamical spectrum coverage for GTI inputs and
-  background inputs.
+- External GTI handling is now covered by
+  `2026-06-12-phase-2-dynamical-external-gti-regression.md`.
+- Future slices should still add Dynamical spectrum coverage for background
+  inputs.

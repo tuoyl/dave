@@ -551,6 +551,55 @@ def test_get_dynamical_spectrum_respects_alternate_segment_size():
     DsCache.clear()
 
 
+def test_get_dynamical_spectrum_uses_external_gti():
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    gti_destination = FileUtils.get_destination(TEST_RESOURCES, "test_Gtis.evt")
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+
+    result = DaveEngine.get_dynamical_spectrum(
+        destination,
+        "",
+        gti_destination,
+        [],
+        axis,
+        16,
+        1,
+        128,
+        "leahy",
+        [0, 0.02],
+        0,
+    )
+
+    assert len(result) == 5
+    assert [sorted(item.keys()) for item in result] == [["values"]] * 5
+    np.testing.assert_allclose(result[0]["values"], [0.007812, 0.015625], rtol=1e-6)
+    assert len(result[1]["values"]) == 3
+    assert [len(power["values"]) for power in result[1]["values"]] == [2] * 3
+    np.testing.assert_allclose(
+        result[1]["values"][0]["values"],
+        [7.746227, 1.07438],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["values"][1]["values"],
+        [1.098444, 0.016529],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[2]["values"],
+        [63.763644, 488.763644, 888.763644],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(result[3]["values"], [1024.0])
+    assert result[4]["values"] == [""]
+
+    DsCache.clear()
+
+
 def test_get_lomb_scargle_results_returns_frequency_power_grid():
     DsCache.clear()
     destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
