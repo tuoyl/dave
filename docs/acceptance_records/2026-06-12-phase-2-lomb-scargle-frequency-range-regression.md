@@ -49,5 +49,7 @@ cross-spectrum, and phase-lag low-`n_ave` warnings.
 
 - Periodogram sampling density is now covered by
   `2026-06-12-phase-2-lomb-scargle-samples-per-peak-regression.md`.
-- Future slices should still add Lomb-Scargle coverage for GTI inputs and
-  background inputs.
+- External GTI filtering is now covered by
+  `2026-06-12-phase-2-lomb-scargle-external-gti-regression.md`.
+- Future slices should still add Lomb-Scargle coverage or documented
+  compatibility behavior for background inputs.
