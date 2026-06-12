@@ -368,8 +368,8 @@ def get_pulse_search():
     return DaveEndpoint.get_pulse_search(payload['filename'],
             payload['bck_filename'], payload['gti_filename'], UPLOADS_TARGET,
             payload['filters'], payload['axis'], parse_float(payload['dt'], 'dt'),
-            payload['freq_range'], payload['mode'], parse_int(payload['oversampling'], 'oversampling'),
-            parse_int(payload['nharm'], 'nharm'), parse_int(payload['nbin'], 'nbin'),
+            payload['freq_range'], payload['mode'], parse_positive_int(payload['oversampling'], 'oversampling'),
+            parse_positive_int(payload['nharm'], 'nharm'), parse_positive_int(payload['nbin'], 'nbin'),
             parse_float(payload['segment_size'], 'segment_size'))
 
 

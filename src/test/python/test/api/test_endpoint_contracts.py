@@ -103,10 +103,12 @@ def numeric_json_field_cases():
                 yield endpoint, field, expected_type
 
 
-def positive_lomb_scargle_integer_cases():
+def positive_route_integer_cases():
     for endpoint in ("get_fit_lomb_scargle_result", "get_lomb_scargle_results"):
         for field in ("nyquist_factor", "samples_per_peak"):
             yield endpoint, field
+    for field in ("oversampling", "nharm", "nbin"):
+        yield "get_pulse_search", field
 
 
 def declared_json_fields(endpoint):
@@ -470,8 +472,8 @@ def test_json_contracts_reject_boolean_numeric_fields(endpoint, field, expected_
     )
 
 
-@pytest.mark.parametrize("endpoint, field", list(positive_lomb_scargle_integer_cases()))
-def test_lomb_scargle_contracts_reject_zero_integer_controls(endpoint, field):
+@pytest.mark.parametrize("endpoint, field", list(positive_route_integer_cases()))
+def test_route_contracts_reject_zero_positive_integer_controls(endpoint, field):
     client = get_test_client()
     payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
     payload[field] = 0
@@ -487,8 +489,8 @@ def test_lomb_scargle_contracts_reject_zero_integer_controls(endpoint, field):
     )
 
 
-@pytest.mark.parametrize("endpoint, field", list(positive_lomb_scargle_integer_cases()))
-def test_lomb_scargle_contracts_reject_negative_integer_controls(endpoint, field):
+@pytest.mark.parametrize("endpoint, field", list(positive_route_integer_cases()))
+def test_route_contracts_reject_negative_positive_integer_controls(endpoint, field):
     client = get_test_client()
     payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
     payload[field] = -1
