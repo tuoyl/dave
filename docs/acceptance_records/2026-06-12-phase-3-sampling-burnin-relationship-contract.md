@@ -46,7 +46,7 @@ conda run -n dave-dev python tools/run_api_contract_checks.py
 
 ## Known Gaps
 
-- The contract still does not enforce frontend upper bounds for sampling
-  controls.
+- Frontend upper-bound parity is now covered by
+  `2026-06-12-phase-3-sampling-frontend-bounds-contract.md`.
 - It does not validate whether the selected sampling settings are scientifically
   sufficient for a specific model or dataset.

@@ -51,7 +51,7 @@ from utils.endpoint_contracts import (
     REQUEST_VALIDATION_ERROR_CONTRACTS,
     SUCCESS_RESPONSE_CONTRACTS,
 )
-from utils.request_validation import RequestValidationError
+from utils.request_validation import RequestValidationError, SAMPLING_PARAM_LIMITS
 
 
 NUMERIC_PAYLOAD_FACTORIES = {
@@ -334,6 +334,12 @@ def sampling_params_field_schema_cases():
     for endpoint, field, expected_schema in json_field_schema_cases():
         if expected_schema == "sampling_params":
             yield endpoint, field, expected_schema
+
+
+def sampling_param_limit_cases():
+    for endpoint, field, expected_schema in sampling_params_field_schema_cases():
+        for param_name, max_value in SAMPLING_PARAM_LIMITS.items():
+            yield endpoint, field, param_name, max_value
 
 
 def server_config_field_schema_cases():
@@ -1449,6 +1455,30 @@ def test_json_contracts_reject_sampling_burnin_that_is_not_smaller_than_niter(
     response = client.post("/" + endpoint, json=payload)
 
     assert_invalid_json_schema(response, field_path, "sampling_burnin")
+
+
+@pytest.mark.parametrize("endpoint, field, param_name, max_value", list(sampling_param_limit_cases()))
+def test_json_contracts_reject_sampling_param_values_above_frontend_bounds(
+        endpoint, field, param_name, max_value):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = {
+        "nwalkers": 250,
+        "niter": 50,
+        "burnin": 25,
+        "threads": 1,
+        "nsamples": 500,
+    }
+    payload[field][param_name] = max_value + 1
+    if param_name == "burnin":
+        payload[field]["niter"] = max_value
+    elif param_name == "niter":
+        payload[field]["burnin"] = 1
+    field_path = "%s.%s" % (field, param_name)
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "positive_integer_range")
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(server_config_field_schema_cases()))

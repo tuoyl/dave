@@ -1116,6 +1116,24 @@ def test_fit_panel_bootstrap_iteration_input_is_cropped_to_positive_integer():
     )
 
 
+def test_fit_panel_sampling_defaults_match_backend_relationship_contracts():
+    fit_source = get_fit_tab_panel_source()
+    sampling_defaults = {}
+
+    for param_name in ("nwalkers", "niter", "burnin", "threads", "nsamples"):
+        match = re.search(
+            r"this\.sampleOpts\.%s = \{ default:(\d+), min:(\d+), max: (\d+)\};"
+            % param_name,
+            fit_source,
+        )
+        assert match
+        default_value, min_value, max_value = [int(value) for value in match.groups()]
+        assert min_value <= default_value <= max_value
+        sampling_defaults[param_name] = default_value
+
+    assert sampling_defaults["burnin"] < sampling_defaults["niter"]
+
+
 def test_fit_panel_response_handlers_route_estimations_statistics_and_errors():
     for method, tokens in EXPECTED_FIT_RESPONSE_ROUTING_CONTRACTS.items():
         method_body = get_fit_tab_panel_method_body(method)

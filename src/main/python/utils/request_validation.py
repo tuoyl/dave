@@ -9,6 +9,14 @@ MODEL_PARAMETERS = {
     "BrokenPowerLaw": ("amplitude", "x_break", "alpha_1", "alpha_2"),
 }
 
+SAMPLING_PARAM_LIMITS = {
+    "nwalkers": 2500,
+    "niter": 500,
+    "burnin": 500,
+    "threads": 100,
+    "nsamples": 5000,
+}
+
 PLOT_STYLE_TYPES = (
     "2d",
     "3d",
@@ -495,11 +503,15 @@ def _validate_model_prior_alignment(payload):
 
 def _validate_sampling_params(value, field_name):
     parsed_params = {}
-    for param_name in ("nwalkers", "niter", "burnin", "threads", "nsamples"):
+    for param_name, max_value in SAMPLING_PARAM_LIMITS.items():
         param_path = "%s.%s" % (field_name, param_name)
         if param_name not in value:
             _raise_invalid_json_field_schema(param_path, "sampling_param")
-        parsed_params[param_name] = _parse_positive_schema_int(value[param_name], param_path)
+        parsed_params[param_name] = _parse_bounded_positive_schema_int(
+            value[param_name],
+            param_path,
+            max_value,
+        )
 
     if parsed_params["burnin"] >= parsed_params["niter"]:
         _raise_invalid_json_field_schema("%s.burnin" % field_name, "sampling_burnin")
@@ -573,6 +585,13 @@ def _parse_positive_schema_int(value, field_path):
     parsed = _parse_schema_int(value, field_path)
     if parsed <= 0:
         _raise_invalid_json_field_schema(field_path, "positive_integer")
+    return parsed
+
+
+def _parse_bounded_positive_schema_int(value, field_path, max_value):
+    parsed = _parse_positive_schema_int(value, field_path)
+    if parsed > max_value:
+        _raise_invalid_json_field_schema(field_path, "positive_integer_range")
     return parsed
 
 

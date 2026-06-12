@@ -39,4 +39,5 @@ Result:
 
 - Burn-in versus iteration-count relationship validation is now covered by
   `2026-06-12-phase-3-sampling-burnin-relationship-contract.md`.
-- The contract still does not enforce upper bounds from the frontend controls.
+- Frontend upper-bound parity is now covered by
+  `2026-06-12-phase-3-sampling-frontend-bounds-contract.md`.
