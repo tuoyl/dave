@@ -140,6 +140,16 @@ function testDefaultChecksMatchPackageSmokeScripts() {
 }
 
 
+function testDefaultChecksIncludePortConflictSmoke() {
+  var matches = SmokeRunner.DEFAULT_CHECKS.filter(function(check) {
+    return check.name === 'smoke-port-conflict';
+  });
+
+  assert.strictEqual(matches.length, 1);
+  assert.strictEqual(matches[0].script, 'electron_port_conflict_smoke.test.js');
+}
+
+
 function testPackageTestSyntaxChecksElectronMainEntrypoint() {
   var rootDir = path.join(__dirname, '..');
   var targets = TestRunner.syntaxCheckTargets(rootDir);
@@ -450,6 +460,7 @@ testParseTimeoutMsUsesPositiveIntegersOnly();
 testDefaultChecksHaveUniqueNames();
 testDefaultCheckScriptsExist();
 testDefaultChecksMatchPackageSmokeScripts();
+testDefaultChecksIncludePortConflictSmoke();
 testPackageTestSyntaxChecksElectronMainEntrypoint();
 testPackageTestSyntaxChecksDefaultSmokeScripts();
 testSmokeTimeoutOverrideIsDocumented();

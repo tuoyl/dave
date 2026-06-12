@@ -55,6 +55,10 @@ Results:
 
 ## Residual Risk
 
-- This does not launch Electron or the GUI. Full startup, retry, shutdown, and
-  port-conflict smoke tests remain future Phase 4 work.
+- This slice itself does not launch Electron or the GUI. Later Phase 4 slices
+  added real Electron startup, retry-limit, shutdown, and port-conflict smoke
+  coverage; see `2026-06-07-phase-4-electron-port-conflict-smoke.md` and
+  `2026-06-07-phase-4-electron-python-server-smoke.md`.
+- Full browser UI controls for file selection and plot interaction remain
+  future Phase 4 work.
 - The deprecated `request` and `request-promise` dependencies are still present.
