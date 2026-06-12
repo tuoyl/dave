@@ -18,6 +18,10 @@ var DEFAULT_CHECKS = [
     script: 'electron_config_error_smoke.test.js',
   },
   {
+    name: 'smoke-connection-retry-limit',
+    script: 'electron_connection_retry_limit_smoke.test.js',
+  },
+  {
     name: 'smoke-port-conflict',
     script: 'electron_port_conflict_smoke.test.js',
   },

@@ -159,6 +159,7 @@ npm --prefix src/main/js/electron run check-electron-runtime
 npm --prefix src/main/js/electron run smoke-preload
 npm --prefix src/main/js/electron run smoke-app-startup
 npm --prefix src/main/js/electron run smoke-config-error
+npm --prefix src/main/js/electron run smoke-connection-retry-limit
 npm --prefix src/main/js/electron run smoke-port-conflict
 npm --prefix src/main/js/electron run smoke-spawn-error
 DAVE_PYTHON_COMMAND=/path/to/dave-python npm --prefix src/main/js/electron run smoke-python-server
@@ -217,6 +218,11 @@ splash-triggered readiness probe and the subsequent main-window server load.
 configuration file. It verifies that Electron still loads the splash page,
 reports the configuration error through the splash UI error path, and does not
 try to launch the Python server.
+
+`smoke-connection-retry-limit` starts the real Electron app entry point with a
+temporary configuration that connects to a closed local port and sets a finite
+connection retry limit. It verifies that Electron reports an explicit retry-
+limit error through the splash UI instead of retrying forever.
 
 `smoke-port-conflict` starts the real Electron app entry point while a temporary
 listener occupies the configured Python server port. It verifies that the
