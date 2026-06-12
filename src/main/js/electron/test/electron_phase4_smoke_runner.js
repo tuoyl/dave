@@ -32,6 +32,8 @@ var DEFAULT_CHECKS = [
   },
 ];
 
+var DEFAULT_SMOKE_TIMEOUT_MS = 120000;
+
 
 function hasPythonCommand(env) {
   return Boolean(env.DAVE_PYTHON_COMMAND || env.PYTHON);
@@ -83,6 +85,15 @@ function listSmokeChecks(options) {
 }
 
 
+function parseTimeoutMs(value, fallback) {
+  var parsed = parseInt(value, 10);
+  if (!isNaN(parsed) && parsed > 0) {
+    return parsed;
+  }
+  return fallback;
+}
+
+
 function runSmokeChecks(options) {
   var opts = options || {};
   var env = opts.env || process.env;
@@ -93,6 +104,7 @@ function runSmokeChecks(options) {
   var spawnSync = opts.spawnSync;
   var stdout = opts.stdout || process.stdout;
   var stderr = opts.stderr || process.stderr;
+  var timeoutMs = parseTimeoutMs(opts.timeoutMs || env.DAVE_PHASE4_SMOKE_TIMEOUT_MS, DEFAULT_SMOKE_TIMEOUT_MS);
 
   if (needsPythonCommand(checks) && !hasPythonCommand(env)) {
     stderr.write(
@@ -111,6 +123,7 @@ function runSmokeChecks(options) {
         cwd: cwd,
         env: buildSmokeEnv(env, check),
         encoding: 'utf8',
+        timeout: timeoutMs,
       }
     );
 
@@ -121,6 +134,10 @@ function runSmokeChecks(options) {
       stderr.write(result.stderr);
     }
     if (result.error) {
+      if (result.error.code === 'ETIMEDOUT') {
+        stderr.write(check.name + ' timed out after ' + timeoutMs + ' ms\n');
+        return 1;
+      }
       stderr.write(check.name + ' failed to start: ' + (result.error.stack || result.error) + '\n');
       return 1;
     }
@@ -141,10 +158,12 @@ function runSmokeChecks(options) {
 
 module.exports = {
   DEFAULT_CHECKS: DEFAULT_CHECKS,
+  DEFAULT_SMOKE_TIMEOUT_MS: DEFAULT_SMOKE_TIMEOUT_MS,
   buildSmokeEnv: buildSmokeEnv,
   checkNames: checkNames,
   hasPythonCommand: hasPythonCommand,
   needsPythonCommand: needsPythonCommand,
   listSmokeChecks: listSmokeChecks,
+  parseTimeoutMs: parseTimeoutMs,
   runSmokeChecks: runSmokeChecks,
 };

@@ -98,6 +98,15 @@ function testListSmokeChecksPrintsConfiguredCheckNames() {
 }
 
 
+function testParseTimeoutMsUsesPositiveIntegersOnly() {
+  assert.strictEqual(SmokeRunner.parseTimeoutMs('3000', 120000), 3000);
+  assert.strictEqual(SmokeRunner.parseTimeoutMs(4500, 120000), 4500);
+  assert.strictEqual(SmokeRunner.parseTimeoutMs('0', 120000), 120000);
+  assert.strictEqual(SmokeRunner.parseTimeoutMs('-1', 120000), 120000);
+  assert.strictEqual(SmokeRunner.parseTimeoutMs('not-a-number', 120000), 120000);
+}
+
+
 function testDefaultChecksHaveUniqueNames() {
   var names = SmokeRunner.checkNames();
   var uniqueNames = {};
@@ -173,6 +182,7 @@ function testRunSmokeChecksAllowsNonPythonSubsetWithoutPython() {
         command: command,
         args: args,
         env: options.env,
+        timeout: options.timeout,
       });
       return {status: 0, stdout: '', stderr: ''};
     },
@@ -185,6 +195,7 @@ function testRunSmokeChecksAllowsNonPythonSubsetWithoutPython() {
   assert.strictEqual(calls.length, 1);
   assert.deepStrictEqual(calls[0].args, [path.join('/repo/test', 'preload.js')]);
   assert.deepStrictEqual(calls[0].env, {});
+  assert.strictEqual(calls[0].timeout, SmokeRunner.DEFAULT_SMOKE_TIMEOUT_MS);
   assert.strictEqual(stderr.text, '');
   assert.ok(stdout.text.indexOf('Running smoke-preload') !== -1);
   assert.ok(stdout.text.indexOf('electron phase 4 smoke checks passed') !== -1);
@@ -234,6 +245,58 @@ function testRunSmokeChecksUsesIsolatedEnvPerCheck() {
   assert.strictEqual(stderr.text, '');
   assert.ok(stdout.text.indexOf('Running smoke-spawn-error') !== -1);
   assert.ok(stdout.text.indexOf('electron phase 4 smoke checks passed') !== -1);
+}
+
+
+function testRunSmokeChecksUsesConfiguredTimeout() {
+  var stdout = makeWriter();
+  var stderr = makeWriter();
+  var calls = [];
+
+  var status = SmokeRunner.runSmokeChecks({
+    checks: [{name: 'smoke-preload', script: 'preload.js'}],
+    env: {
+      DAVE_PHASE4_SMOKE_TIMEOUT_MS: '1234',
+    },
+    nodePath: '/node',
+    spawnSync: function(command, args, options) {
+      calls.push(options.timeout);
+      return {status: 0, stdout: '', stderr: ''};
+    },
+    stderr: stderr,
+    stdout: stdout,
+    testDir: '/repo/test',
+  });
+
+  assert.strictEqual(status, 0);
+  assert.deepStrictEqual(calls, [1234]);
+  assert.strictEqual(stderr.text, '');
+}
+
+
+function testRunSmokeChecksReportsTimeoutError() {
+  var stdout = makeWriter();
+  var stderr = makeWriter();
+  var timeoutError = new Error('spawn timed out');
+  timeoutError.code = 'ETIMEDOUT';
+
+  var status = SmokeRunner.runSmokeChecks({
+    checks: [{name: 'smoke-preload', script: 'preload.js'}],
+    env: {},
+    nodePath: '/node',
+    spawnSync: function() {
+      return {status: null, error: timeoutError, stdout: '', stderr: ''};
+    },
+    stderr: stderr,
+    stdout: stdout,
+    testDir: '/repo/test',
+    timeoutMs: 99,
+  });
+
+  assert.strictEqual(status, 1);
+  assert.ok(stderr.text.indexOf('smoke-preload timed out after 99 ms') !== -1);
+  assert.ok(stdout.text.indexOf('Running smoke-preload') !== -1);
+  assert.strictEqual(stdout.text.indexOf('electron phase 4 smoke checks passed'), -1);
 }
 
 
@@ -298,6 +361,7 @@ testBuildSmokeEnvRemovesPythonForNonPythonChecks();
 testBuildSmokeEnvKeepsPythonForPythonServerCheck();
 testCheckNamesReturnsConfiguredCheckNames();
 testListSmokeChecksPrintsConfiguredCheckNames();
+testParseTimeoutMsUsesPositiveIntegersOnly();
 testDefaultChecksHaveUniqueNames();
 testDefaultCheckScriptsExist();
 testDefaultChecksMatchPackageSmokeScripts();
@@ -305,6 +369,8 @@ testPackageTestSyntaxChecksElectronMainEntrypoint();
 testRunSmokeChecksFailsFastWithoutPythonWhenNeeded();
 testRunSmokeChecksAllowsNonPythonSubsetWithoutPython();
 testRunSmokeChecksUsesIsolatedEnvPerCheck();
+testRunSmokeChecksUsesConfiguredTimeout();
+testRunSmokeChecksReportsTimeoutError();
 testRunSmokeChecksReportsSignalTermination();
 testRunSmokeChecksStopsAfterFirstNonZeroExit();
 
