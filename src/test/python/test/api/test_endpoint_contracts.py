@@ -43,6 +43,7 @@ from utils.endpoint_contracts import (
     JSON_FIELD_SCHEMAS,
     JSON_FIELD_TYPES,
     JSON_REQUIRED_FIELDS,
+    NO_REQUEST_FIELD_ENDPOINTS,
     NUMERIC_JSON_FIELDS,
     OPTIONAL_JSON_FIELDS,
     QUERY_REQUIRED_FIELDS,
@@ -1496,6 +1497,55 @@ def test_error_contracts_only_declare_status_and_location():
     for contracts in error_contract_groups():
         for code, contract in contracts.items():
             assert set(contract) == {"status", "location"}, code
+
+
+def assert_nonblank_string_tuple(name, values):
+    assert values, name
+    for value in values:
+        assert isinstance(value, str), name
+        assert value.strip(), name
+
+
+def test_request_contract_endpoint_and_field_metadata_is_nonblank():
+    endpoint_field_contracts = (
+        FORM_REQUIRED_FIELDS,
+        QUERY_REQUIRED_FIELDS,
+        JSON_REQUIRED_FIELDS,
+        OPTIONAL_JSON_FIELDS,
+    )
+    for contracts in endpoint_field_contracts:
+        for endpoint, fields in contracts.items():
+            assert isinstance(endpoint, str)
+            assert endpoint.strip()
+            assert_nonblank_string_tuple(endpoint, fields)
+
+    for endpoint in NO_REQUEST_FIELD_ENDPOINTS:
+        assert isinstance(endpoint, str)
+        assert endpoint.strip()
+
+    for endpoint, fields_by_type in NUMERIC_JSON_FIELDS.items():
+        assert isinstance(endpoint, str)
+        assert endpoint.strip()
+        for expected_type, fields in fields_by_type.items():
+            assert isinstance(expected_type, str)
+            assert expected_type.strip()
+            assert_nonblank_string_tuple("%s.%s" % (endpoint, expected_type), fields)
+
+    for endpoint, fields_by_type in JSON_FIELD_TYPES.items():
+        assert isinstance(endpoint, str)
+        assert endpoint.strip()
+        for expected_type, fields in fields_by_type.items():
+            assert isinstance(expected_type, str)
+            assert expected_type.strip()
+            assert_nonblank_string_tuple("%s.%s" % (endpoint, expected_type), fields)
+
+    for endpoint, fields_by_schema in JSON_FIELD_SCHEMAS.items():
+        assert isinstance(endpoint, str)
+        assert endpoint.strip()
+        for expected_schema, fields in fields_by_schema.items():
+            assert isinstance(expected_schema, str)
+            assert expected_schema.strip()
+            assert_nonblank_string_tuple("%s.%s" % (endpoint, expected_schema), fields)
 
 
 def test_optional_json_fields_belong_to_json_contracts():
