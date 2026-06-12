@@ -150,6 +150,7 @@ SUCCESS_RESPONSE_ALLOWED_KEYS_BY_KIND = {
         "boolean_parameter_fields",
         "kind",
         "numeric_parameter_fields",
+        "optional_statistics_fields",
         "parameter_fields",
         "series",
         "statistics_fields",
@@ -1234,6 +1235,9 @@ def test_success_response_contracts_belong_to_declared_endpoints():
                 contract.get("parameter_fields", ())
             )
             assert contract.get("statistics_fields")
+            assert not set(contract.get("optional_statistics_fields", ())).intersection(
+                contract.get("statistics_fields", ())
+            )
         if "initial_comment" in contract:
             assert contract["initial_comment"]
 

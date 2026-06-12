@@ -770,6 +770,7 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "string_parameter_fields": ("name",),
         "boolean_parameter_fields": ("fixed",),
         "statistics_fields": ("deviance", "aic", "bic", "merit", "dof", "dof_ratio"),
+        "optional_statistics_fields": ("sobs", "sexp", "ssd"),
     },
     "get_bootstrap_results": {
         "kind": "series-list",

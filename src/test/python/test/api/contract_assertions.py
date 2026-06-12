@@ -149,6 +149,8 @@ def _assert_fit_result(endpoint, payload, contract):
         parameter_fields | numeric_parameter_fields | string_parameter_fields | boolean_parameter_fields
     )
     statistics_fields = set(contract.get("statistics_fields", ()))
+    optional_statistics_fields = set(contract.get("optional_statistics_fields", ()))
+    allowed_statistics_fields = statistics_fields | optional_statistics_fields
 
     assert isinstance(payload, list), "%s response must be a series list" % endpoint
     assert len(payload) == len(series), (
@@ -199,7 +201,13 @@ def _assert_fit_result(endpoint, payload, contract):
     assert statistics_fields.issubset(statistics), (
         "%s fit statistics are missing required fields" % endpoint
     )
-    for field in statistics_fields:
+    assert set(statistics).issubset(allowed_statistics_fields), (
+        "%s fit statistics have unexpected fields: %s"
+        % (endpoint, sorted(set(statistics) - allowed_statistics_fields))
+    )
+    for field in allowed_statistics_fields:
+        if field not in statistics:
+            continue
         assert isinstance(statistics[field], Number), (
             "%s fit statistics %s must be numeric" % (endpoint, field)
         )
