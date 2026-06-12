@@ -88,7 +88,7 @@ SCIENCE_WORKFLOW_COVERAGE: Tuple[WorkflowCoverage, ...] = (
             "src/test/python/test/utils/test_dave_engine.py",
             "src/test/python/test/api/test_server.py",
         ),
-        "Engine divided-lightcurve smoke coverage and API route contracts.",
+        "Engine joined-rate and color-ratio numeric checks plus API route contracts.",
     ),
     WorkflowCoverage(
         "Power spectrum",

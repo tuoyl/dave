@@ -778,3 +778,120 @@ def test_get_cross_spectrum_returns_frequency_lag_and_coherence_grid():
     assert len(result[5]["values"]) == 0
 
     DsCache.clear()
+
+
+def test_get_divided_lightcurves_from_colors_returns_source_and_ratio_grids():
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+    filters = [
+        {
+            "source": "ColorSelector",
+            "table": "EVENTS",
+            "column": "Color_B",
+            "replaceColumn": "PHA",
+            "from": 257,
+            "to": 512,
+        },
+        {
+            "source": "ColorSelector",
+            "table": "EVENTS",
+            "column": "Color_A",
+            "replaceColumn": "PHA",
+            "from": 1,
+            "to": 256,
+        },
+    ]
+
+    result = DaveEngine.get_divided_lightcurves_from_colors(
+        destination,
+        "",
+        "",
+        filters,
+        axis,
+        16,
+    )
+
+    assert len(result) == 5
+    assert [sorted(item.keys()) for item in result] == [
+        ["error_values", "values"],
+        ["error_values", "values"],
+        ["values"],
+        ["values"],
+        ["values"],
+    ]
+    assert [len(item["values"]) for item in result] == [64, 64, 64, 1, 1]
+    assert [len(item["error_values"]) for item in result[:2]] == [64, 64]
+    np.testing.assert_allclose(
+        result[0]["values"][:5],
+        [1.125, 0.9375, 0.625, 0.5625, 0.75],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[0]["error_values"][:5],
+        [0.297622, 0.274629, 0.230489, 0.220427, 0.249221],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["values"][:5],
+        [1.2, 0.666667, 0.2, 3.0, 0.0],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["error_values"][:5],
+        [1.261417, 0.754401, 0.423521, 6.965604, 0.115064],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[2]["values"][:5],
+        [7.763644, 23.763644, 39.763644, 55.763644, 71.763644],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(result[3]["values"], [-0.236356], rtol=1e-6)
+    np.testing.assert_allclose(result[4]["values"], [1024.763644], rtol=1e-6)
+
+    DsCache.clear()
+
+
+def test_get_joined_lightcurves_returns_matching_rate_series():
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "Test_Input_2.lc")
+    axis = [
+        {"table": "RATE", "column": "TIME"},
+        {"table": "RATE", "column": "RATE"},
+    ]
+
+    result = DaveEngine.get_joined_lightcurves(
+        destination,
+        destination,
+        "",
+        "",
+        [],
+        axis,
+        16,
+    )
+
+    assert len(result) == 2
+    assert [sorted(item.keys()) for item in result] == [
+        ["error_values", "values"],
+        ["error_values", "values"],
+    ]
+    assert [len(item["values"]) for item in result] == [10451, 10451]
+    assert [len(item["error_values"]) for item in result] == [10451, 10451]
+    np.testing.assert_allclose(
+        result[0]["values"][:5],
+        [3830.0, 3791.0, 3681.0, 3605.0, 3815.0],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[0]["error_values"][:5],
+        [61.886994, 61.571097, 60.671245, 60.041652, 61.765686],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(result[1]["values"][:5], result[0]["values"][:5])
+    np.testing.assert_allclose(result[1]["error_values"][:5], result[0]["error_values"][:5])
+
+    DsCache.clear()
