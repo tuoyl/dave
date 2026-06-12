@@ -89,6 +89,16 @@ function launchPythonServer(config, callback) {
     return;
   }
 
+  if (launchPlan.mode === "python") {
+    try {
+      ServerRuntime.ensureDirectoryExists(ServerRuntime.getLogDirectory(LOGS_PATH));
+    } catch (ex) {
+      sendErrorToWindow("Error creating log directory|");
+      log('Error creating log directory </br> ERROR: ' + ex +  '</br> PATH: ' + LOGS_PATH);
+      return;
+    }
+  }
+
   checkPortInUse(port, function (inUse) {
     if (!inUse) {
       launchProcess(launchPlan.command, launchPlan.args, launchPlan.processName);

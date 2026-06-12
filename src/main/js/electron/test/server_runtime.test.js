@@ -1,4 +1,7 @@
 var assert = require('assert');
+var fs = require('fs');
+var os = require('os');
+var path = require('path');
 var Runtime = require('../server_runtime');
 
 
@@ -75,6 +78,48 @@ function testGetLogDirectory() {
   assert.strictEqual(Runtime.getLogDirectory('/tmp/flaskserver.log'), '/tmp');
   assert.strictEqual(Runtime.getLogDirectory('flaskserver.log'), '.');
   assert.strictEqual(Runtime.getLogDirectory(''), '.');
+}
+
+
+function testEnsureDirectoryExistsNoopsForEmptyAndCurrentDirectory() {
+  assert.deepStrictEqual(Runtime.ensureDirectoryExists(''), {
+    path: '',
+    created: false,
+  });
+  assert.deepStrictEqual(Runtime.ensureDirectoryExists('.'), {
+    path: '.',
+    created: false,
+  });
+}
+
+
+function testEnsureDirectoryExistsReturnsExistingDirectory() {
+  var tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dave-runtime-existing-log-dir-'));
+  try {
+    assert.deepStrictEqual(Runtime.ensureDirectoryExists(tempDir), {
+      path: tempDir,
+      created: false,
+    });
+  } finally {
+    fs.rmdirSync(tempDir);
+  }
+}
+
+
+function testEnsureDirectoryExistsCreatesNestedDirectory() {
+  var tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dave-runtime-new-log-dir-'));
+  var nestedDir = path.join(tempDir, 'logs', 'python');
+  try {
+    assert.deepStrictEqual(Runtime.ensureDirectoryExists(nestedDir), {
+      path: nestedDir,
+      created: true,
+    });
+    assert.strictEqual(fs.statSync(nestedDir).isDirectory(), true);
+  } finally {
+    fs.rmdirSync(nestedDir);
+    fs.rmdirSync(path.join(tempDir, 'logs'));
+    fs.rmdirSync(tempDir);
+  }
 }
 
 
@@ -386,6 +431,9 @@ testBuildServerUrl();
 testBuildLocalFileUrl();
 testExpandHomePath();
 testGetLogDirectory();
+testEnsureDirectoryExistsNoopsForEmptyAndCurrentDirectory();
+testEnsureDirectoryExistsReturnsExistingDirectory();
+testEnsureDirectoryExistsCreatesNestedDirectory();
 testBuildLogTailPlan();
 testBuildPythonLaunchPlan();
 testBuildEnvironmentLaunchPlan();

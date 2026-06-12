@@ -188,7 +188,8 @@ Current `npm test` coverage:
   scripts;
 - Electron Python server URL validation before startup;
 - Electron child-process environment cleanup for smoke runners;
-- Python server startup plan construction;
+- Python server startup plan construction and configured log directory
+  creation;
 - built-in HTTP client success, non-2xx, callback, and timeout behavior;
 - port availability and port-conflict detection.
 

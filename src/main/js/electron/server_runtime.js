@@ -1,3 +1,4 @@
+var fs = require('fs');
 var path = require('path');
 
 var ALLOWED_RENDERER_FUNCTIONS = [
@@ -76,6 +77,47 @@ function getLogDirectory(logPath) {
     return ".";
   }
   return path.dirname(logPath);
+}
+
+
+function directoryExists(directoryPath, fsModule) {
+  var fsImpl = fsModule || fs;
+  try {
+    return fsImpl.statSync(directoryPath).isDirectory();
+  } catch (ex) {
+    if (ex && ex.code === "ENOENT") {
+      return false;
+    }
+    throw ex;
+  }
+}
+
+
+function ensureDirectoryExists(directoryPath, fsModule) {
+  var fsImpl = fsModule || fs;
+  if (typeof directoryPath !== "string" || directoryPath.length === 0 || directoryPath === ".") {
+    return {
+      path: directoryPath,
+      created: false,
+    };
+  }
+
+  if (directoryExists(directoryPath, fsImpl)) {
+    return {
+      path: directoryPath,
+      created: false,
+    };
+  }
+
+  var parentPath = path.dirname(directoryPath);
+  if (parentPath && parentPath !== directoryPath && !directoryExists(parentPath, fsImpl)) {
+    ensureDirectoryExists(parentPath, fsImpl);
+  }
+  fsImpl.mkdirSync(directoryPath);
+  return {
+    path: directoryPath,
+    created: true,
+  };
 }
 
 
@@ -329,6 +371,8 @@ module.exports = {
   buildConnectionRetryLogMessage: buildConnectionRetryLogMessage,
   buildConnectionFailureAction: buildConnectionFailureAction,
   buildLogTailPlan: buildLogTailPlan,
+  directoryExists: directoryExists,
+  ensureDirectoryExists: ensureDirectoryExists,
   buildLocalFileUrl: buildLocalFileUrl,
   buildServerUrl: buildServerUrl,
   buildServerLaunchPlan: buildServerLaunchPlan,
