@@ -272,6 +272,9 @@ Current Phase 4 Electron dependency baseline:
 - `package.json` pins `electron-packager` to `10.1.2`;
 - `npm-shrinkwrap.json` locks the npm 4 dependency tree because the current
   local npm baseline does not generate `package-lock.json`;
+- `electron_dependency_contract.test.js` verifies that top-level Electron
+  dependencies and dev dependencies remain locked to the same versions in
+  `npm-shrinkwrap.json`;
 - dependency changes must happen in dedicated slices and rerun the runtime and
   preload smoke commands.
 

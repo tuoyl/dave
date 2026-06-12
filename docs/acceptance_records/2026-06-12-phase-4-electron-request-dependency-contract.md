@@ -8,6 +8,8 @@ Date: 2026-06-12
   `request-promise` usage.
 - Verified those packages are not direct Electron package dependencies.
 - Verified first-party Electron JavaScript does not require those packages.
+- Verified `npm-shrinkwrap.json` package metadata and top-level dependency
+  versions remain aligned with `package.json`.
 - Added the dependency contract test to `npm test`.
 
 ## Commands
@@ -28,6 +30,8 @@ npm test
   package-level tests.
 - Future first-party `require('request')` or `require('request-promise')` usage
   fails package-level tests.
+- Future direct Electron dependency changes fail if `package.json` and
+  `npm-shrinkwrap.json` are not updated together.
 
 ## Known Gaps
 
