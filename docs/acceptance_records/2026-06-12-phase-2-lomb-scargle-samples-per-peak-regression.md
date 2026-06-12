@@ -51,5 +51,9 @@ cross-spectrum, and phase-lag low-`n_ave` warnings.
   `2026-06-12-phase-2-lomb-scargle-external-gti-regression.md`.
 - Background subtraction is now covered by
   `2026-06-12-phase-2-lomb-scargle-background-regression.md`.
-- Future slices can still add Lomb-Scargle coverage for non-identical
-  source/background rates and BACKSCAL scaling.
+- Non-identical source/background rates are covered by
+  `2026-06-12-phase-2-lomb-scargle-decimated-background-regression.md`.
+- BACKSCAL-specific scaling is covered by
+  `2026-06-12-phase-2-lomb-scargle-backscale-background-regression.md`, with
+  direct lightcurve subtraction coverage in
+  `2026-06-12-phase-2-lightcurve-backscale-background-regression.md`.
