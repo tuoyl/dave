@@ -57,6 +57,7 @@ from hendrics.io import load_data as _load_intermediate_data
 from hendrics.io import save_events as _save_events
 from hendrics.io import save_lcurve as _save_lcurve
 from hendrics.io import save_pds as _save_pds
+from hendrics.lcurve import lcurve_from_fits as _lcurve_from_fits
 
 
 def make_event_list(time, gti=None, pi=None, energy=None):
@@ -119,6 +120,20 @@ def load_intermediate_object(filename):
         return contents
     except Exception:
         return _load_intermediate_data(filename)
+
+
+def load_lightcurve_from_fits(destination, gtistring, timecolumn, ratecolumn,
+                              ratehdu, fracexp_limit):
+    """Load a FITS lightcurve through HENDRICS behind the adapter boundary."""
+    outfile = _lcurve_from_fits(
+        destination,
+        gtistring=gtistring,
+        timecolumn=timecolumn,
+        ratecolumn=ratecolumn,
+        ratehdu=ratehdu,
+        fracexp_limit=fracexp_limit,
+    )[0]
+    return _load_intermediate_data(outfile)
 
 
 def join_gti_intervals(gti_0, gti_1):

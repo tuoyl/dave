@@ -2,6 +2,9 @@ import numpy as np
 import pytest
 from astropy.modeling import models
 
+import utils.file_utils as FileUtils
+from config import CONFIG
+from test.fixture import TEST_RESOURCES
 from utils.stingray_compat import (
     calculate_epoch_folding_search,
     calculate_excess_variance,
@@ -18,6 +21,7 @@ from utils.stingray_compat import (
     is_event_list,
     is_lightcurve,
     join_gti_intervals,
+    load_lightcurve_from_fits,
     load_intermediate_object,
     make_averaged_cross_spectrum,
     make_covariance_spectrum,
@@ -102,6 +106,23 @@ def test_intermediate_object_save_rejects_unknown_objects(tmp_path):
 
     assert not save_intermediate_object(object(), str(path))
     assert not path.exists()
+
+
+def test_load_lightcurve_from_fits_returns_lightcurve():
+    destination = FileUtils.get_destination(TEST_RESOURCES, "PN_source_lightcurve_raw.lc")
+
+    lightcurve = load_lightcurve_from_fits(
+        destination,
+        gtistring="GTI,STDGTI",
+        timecolumn="TIME",
+        ratecolumn="RATE",
+        ratehdu=1,
+        fracexp_limit=CONFIG.FRACEXP_LIMIT,
+    )
+
+    assert lightcurve["__sr__class__type__"] == "Lightcurve"
+    assert len(lightcurve["time"]) > 0
+    assert len(lightcurve["counts"]) > 0
 
 
 def test_gti_adapter_operations():

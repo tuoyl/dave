@@ -8,13 +8,12 @@ import model.dataset as DataSet
 import numpy as np
 from astropy.io import fits
 
-from hendrics.lcurve import lcurve_from_fits
-from hendrics.io import load_data
 from utils.stingray_compat import (
     get_gti_from_extension,
     is_cross_spectrum,
     is_event_list,
     is_lightcurve,
+    load_lightcurve_from_fits,
     load_intermediate_object,
     load_events_and_gtis,
     save_intermediate_object,
@@ -284,12 +283,15 @@ def get_lightcurve_fits_dataset_with_stingray(destination, hdulist, hduname='RAT
 
     header, header_comments = get_header(hdulist, hduname)
 
-    # Reads the lightcurve with HENDRICS
-    outfile = lcurve_from_fits(destination, gtistring=get_hdu_string_from_hdulist(gtistring, hdulist),
-                             timecolumn=column, ratecolumn=ratecolumn, ratehdu=1,
-                             fracexp_limit=CONFIG.FRACEXP_LIMIT)[0]
-
-    lcurve, events_start_time = substract_tstart_from_lcurve(load_data(outfile), time_offset)
+    lcurve = load_lightcurve_from_fits(
+        destination,
+        gtistring=get_hdu_string_from_hdulist(gtistring, hdulist),
+        timecolumn=column,
+        ratecolumn=ratecolumn,
+        ratehdu=1,
+        fracexp_limit=CONFIG.FRACEXP_LIMIT,
+    )
+    lcurve, events_start_time = substract_tstart_from_lcurve(lcurve, time_offset)
 
     dataset = DataSet.get_lightcurve_dataset_from_stingray_lcurve(lcurve, header, header_comments,
                                                                     hduname, column)
@@ -374,11 +376,15 @@ def get_stingray_object(destination, time_offset=0):
 
             elif 'RATE' in hdulist:
                 # If RATE extension found, consider the Fits as LIGHTCURVE Fits
-                # Reads the lightcurve with hendrics
-                outfile = lcurve_from_fits(destination, gtistring=get_hdu_string_from_hdulist(CONFIG.GTI_STRING, hdulist),
-                                         timecolumn=CONFIG.TIME_COLUMN, ratecolumn=None, ratehdu=1,
-                                         fracexp_limit=CONFIG.FRACEXP_LIMIT)[0]
-                return substract_tstart_from_lcurve(load_data(outfile), time_offset)
+                lcurve = load_lightcurve_from_fits(
+                    destination,
+                    gtistring=get_hdu_string_from_hdulist(CONFIG.GTI_STRING, hdulist),
+                    timecolumn=CONFIG.TIME_COLUMN,
+                    ratecolumn=None,
+                    ratehdu=1,
+                    fracexp_limit=CONFIG.FRACEXP_LIMIT,
+                )
+                return substract_tstart_from_lcurve(lcurve, time_offset)
 
             else:
                 logging.error("Unsupported FITS type!")
