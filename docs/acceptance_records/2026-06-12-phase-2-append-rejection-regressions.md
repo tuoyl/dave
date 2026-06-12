@@ -41,6 +41,6 @@ conda run -n dave-dev python tools/run_science_regression_checks.py
 
 ## Known Gaps
 
-- This slice preserves the legacy empty-string failure signal. A future Phase 3
-  contract slice can expose these failures as structured endpoint errors while
-  keeping the engine boundary deterministic.
+- This slice preserves the engine-level empty-string failure signal. A later
+  Phase 3 route contract now exposes incompatible append inputs as structured
+  endpoint errors while keeping the engine boundary deterministic.

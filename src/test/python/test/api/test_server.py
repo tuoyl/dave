@@ -22,6 +22,7 @@ from test.api.api_fixture import (
     joined_lightcurves_payload,
     lightcurve_payload,
     local_event_file,
+    local_lightcurve_file,
     lomb_scargle_payload,
     phase_lag_spectrum_payload,
     phaseogram_payload,
@@ -319,6 +320,18 @@ def test_append_file_to_dataset_returns_cached_dataset_key():
     assert DsCache.contains(cache_key)
 
     DsCache.remove(cache_key)
+
+
+def test_append_file_to_dataset_reports_incompatible_inputs():
+    client = get_test_client()
+    DsCache.clear()
+
+    response = client.post(
+        "/append_file_to_dataset",
+        json=append_file_payload(filename=local_event_file(), nextfile=local_lightcurve_file()),
+    )
+
+    assert_endpoint_error(response, "Could not append file to dataset")
 
 
 def test_get_plot_data_reports_invalid_source_file():

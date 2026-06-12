@@ -114,6 +114,9 @@ def append_file_to_dataset(filename, nextfile, target):
 
     logging.debug("append_file_to_dataset, cache_key: %s" % new_filename)
 
+    if not new_filename:
+        return common_error("Could not append file to dataset")
+
     return json.dumps(new_filename)
 
 
