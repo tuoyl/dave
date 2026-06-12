@@ -171,6 +171,16 @@ function testDefaultChecksIncludeFrontendServiceSmoke() {
 }
 
 
+function testDefaultChecksIncludeEnvironmentStartupPathErrorSmoke() {
+  var matches = SmokeRunner.DEFAULT_CHECKS.filter(function(check) {
+    return check.name === 'smoke-environment-startup-path-error';
+  });
+
+  assert.strictEqual(matches.length, 1);
+  assert.strictEqual(matches[0].script, 'electron_environment_startup_path_error_smoke.test.js');
+}
+
+
 function testDefaultChecksIncludeStartupPathErrorSmoke() {
   var matches = SmokeRunner.DEFAULT_CHECKS.filter(function(check) {
     return check.name === 'smoke-startup-path-error';
@@ -507,6 +517,7 @@ testDefaultChecksMatchPackageSmokeScripts();
 testDefaultChecksIncludePortConflictSmoke();
 testDefaultChecksIncludePythonServerShutdownSmoke();
 testDefaultChecksIncludeFrontendServiceSmoke();
+testDefaultChecksIncludeEnvironmentStartupPathErrorSmoke();
 testDefaultChecksIncludeStartupPathErrorSmoke();
 testPythonServerSmokeVerifiesShutdownPortClosure();
 testPackageTestSyntaxChecksElectronMainEntrypoint();

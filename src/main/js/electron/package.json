@@ -13,6 +13,7 @@
     "smoke-app-startup": "node test/electron_app_startup_smoke.test.js",
     "smoke-config-error": "node test/electron_config_error_smoke.test.js",
     "smoke-connection-retry-limit": "node test/electron_connection_retry_limit_smoke.test.js",
+    "smoke-environment-startup-path-error": "node test/electron_environment_startup_path_error_smoke.test.js",
     "smoke-frontend-service": "node test/electron_frontend_service_smoke.test.js",
     "smoke-log-directory-conflict": "node test/electron_log_directory_conflict_smoke.test.js",
     "list-smoke-phase4": "node test/electron_phase4_smoke.test.js --list",

@@ -38,6 +38,6 @@ git diff --check
 
 ## Known Gaps
 
-- This smoke covers missing Python startup script paths. Environment startup
-  script path errors remain covered by unit-level config validation until the
-  environment startup path is exercised by a dedicated smoke.
+- This smoke covers missing Python startup script paths. Missing environment
+  startup script paths are covered by
+  `2026-06-12-phase-4-environment-startup-path-error-smoke.md`.

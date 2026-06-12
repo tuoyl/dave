@@ -198,6 +198,7 @@ npm --prefix src/main/js/electron run smoke-preload
 npm --prefix src/main/js/electron run smoke-app-startup
 npm --prefix src/main/js/electron run smoke-config-error
 npm --prefix src/main/js/electron run smoke-connection-retry-limit
+npm --prefix src/main/js/electron run smoke-environment-startup-path-error
 npm --prefix src/main/js/electron run smoke-frontend-service
 npm --prefix src/main/js/electron run smoke-log-directory-conflict
 npm --prefix src/main/js/electron run smoke-port-conflict
@@ -271,6 +272,12 @@ try to launch the Python server.
 temporary Python startup configuration whose `python.path` points at a missing
 file. It verifies that Electron reports the configuration error through the
 splash UI before trying to spawn Python.
+
+`smoke-environment-startup-path-error` starts the real Electron app entry point
+with a temporary environment startup configuration whose `environment.path`
+points at a missing file while Python startup is disabled. It verifies that
+Electron reports the configuration error through the splash UI before trying to
+spawn the environment launcher.
 
 `smoke-connection-retry-limit` starts the real Electron app entry point with a
 temporary configuration that connects to a closed local port and sets a finite

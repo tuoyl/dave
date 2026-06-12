@@ -22,6 +22,10 @@ var DEFAULT_CHECKS = [
     script: 'electron_connection_retry_limit_smoke.test.js',
   },
   {
+    name: 'smoke-environment-startup-path-error',
+    script: 'electron_environment_startup_path_error_smoke.test.js',
+  },
+  {
     name: 'smoke-frontend-service',
     script: 'electron_frontend_service_smoke.test.js',
   },
