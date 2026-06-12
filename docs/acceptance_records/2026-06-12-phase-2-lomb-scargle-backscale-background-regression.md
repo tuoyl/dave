@@ -53,6 +53,7 @@ low-`n_ave` warnings.
 
 ## Known Gaps
 
-- This covers the shared BACKSCAL lightcurve subtraction helper through
-  Lomb-Scargle. Other workflows using the same helper inherit the casting fix,
-  but can still receive dedicated BACKSCAL regression tests in future slices.
+- The shared BACKSCAL lightcurve subtraction helper is also covered directly by
+  `2026-06-12-phase-2-lightcurve-backscale-background-regression.md`.
+  Other downstream workflows can still receive dedicated BACKSCAL regression
+  tests in future slices.

@@ -2558,6 +2558,65 @@ def test_get_lightcurve_applies_background_subtraction(tmp_path):
     DsCache.clear()
 
 
+def test_get_lightcurve_applies_backscale_background_scaling(tmp_path):
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    src_destination = write_event_file_with_backscale(
+        destination,
+        tmp_path / "source_backscale.evt",
+        backscale=2,
+    )
+    bck_destination = write_event_file_with_backscale(
+        destination,
+        tmp_path / "background_backscale.evt",
+        backscale=4,
+        step=4,
+    )
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+    baseline_opts = {"niter": 0, "lam": 1000, "p": 0.01}
+    meanflux_opts = {"niter": 0, "lam": 1000, "p": 0.01}
+
+    result = DaveEngine.get_lightcurve(
+        src_destination,
+        bck_destination,
+        "",
+        [],
+        axis,
+        16,
+        baseline_opts,
+        meanflux_opts,
+        None,
+    )
+
+    assert len(result) == 23
+    assert [sorted(item.keys()) for item in result] == [["values"]] * 23
+    assert [len(item["values"]) for item in result[:7]] == [64, 64, 64, 1, 1, 0, 0]
+    assert [len(item["values"]) for item in result[7:]] == [0] * 16
+    np.testing.assert_allclose(
+        result[0]["values"][:5],
+        [7.763644, 23.763644, 39.763644, 55.763644, 71.763644],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["values"][:10],
+        [0.90625, 0.8125, 0.59375, 0.40625, 0.71875, 1.1875, 0.8125, 1.1875, 0.90625, 0.75],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[2]["values"][:10],
+        [0.305998, 0.281409, 0.232277, 0.228819, 0.250876, 0.333172, 0.291338, 0.32464, 0.305998, 0.250876],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(result[3]["values"], [-0.236356], rtol=1e-6)
+    np.testing.assert_allclose(result[4]["values"], [1024.763644], rtol=1e-6)
+    assert len(result[22]["values"]) == 0
+
+    DsCache.clear()
+
+
 def test_get_lightcurve_populates_variance_sections():
     DsCache.clear()
     destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
