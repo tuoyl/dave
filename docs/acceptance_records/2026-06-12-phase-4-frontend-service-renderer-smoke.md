@@ -12,6 +12,8 @@
   - dataset-header GET callback reuse;
   - SSE message forwarding.
 - Added IPC bridge allowlist entries used only by the smoke.
+- A later preload bridge meta-test reads the renderer smoke main file and keeps
+  those IPC event names synchronized with the allowlist.
 - Added the smoke to `package.json`, the Phase 4 aggregate smoke runner, and
   the testing acceptance harness.
 - Did not change production frontend or backend behavior.
