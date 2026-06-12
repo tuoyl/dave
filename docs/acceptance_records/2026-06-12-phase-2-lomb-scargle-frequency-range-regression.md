@@ -47,5 +47,7 @@ cross-spectrum, and phase-lag low-`n_ave` warnings.
 
 ## Known Gaps
 
-- Future slices should still add Lomb-Scargle coverage for binning, GTI inputs,
-  and background inputs.
+- Periodogram sampling density is now covered by
+  `2026-06-12-phase-2-lomb-scargle-samples-per-peak-regression.md`.
+- Future slices should still add Lomb-Scargle coverage for GTI inputs and
+  background inputs.
