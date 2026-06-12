@@ -3,6 +3,7 @@ var fs = require('fs');
 var os = require('os');
 var path = require('path');
 var Runtime = require('../server_runtime');
+var TempDirHelpers = require('./temp_dir_helpers');
 
 
 function testGetPythonServerPort() {
@@ -101,7 +102,7 @@ function testEnsureDirectoryExistsReturnsExistingDirectory() {
       created: false,
     });
   } finally {
-    fs.rmdirSync(tempDir);
+    TempDirHelpers.removeDirectoryRecursive(tempDir);
   }
 }
 
@@ -116,9 +117,7 @@ function testEnsureDirectoryExistsCreatesNestedDirectory() {
     });
     assert.strictEqual(fs.statSync(nestedDir).isDirectory(), true);
   } finally {
-    fs.rmdirSync(nestedDir);
-    fs.rmdirSync(path.join(tempDir, 'logs'));
-    fs.rmdirSync(tempDir);
+    TempDirHelpers.removeDirectoryRecursive(tempDir);
   }
 }
 
@@ -132,8 +131,7 @@ function testEnsureDirectoryExistsRejectsFilePath() {
       Runtime.ensureDirectoryExists(filePath);
     }, /Log directory path is not a directory/);
   } finally {
-    fs.unlinkSync(filePath);
-    fs.rmdirSync(tempDir);
+    TempDirHelpers.removeDirectoryRecursive(tempDir);
   }
 }
 
