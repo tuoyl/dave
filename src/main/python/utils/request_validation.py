@@ -126,6 +126,7 @@ def require_json_field_schemas(payload, field_schemas):
         "lightcurve_variance_options": _validate_lightcurve_variance_options,
         "model_list": _validate_model_list,
         "non_empty_string": _validate_non_empty_string,
+        "non_empty_numeric_list": _validate_non_empty_numeric_list,
         "numeric_list": _validate_numeric_list,
         "numeric_pair": _validate_numeric_pair,
         "numeric_triple": _validate_numeric_triple,
@@ -192,6 +193,12 @@ def _validate_numeric_triple(value, field_name):
 def _validate_numeric_list(value, field_name):
     for index, item in enumerate(value):
         _parse_schema_float(item, "%s[%s]" % (field_name, index))
+
+
+def _validate_non_empty_numeric_list(value, field_name):
+    if not value:
+        _raise_invalid_json_field_schema(field_name, "non_empty_numeric_list")
+    _validate_numeric_list(value, field_name)
 
 
 def _validate_string_list(value, field_name):

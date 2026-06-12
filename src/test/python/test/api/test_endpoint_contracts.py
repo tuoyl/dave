@@ -207,7 +207,7 @@ def numeric_triple_field_schema_cases():
 
 def numeric_list_field_schema_cases():
     for endpoint, field, expected_schema in json_field_schema_cases():
-        if expected_schema == "numeric_list":
+        if expected_schema in {"numeric_list", "non_empty_numeric_list"}:
             yield endpoint, field, expected_schema
 
 
@@ -272,6 +272,12 @@ def non_empty_string_field_schema_cases():
             yield endpoint, field, expected_schema
 
 
+def non_empty_numeric_list_field_schema_cases():
+    for endpoint, field, expected_schema in json_field_schema_cases():
+        if expected_schema == "non_empty_numeric_list":
+            yield endpoint, field, expected_schema
+
+
 def string_list_field_schema_cases():
     for endpoint, field, expected_schema in json_field_schema_cases():
         if expected_schema == "string_list":
@@ -295,6 +301,8 @@ def invalid_schema_value(field, expected_schema):
         return [None], "%s[0]" % field, "object"
     if expected_schema == "non_empty_string":
         return "", field, expected_schema
+    if expected_schema == "non_empty_numeric_list":
+        return [], field, expected_schema
     if expected_schema == "numeric_list":
         return [0, "not-a-number"], "%s[1]" % field, "float"
     if expected_schema == "numeric_pair":
@@ -583,6 +591,20 @@ def test_json_contracts_reject_boolean_numeric_list_items(endpoint, field, expec
     response = client.post("/" + endpoint, json=payload)
 
     assert_invalid_json_schema(response, field_path, "float")
+
+
+@pytest.mark.parametrize(
+    "endpoint, field, expected_schema",
+    list(non_empty_numeric_list_field_schema_cases()),
+)
+def test_json_contracts_reject_empty_non_empty_numeric_lists(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = []
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field, expected_schema)
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(enum_field_schema_cases()))
