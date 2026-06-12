@@ -78,7 +78,7 @@ function loadServiceHarness(options) {
     eventSources: eventSources,
     getCalls: getCalls,
     logs: logs,
-    service: new context.Service('http://dave.test'),
+    service: new context.Service(opts.baseUrl || 'http://dave.test'),
     uploadProgressListeners: uploadProgressListeners,
   };
 }
@@ -99,6 +99,22 @@ function testMakeAjaxCallInvokesAjaxWithJsonAndSuccessHandler() {
   assert.strictEqual(harness.ajaxCalls[0].contentType, 'application/json;charset=UTF-8');
   assert.strictEqual(harness.ajaxCalls[0].success, success);
   assert.strictEqual(harness.ajaxCalls[0].error, error);
+}
+
+
+function testServiceNormalizesTrailingSlashInBaseUrl() {
+  var harness = loadServiceHarness({baseUrl: 'http://dave.test/'});
+  function success() {}
+
+  assert.strictEqual(harness.service.base_url, 'http://dave.test');
+
+  harness.service.make_ajax_call('get_lightcurve', {dt: 1}, success);
+  harness.service.get_dataset_header('obs.evt', success);
+  harness.service.subscribe_to_server_messages(success);
+
+  assert.strictEqual(harness.ajaxCalls[0].url, 'http://dave.test/get_lightcurve');
+  assert.strictEqual(harness.getCalls[0].url, 'http://dave.test/get_dataset_header');
+  assert.strictEqual(harness.eventSources[0].url, 'http://dave.test/subscribe');
 }
 
 
@@ -340,6 +356,7 @@ function testSubscribeForwardsEventData() {
 
 
 testMakeAjaxCallInvokesAjaxWithJsonAndSuccessHandler();
+testServiceNormalizesTrailingSlashInBaseUrl();
 testMakeAjaxCallFallsBackToSuccessHandlerForErrors();
 testMakeAjaxCallForwardsSynchronousAjaxExceptionToErrorFn();
 testUploadFormDataWiresCallbacksAndProgress();

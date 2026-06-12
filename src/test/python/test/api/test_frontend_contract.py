@@ -1414,6 +1414,13 @@ def test_frontend_service_methods_match_declared_contracts():
     assert set(get_frontend_service_methods()) == set(FRONTEND_SERVICE_METHOD_CONTRACTS)
 
 
+def test_frontend_service_constructor_normalizes_base_url():
+    service_source = get_service_source()
+
+    assert 'function normalize_service_base_url(base_url)' in service_source
+    assert 'this.base_url = normalize_service_base_url(base_url);' in service_source
+
+
 def test_frontend_service_method_endpoints_have_request_contracts():
     declared_endpoints = declared_contract_endpoints()
 

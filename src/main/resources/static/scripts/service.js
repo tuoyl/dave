@@ -1,9 +1,14 @@
 
+function normalize_service_base_url(base_url) {
+  return String(base_url).replace(/\/+$/, "");
+}
+
+
 function Service (base_url) {
 
   var thisService = this;
 
-  this.base_url = base_url;
+  this.base_url = normalize_service_base_url(base_url);
 
   this.upload_form_data = function (successFn, progressFn, errorFn, formData) {
     $.ajax({
