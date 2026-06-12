@@ -5,6 +5,38 @@ var vm = require('vm');
 
 
 var servicePath = path.join(__dirname, '../../../resources/static/scripts/service.js');
+var expectedPublicServiceMethods = [
+  'append_file_to_dataset',
+  'apply_rmf_file_to_dataset',
+  'clear_cache',
+  'get_dataset_header',
+  'get_dataset_schema',
+  'make_ajax_call',
+  'request_bootstrap_results',
+  'request_bulk_analisys',
+  'request_covariance_spectrum',
+  'request_cross_spectrum',
+  'request_divided_lightcurve_ds',
+  'request_divided_lightcurves_from_colors',
+  'request_dynamical_spectrum',
+  'request_fit_lomb_scargle_result',
+  'request_fit_powerspectrum_result',
+  'request_intermediate_files',
+  'request_joined_lightcurves',
+  'request_lightcurve',
+  'request_lomb_scargle_results',
+  'request_phase_lag_spectrum',
+  'request_phaseogram',
+  'request_plot_data',
+  'request_plot_data_from_models',
+  'request_power_density_spectrum',
+  'request_pulse_search',
+  'request_rms_spectrum',
+  'request_rms_vs_countrate',
+  'set_config',
+  'subscribe_to_server_messages',
+  'upload_form_data',
+].sort();
 
 
 function loadServiceHarness(options) {
@@ -81,6 +113,20 @@ function loadServiceHarness(options) {
     service: new context.Service(opts.baseUrl || 'http://dave.test'),
     uploadProgressListeners: uploadProgressListeners,
   };
+}
+
+
+function getPublicServiceMethods(service) {
+  return Object.keys(service).filter(function(name) {
+    return typeof service[name] === 'function';
+  }).sort();
+}
+
+
+function testPublicServiceMethodsMatchRuntimeContract() {
+  var harness = loadServiceHarness();
+
+  assert.deepStrictEqual(getPublicServiceMethods(harness.service), expectedPublicServiceMethods);
 }
 
 
@@ -447,6 +493,7 @@ function testSubscribeLogsHandlerErrors() {
 }
 
 
+testPublicServiceMethodsMatchRuntimeContract();
 testMakeAjaxCallInvokesAjaxWithJsonAndSuccessHandler();
 testServiceNormalizesTrailingSlashInBaseUrl();
 testMakeAjaxCallFallsBackToSuccessHandlerForErrors();
