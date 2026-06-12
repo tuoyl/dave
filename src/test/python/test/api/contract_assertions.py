@@ -326,10 +326,14 @@ def assert_success_response_contract(endpoint, payload):
         _assert_required_top_level_map(endpoint, payload, contract)
         for hdu_name, columns in payload.items():
             assert isinstance(hdu_name, str), "%s HDU name must be a string" % endpoint
+            assert hdu_name.strip(), "%s HDU name must not be blank" % endpoint
             assert isinstance(columns, dict), "%s.%s must be a column map" % (endpoint, hdu_name)
             for column_name, column_schema in columns.items():
                 assert isinstance(column_name, str), (
                     "%s.%s column name must be a string" % (endpoint, hdu_name)
+                )
+                assert column_name.strip(), (
+                    "%s.%s column name must not be blank" % (endpoint, hdu_name)
                 )
                 assert isinstance(column_schema, dict), (
                     "%s.%s.%s must be a schema object" % (endpoint, hdu_name, column_name)
@@ -338,6 +342,10 @@ def assert_success_response_contract(endpoint, payload):
                     for header_name, header_value in column_schema.items():
                         assert isinstance(header_name, str), (
                             "%s.%s.%s header name must be a string"
+                            % (endpoint, hdu_name, column_name)
+                        )
+                        assert header_name.strip(), (
+                            "%s.%s.%s header name must not be blank"
                             % (endpoint, hdu_name, column_name)
                         )
                         assert isinstance(header_value, str), (
@@ -369,10 +377,14 @@ def assert_success_response_contract(endpoint, payload):
         _assert_required_top_level_map(endpoint, payload, contract)
         for hdu_name, header in payload.items():
             assert isinstance(hdu_name, str), "%s HDU name must be a string" % endpoint
+            assert hdu_name.strip(), "%s HDU name must not be blank" % endpoint
             assert isinstance(header, dict), "%s.%s must be a header map" % (endpoint, hdu_name)
             for header_name in header:
                 assert isinstance(header_name, str), (
                     "%s.%s header name must be a string" % (endpoint, hdu_name)
+                )
+                assert header_name.strip(), (
+                    "%s.%s header name must not be blank" % (endpoint, hdu_name)
                 )
                 assert isinstance(header[header_name], str), (
                     "%s.%s.%s header value must be a string" % (endpoint, hdu_name, header_name)

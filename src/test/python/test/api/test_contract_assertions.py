@@ -656,6 +656,22 @@ def test_hdu_column_schema_contract_rejects_non_string_column_names():
         assert_success_response_contract("get_dataset_schema", payload)
 
 
+def test_hdu_column_schema_contract_rejects_blank_column_names():
+    payload = {
+        "EVENTS": {
+            "   ": {
+                "id": "TIME",
+                "count": 3,
+                "min_value": 0.0,
+                "max_value": 2.0,
+            },
+        },
+    }
+
+    with pytest.raises(AssertionError, match="column name must not be blank"):
+        assert_success_response_contract("get_dataset_schema", payload)
+
+
 def test_hdu_column_schema_contract_rejects_non_string_hdu_names():
     payload = {
         "EVENTS": {},
@@ -663,6 +679,16 @@ def test_hdu_column_schema_contract_rejects_non_string_hdu_names():
     }
 
     with pytest.raises(AssertionError, match="HDU name must be a string"):
+        assert_success_response_contract("get_dataset_schema", payload)
+
+
+def test_hdu_column_schema_contract_rejects_blank_hdu_names():
+    payload = {
+        "EVENTS": {},
+        "   ": {},
+    }
+
+    with pytest.raises(AssertionError, match="HDU name must not be blank"):
         assert_success_response_contract("get_dataset_schema", payload)
 
 
@@ -748,6 +774,24 @@ def test_hdu_column_schema_contract_rejects_non_string_header_metadata_values():
         assert_success_response_contract("get_dataset_schema", payload)
 
 
+def test_hdu_column_schema_contract_rejects_blank_header_metadata_names():
+    payload = {
+        "EVENTS": {
+            "HEADER": {"   ": "EVENTS"},
+            "HEADER_COMMENTS": {"EXTNAME": "extension name"},
+            "TIME": {
+                "id": "TIME",
+                "count": 3,
+                "min_value": 0.0,
+                "max_value": 2.0,
+            },
+        },
+    }
+
+    with pytest.raises(AssertionError, match="header name must not be blank"):
+        assert_success_response_contract("get_dataset_schema", payload)
+
+
 def test_hdu_column_schema_contract_allows_header_metadata_maps():
     payload = {
         "EVENTS": {
@@ -776,6 +820,17 @@ def test_hdu_header_map_contract_rejects_non_string_hdu_names():
         assert_success_response_contract("get_dataset_header", payload)
 
 
+def test_hdu_header_map_contract_rejects_blank_hdu_names():
+    payload = {
+        "EVENTS": {},
+        "GTI": {},
+        "   ": {},
+    }
+
+    with pytest.raises(AssertionError, match="HDU name must not be blank"):
+        assert_success_response_contract("get_dataset_header", payload)
+
+
 def test_hdu_header_map_contract_rejects_non_string_header_names():
     payload = {
         "EVENTS": {
@@ -785,6 +840,18 @@ def test_hdu_header_map_contract_rejects_non_string_header_names():
     }
 
     with pytest.raises(AssertionError, match="header name must be a string"):
+        assert_success_response_contract("get_dataset_header", payload)
+
+
+def test_hdu_header_map_contract_rejects_blank_header_names():
+    payload = {
+        "EVENTS": {
+            "   ": "value",
+        },
+        "GTI": {},
+    }
+
+    with pytest.raises(AssertionError, match="header name must not be blank"):
         assert_success_response_contract("get_dataset_header", payload)
 
 
