@@ -193,3 +193,60 @@ def test_get_bootstrap_results_returns_finite_parameter_and_power_errors():
     assert np.all(power_errors >= 0)
 
     DsCache.clear()
+
+
+def test_get_rms_spectrum_returns_rmf_enriched_energy_bands(tmp_path):
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    rmf_destination = write_minimal_rmf_file(tmp_path / "minimal.rmf")
+    DaveEngine.apply_rmf_file_to_dataset(destination, rmf_destination, "PHA")
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+
+    result = DaveEngine.get_rms_spectrum(
+        destination,
+        "",
+        "",
+        [],
+        axis,
+        16,
+        1,
+        128,
+        "frac",
+        "Avg",
+        0,
+        [0.001, 0.02],
+        [0, 1024],
+        4,
+        0,
+    )
+
+    assert len(result) == 6
+    assert [sorted(item.keys()) for item in result] == [
+        ["values"],
+        ["error_values", "values"],
+        ["values"],
+        ["values"],
+        ["values"],
+        ["values"],
+    ]
+    np.testing.assert_allclose(result[0]["values"], [128.0, 384.0, 640.0, 896.0])
+    np.testing.assert_allclose(
+        result[1]["values"],
+        [0.308363, 0.359458, 0.310411, 0.372943],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["error_values"],
+        [0.045118, 0.052207, 0.041511, 0.053571],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(result[2]["values"], [1023.351532], rtol=1e-6)
+    assert len(result[3]["values"]) == 0
+    np.testing.assert_allclose(result[4]["values"], [0.001, 0.02])
+    assert np.isfinite(result[5]["values"])
+    assert result[5]["values"] > 0
+
+    DsCache.clear()

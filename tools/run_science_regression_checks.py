@@ -132,8 +132,11 @@ SCIENCE_WORKFLOW_COVERAGE: Tuple[WorkflowCoverage, ...] = (
     ),
     WorkflowCoverage(
         "RMS spectrum",
-        ("src/test/python/test/api/test_server.py",),
-        "Current coverage is API-contract level; deeper L4 numeric tests remain future work.",
+        (
+            "src/test/python/test/utils/test_dave_engine.py",
+            "src/test/python/test/api/test_server.py",
+        ),
+        "Engine RMF-enriched energy-band numeric checks and API route contracts.",
     ),
     WorkflowCoverage(
         "Lomb-Scargle",
