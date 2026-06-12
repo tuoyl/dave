@@ -188,6 +188,43 @@ def test_upload_route_stores_file_and_returns_uploaded_filenames(tmp_path, monke
         assert session["uploaded_filenames"] == ["uploaded.txt"]
 
 
+def test_upload_route_uses_validated_form_files(monkeypatch):
+    client = get_test_client()
+    uploaded_files = object()
+    calls = []
+
+    class ValidatedFiles(object):
+        def getlist(self, key):
+            calls.append(("getlist", key))
+            return uploaded_files
+
+    def require_form_files(endpoint_name):
+        calls.append(("require", endpoint_name))
+        return ValidatedFiles()
+
+    def upload(files, uploads_target):
+        calls.append(("upload", files, uploads_target))
+        return '["validated.txt"]'
+
+    monkeypatch.setattr(server, "require_route_form_files", require_form_files)
+    monkeypatch.setattr(server.DaveEndpoint, "upload", upload)
+    monkeypatch.setattr(server, "UPLOADS_TARGET", "validated-target")
+
+    response = client.post(
+        "/upload",
+        data={"file": (BytesIO(b"TIME RATE\n1 2\n"), "request-file.txt")},
+        content_type="multipart/form-data",
+    )
+
+    assert response.status_code == 200
+    assert json.loads(response.get_data(as_text=True)) == ["validated.txt"]
+    assert calls == [
+        ("require", "upload"),
+        ("getlist", "file"),
+        ("upload", uploaded_files, "validated-target"),
+    ]
+
+
 def test_set_config_route_updates_server_config_and_returns_summary(monkeypatch):
     client = get_test_client()
     config_attrs = (

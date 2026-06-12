@@ -153,8 +153,8 @@ def require_route_json_null():
 # Routes methods
 @app.route('/upload', methods=['GET', 'POST'])
 def upload():
-    require_route_form_files('upload')
-    return DaveEndpoint.upload(request.files.getlist("file"), UPLOADS_TARGET)
+    files = require_route_form_files('upload')
+    return DaveEndpoint.upload(files.getlist("file"), UPLOADS_TARGET)
 
 
 @app.route('/set_config', methods=['POST'])
