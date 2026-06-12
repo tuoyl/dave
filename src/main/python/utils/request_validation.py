@@ -494,11 +494,15 @@ def _validate_model_prior_alignment(payload):
 
 
 def _validate_sampling_params(value, field_name):
+    parsed_params = {}
     for param_name in ("nwalkers", "niter", "burnin", "threads", "nsamples"):
         param_path = "%s.%s" % (field_name, param_name)
         if param_name not in value:
             _raise_invalid_json_field_schema(param_path, "sampling_param")
-        _parse_positive_schema_int(value[param_name], param_path)
+        parsed_params[param_name] = _parse_positive_schema_int(value[param_name], param_path)
+
+    if parsed_params["burnin"] >= parsed_params["niter"]:
+        _raise_invalid_json_field_schema("%s.burnin" % field_name, "sampling_burnin")
 
 
 def _validate_server_config(value, field_name):

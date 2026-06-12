@@ -1432,6 +1432,25 @@ def test_json_contracts_reject_negative_sampling_param_values(endpoint, field, e
     assert_invalid_json_schema(response, field_path, "positive_integer")
 
 
+@pytest.mark.parametrize("endpoint, field, expected_schema", list(sampling_params_field_schema_cases()))
+def test_json_contracts_reject_sampling_burnin_that_is_not_smaller_than_niter(
+        endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = {
+        "nwalkers": 250,
+        "niter": 50,
+        "burnin": 50,
+        "threads": 1,
+        "nsamples": 500,
+    }
+    field_path = "%s.burnin" % field
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field_path, "sampling_burnin")
+
+
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(server_config_field_schema_cases()))
 def test_json_contracts_reject_invalid_server_config_boolean_values(endpoint, field, expected_schema):
     client = get_test_client()

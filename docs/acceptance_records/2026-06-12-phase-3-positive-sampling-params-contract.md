@@ -37,6 +37,6 @@ Result:
 
 ## Known Gaps
 
-- The contract enforces positivity only. It does not yet enforce upper bounds
-  from the frontend controls or relationships such as burn-in being smaller
-  than the iteration count.
+- Burn-in versus iteration-count relationship validation is now covered by
+  `2026-06-12-phase-3-sampling-burnin-relationship-contract.md`.
+- The contract still does not enforce upper bounds from the frontend controls.
