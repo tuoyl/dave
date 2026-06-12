@@ -47,5 +47,4 @@ simulation, and low-`n_ave` phase-lag/cross-spectrum warnings.
 ## Known Gaps
 
 - Explicit variance options and background subtraction are now covered
-  separately. Future slices should add Light curve generation coverage for FITS
-  lightcurve inputs.
+  separately. FITS lightcurve input is now covered separately.

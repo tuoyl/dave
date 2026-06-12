@@ -48,5 +48,4 @@ low-`n_ave` phase-lag/cross-spectrum warnings.
 
 ## Known Gaps
 
-- Future slices should add Light curve generation coverage for FITS lightcurve
-  inputs.
+- FITS lightcurve input is now covered separately.

@@ -60,5 +60,4 @@ RMS-vs-countrate covariance, and phase-lag low-`n_ave` warnings.
   with baseline and mean-flux enabled. Filtered event input is now covered
   separately. External GTI input is now covered separately. Explicit variance
   options are now covered separately. Background subtraction is now covered
-  separately. Future slices should add engine coverage for FITS lightcurve
-  inputs.
+  separately. FITS lightcurve input is now covered separately.

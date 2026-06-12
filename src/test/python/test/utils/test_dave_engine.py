@@ -2509,6 +2509,62 @@ def test_get_lightcurve_populates_variance_sections():
     DsCache.clear()
 
 
+def test_get_lightcurve_reads_fits_lightcurve_input():
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "Test_Input_2.lc")
+    axis = [
+        {"table": "RATE", "column": "TIME"},
+        {"table": "RATE", "column": "RATE"},
+    ]
+    baseline_opts = {"niter": 0, "lam": 1000, "p": 0.01}
+    meanflux_opts = {"niter": 0, "lam": 1000, "p": 0.01}
+
+    result = DaveEngine.get_lightcurve(
+        destination,
+        "",
+        "",
+        [],
+        axis,
+        16,
+        baseline_opts,
+        meanflux_opts,
+        None,
+    )
+
+    assert len(result) == 23
+    assert [sorted(item.keys()) for item in result] == [["values"]] * 23
+    assert [len(item["values"]) for item in result[:7]] == [10451, 10451, 10451, 3, 3, 0, 0]
+    assert [len(item["values"]) for item in result[7:22]] == [0] * 15
+    np.testing.assert_allclose(
+        result[0]["values"][:8],
+        [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["values"][:8],
+        [3830.0, 3791.0, 3681.0, 3605.0, 3815.0, 3785.0, 3733.0, 3889.0],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[2]["values"][:8],
+        [61.886994, 61.571097, 60.671245, 60.041652, 61.765686, 61.522354, 61.098281, 62.361847],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[3]["values"],
+        [0.5, 5594.5, 11294.5],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[4]["values"],
+        [3434.5, 9134.5, 14771.5],
+        rtol=1e-6,
+    )
+    assert result[22]["values"] == ["@WARN@Overriden Bin Size: 1.0"]
+
+    DsCache.clear()
+
+
 def test_get_power_density_spectrum_returns_frequency_power_grid():
     DsCache.clear()
     destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")

@@ -49,5 +49,4 @@ phase-lag/cross-spectrum warnings.
 
 ## Known Gaps
 
-- Background subtraction is now covered separately. Future slices should add
-  Light curve generation coverage for FITS lightcurve inputs.
+- Background subtraction and FITS lightcurve input are now covered separately.
