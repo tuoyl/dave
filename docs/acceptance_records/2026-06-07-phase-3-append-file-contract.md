@@ -53,5 +53,5 @@ Results:
 - This slice appends the same event fixture to itself to verify response and
   cache behavior. Distinct shifted event-file append behavior is now covered by
   `2026-06-12-phase-2-append-shifted-event-regression.md`. Incompatible types
-  and light curve bin-size mismatches remain future append-file regression
-  slices.
+  and light curve bin-size mismatches are now covered by
+  `2026-06-12-phase-2-append-rejection-regressions.md`.

@@ -56,5 +56,7 @@ simulation warnings.
 
 ## Known Gaps
 
-- Phase-lag still has adapter and API-route coverage but does not yet have a
-  direct engine-level numeric regression.
+- Phase-lag direct engine-level numeric coverage is now tracked in
+  `2026-06-12-phase-2-phase-lag-engine-regression.md`; follow-on frequency
+  range, segment-size, external-GTI, and background no-op phase-lag regressions
+  are recorded in their dedicated Phase 2 acceptance records.
