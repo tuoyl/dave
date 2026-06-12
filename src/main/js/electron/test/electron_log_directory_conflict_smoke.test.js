@@ -4,6 +4,7 @@ var os = require('os');
 var path = require('path');
 
 var ElectronTestEnv = require('./electron_test_env');
+var TempDirHelpers = require('./temp_dir_helpers');
 
 
 var electronBin = require('electron');
@@ -41,9 +42,7 @@ function writeSmokeConfig() {
 
 function cleanup() {
   try {
-    fs.unlinkSync(configPath);
-    fs.unlinkSync(logDirectoryPath);
-    fs.rmdirSync(tempDir);
+    TempDirHelpers.removeDirectoryRecursive(tempDir);
   } catch (ex) {
     output += 'Cleanup failed: ' + ex + '\n';
   }
