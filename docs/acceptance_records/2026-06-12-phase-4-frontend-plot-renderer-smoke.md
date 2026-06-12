@@ -6,11 +6,11 @@ Date: 2026-06-12
 
 - Added `smoke-frontend-plot` as a Phase 4 smoke check.
 - The smoke launches Electron with a hidden `BrowserWindow`, loads the legacy
-  `config.js`, `plotter.js`, `plot.js`, `plotWithSettings.js`, `lcPlot.js`,
-  `pdsPlot.js`, `freqRangePlot.js`, `dynSpPlot.js`, `phPlot.js`,
-  `profilePlot.js`, `confidencePlot.js`, and `pulseSearchPlot.js` scripts in
-  the renderer, and injects controlled jQuery, Plotly-adjacent, logging, and
-  tab lookup globals.
+  `common.js`, `config.js`, `plotter.js`, `plot.js`, `plotWithSettings.js`,
+  `lcPlot.js`, `pdsPlot.js`, `freqRangePlot.js`, `timingPlot.js`,
+  `pgPlot.js`, `dynSpPlot.js`, `phPlot.js`, `agnPlot.js`, `profilePlot.js`,
+  `confidencePlot.js`, and `pulseSearchPlot.js` scripts in the renderer, and
+  injects controlled jQuery, Plotly-adjacent, logging, and tab lookup globals.
 - Verifies representative `Plot.getPlotlyConfig` behavior for:
   - 2D scatter/line payload generation with error bars;
   - log-axis preparation;
@@ -30,6 +30,12 @@ Date: 2026-06-12
   - `DynSpPlot` 2D heatmap z-matrix generation and 3D log-axis surface
     payload generation;
   - `PhPlot` phaseogram heatmap payload generation and guide-line overlays.
+- Expanded the smoke to cover additional legacy timing visualization payloads:
+  - `TimingPlot` error-bar propagation and GTI shape payload generation;
+  - `PgPlot` default frequency range calculation and axis-filter propagation
+    decisions;
+  - `AgnPlot` multi-panel long-term variability trace and y-axis payload
+    generation.
 - Added the smoke to `package.json`, the Phase 4 aggregate smoke runner, preload
   IPC allowlist synchronization, and the testing acceptance harness.
 - Did not change production frontend or backend behavior.

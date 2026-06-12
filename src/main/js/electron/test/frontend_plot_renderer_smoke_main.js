@@ -14,6 +14,7 @@ var app = electron.app;
 var BrowserWindow = electron.BrowserWindow;
 var ipcMain = electron.ipcMain;
 var scriptRoot = path.join(__dirname, '..', '..', '..', 'resources', 'static', 'scripts');
+var commonSource = fs.readFileSync(path.join(scriptRoot, 'common.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
 var configSource = fs.readFileSync(path.join(scriptRoot, 'config.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
 var plotterSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'plotter.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
 var plotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'plot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
@@ -21,8 +22,11 @@ var plotWithSettingsSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'plo
 var lcPlotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'lcPlot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
 var pdsPlotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'pdsPlot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
 var freqRangePlotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'freqRangePlot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
+var timingPlotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'timingPlot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
+var pgPlotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'pgPlot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
 var dynSpPlotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'dynSpPlot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
 var phPlotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'phPlot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
+var agnPlotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'agnPlot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
 var profilePlotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'profilePlot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
 var confidencePlotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'confidencePlot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
 var pulseSearchPlotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'pulseSearchPlot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
@@ -252,6 +256,23 @@ function rendererAssertionsScript() {
     '    ]);',
     '    assert(freqConfig.layout.shapes.length === 2, "frequency-range exclusion shape drifted");',
     '    assert(freqConfig.layout.shapes[0].x1 === 1.5, "frequency-range lower exclusion drifted");',
+    '    var timingPlot = new TimingPlot("timing", makeSubclassConfig("2d"), null, null, function() {}, null, "", false);',
+    '    var timingConfig = timingPlot.getPlotlyConfig([',
+    '      {values: [0, 1, 2]},',
+    '      {values: [5, 6, 7]},',
+    '      {values: [0.5, 0.5, 0.5]},',
+    '      {values: [0.25]},',
+    '      {values: [0.75]}',
+    '    ]);',
+    '    assert(timingConfig.data[0].error_y.array[2] === 0.5, "timing y-error drifted");',
+    '    assert(timingConfig.layout.shapes.length === 1, "timing GTI shape drifted");',
+    '    var pgConfigObject = makeSubclassConfig("2d");',
+    '    var pgPlot = new PgPlot("periodogram", pgConfigObject, null, null, null, null, "", false);',
+    '    pgPlot.data = [{values: [0.1, 0.2, 0.4]}, {values: [3, 2, 1]}, {values: [9]}, {values: []}];',
+    '    var pgRange = pgPlot.getDefaultFreqRange();',
+    '    assert(pgRange[0] === 0.1 && pgRange[1] === 0.4, "periodogram default frequency range drifted");',
+    '    assert(pgPlot.mustPropagateAxisFilter(0) === true, "periodogram x-axis propagation drifted");',
+    '    assert(pgPlot.mustPropagateAxisFilter(1) === false, "periodogram y-axis propagation drifted");',
     '    var dynConfigObject = makeSubclassConfig("2d");',
     '    var dynPlot = new DynSpPlot("dyn", dynConfigObject, null, null, null, null, "", false);',
     '    dynPlot.plotConfig.plotStyle = "2d";',
@@ -283,6 +304,24 @@ function rendererAssertionsScript() {
     '    assert(phaseConfig.data[0].type === "heatmap", "phaseogram heatmap type drifted");',
     '    assert(phaseConfig.data.length === 6, "phaseogram guide-line count drifted");',
     '    assert(phaseConfig.layout.xaxis.range[1] === 2.0, "phaseogram line x-range drifted");',
+    '    var agnConfigObject = makeSubclassConfig("2d");',
+    '    var agnPlot = new AgnPlot("agn", agnConfigObject, null, null, null, null, "", false);',
+    '    agnPlot.setLegendText = function(text) { this.legendText = text; };',
+    '    var agnData = [];',
+    '    for (var agnIndex = 0; agnIndex < 23; agnIndex += 1) {',
+    '      agnData.push({values: [agnIndex + 1, agnIndex + 2], error_values: [0.1, 0.2]});',
+    '    }',
+    '    agnData[0].values = [0, 1];',
+    '    agnData[1].values = [10, 11];',
+    '    agnData[2].values = [0.5, 0.5];',
+    '    agnData[3].values = [0.25];',
+    '    agnData[4].values = [0.75];',
+    '    agnData[22].values = [""];',
+    '    var agnConfig = agnPlot.getPlotlyConfig(agnData);',
+    '    assert(agnConfig.data.length === 8, "AGN multi-panel trace count drifted");',
+    '    assert(agnConfig.data[0].yaxis === "y5", "AGN variability y-axis assignment drifted");',
+    '    assert(agnConfig.data[5].yaxis === "y6", "AGN lightcurve y-axis assignment drifted");',
+    '    assert(agnConfig.layout.yaxis6.title === agnPlot.axisLabels[5], "AGN lightcurve axis label drifted");',
     '    window.daveElectron.send("frontend-plot-smoke-ok");',
     '  } catch (ex) {',
     '    console.error(ex && ex.stack ? ex.stack : String(ex));',
@@ -324,6 +363,7 @@ function createSmokeWindow() {
     'data:text/html;charset=utf-8,' + encodeURIComponent(
       '<!doctype html><html><body>' +
       '<script>' + rendererHarnessScript() + '</script>' +
+      '<script>' + commonSource + '</script>' +
       '<script>' + configSource + '</script>' +
       '<script>' + plotterSource + '</script>' +
       '<script>' + plotSource + '</script>' +
@@ -331,8 +371,11 @@ function createSmokeWindow() {
       '<script>' + lcPlotSource + '</script>' +
       '<script>' + pdsPlotSource + '</script>' +
       '<script>' + freqRangePlotSource + '</script>' +
+      '<script>' + timingPlotSource + '</script>' +
+      '<script>' + pgPlotSource + '</script>' +
       '<script>' + dynSpPlotSource + '</script>' +
       '<script>' + phPlotSource + '</script>' +
+      '<script>' + agnPlotSource + '</script>' +
       '<script>' + profilePlotSource + '</script>' +
       '<script>' + confidencePlotSource + '</script>' +
       '<script>' + pulseSearchPlotSource + '</script>' +
