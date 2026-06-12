@@ -51,6 +51,7 @@ def _assert_series_payload(endpoint, payload, contract):
     rectangular_numeric_matrix_series = set(contract.get("rectangular_numeric_matrix_series", ()))
     matrix_row_counts = contract.get("matrix_row_counts", {})
     matrix_dimensions = contract.get("matrix_dimensions", {})
+    numeric_value_object_dimensions = contract.get("numeric_value_object_dimensions", {})
     series_length_relations = contract.get("series_length_relations", ())
     strictly_increasing_series = set(contract.get("strictly_increasing_series", ()))
     numeric_value_object_series = set(contract.get("numeric_value_object_series", ()))
@@ -58,6 +59,7 @@ def _assert_series_payload(endpoint, payload, contract):
     string_series = set(contract.get("string_series", ()))
     series_lengths = {}
     matrix_shapes = {}
+    numeric_value_object_row_lengths = {}
 
     assert isinstance(payload, list), "%s response must be a series list" % endpoint
     assert len(payload) == len(series), (
@@ -120,6 +122,9 @@ def _assert_series_payload(endpoint, payload, contract):
                     and all(_is_finite_number(value) for value in row["values"])
                     for row in item["values"]
                 ), "%s series %s values must be finite numeric value objects" % (endpoint, index)
+                numeric_value_object_row_lengths[series_name] = [
+                    len(row["values"]) for row in item["values"]
+                ]
             if series_name in parameter_error_object_series:
                 assert all(
                     isinstance(row, dict)
@@ -181,6 +186,13 @@ def _assert_series_payload(endpoint, payload, contract):
             "%s matrix %s column count must match %s length"
             % (endpoint, matrix_series, dimensions["columns"])
         )
+    for value_object_series, dimensions in numeric_value_object_dimensions.items():
+        expected_columns = series_lengths[dimensions["columns"]]
+        for row_index, actual_columns in enumerate(numeric_value_object_row_lengths[value_object_series]):
+            assert actual_columns == expected_columns, (
+                "%s value object %s row %s column count must match %s length"
+                % (endpoint, value_object_series, row_index, dimensions["columns"])
+            )
 
 
 def _assert_fit_result(endpoint, payload, contract):

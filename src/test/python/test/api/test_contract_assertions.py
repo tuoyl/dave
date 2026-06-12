@@ -380,6 +380,21 @@ def test_series_list_contract_rejects_boolean_declared_numeric_value_objects():
         assert_success_response_contract("get_dynamical_spectrum", payload)
 
 
+def test_series_list_contract_rejects_declared_numeric_value_object_dimension_drift():
+    payload = [
+        {"values": [0.1, 0.2]},
+        {"values": [{"values": [1.0, 2.0]}, {"values": [3.0]}]},
+        {"values": [1.0, 2.0]},
+        {"values": [1024.0]},
+        {"values": [""]},
+    ]
+
+    with pytest.raises(
+            AssertionError,
+            match="value object power_by_time row 1 column count must match frequency length"):
+        assert_success_response_contract("get_dynamical_spectrum", payload)
+
+
 def test_series_list_contract_rejects_numeric_value_object_series_error_values():
     payload = [
         {"values": []},

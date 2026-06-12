@@ -809,6 +809,7 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "strictly_increasing_series": ("frequency", "time"),
         "series_length_relations": (("power_by_time", "time", 0),),
         "numeric_value_object_series": ("power_by_time",),
+        "numeric_value_object_dimensions": {"power_by_time": {"columns": "frequency"}},
         "string_series": ("warnings",),
     },
     "get_lomb_scargle_results": {

@@ -53,6 +53,7 @@ conda run -n dave-dev python tools/run_api_contract_checks.py
 ## Known Gaps
 
 - Nested row lengths inside `numeric_value_object_series`, such as dynamical
-  spectrum `power_by_time` rows versus `frequency`, are not yet expressed.
+  spectrum `power_by_time` rows versus `frequency`, are covered by
+  `2026-06-12-phase-3-numeric-value-object-dimension-contract.md`.
 - Non-rectangular matrix-like series in cross-spectrum responses still need a
   separate contract shape before their internal dimensions can be locked down.
