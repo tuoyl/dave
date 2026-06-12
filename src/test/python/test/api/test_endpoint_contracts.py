@@ -177,6 +177,26 @@ def series_shape_groups(contract):
     )
 
 
+SUCCESS_RESPONSE_NAME_FIELDS = (
+    "series",
+    "scalar_series",
+    "numeric_series",
+    "numeric_matrix_series",
+    "rectangular_numeric_matrix_series",
+    "numeric_value_object_series",
+    "parameter_error_object_series",
+    "string_series",
+    "parameter_fields",
+    "integer_parameter_fields",
+    "numeric_parameter_fields",
+    "string_parameter_fields",
+    "boolean_parameter_fields",
+    "statistics_fields",
+    "optional_statistics_fields",
+    "required_top_level",
+)
+
+
 def current_api_success_test_endpoints():
     test_server_path = os.path.join(os.path.dirname(__file__), "test_server.py")
     with open(test_server_path) as test_server_file:
@@ -1560,6 +1580,14 @@ def test_success_response_contracts_belong_to_declared_endpoints():
             assert contract["initial_comment"].strip()
             assert contract["initial_comment"].startswith(":")
             assert "\n" not in contract["initial_comment"]
+
+
+def test_success_response_contract_name_metadata_is_nonblank():
+    for endpoint, contract in SUCCESS_RESPONSE_CONTRACTS.items():
+        for field in SUCCESS_RESPONSE_NAME_FIELDS:
+            for item in contract.get(field, ()):
+                assert isinstance(item, str), "%s %s item must be a string" % (endpoint, field)
+                assert item.strip(), "%s %s item must not be blank" % (endpoint, field)
 
 
 def test_fit_result_parameter_field_type_groups_are_complete_and_disjoint():
