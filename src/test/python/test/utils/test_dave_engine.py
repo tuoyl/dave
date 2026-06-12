@@ -2369,6 +2369,93 @@ def test_get_lightcurve_uses_external_gti_ranges():
     DsCache.clear()
 
 
+def test_get_lightcurve_populates_variance_sections():
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+    baseline_opts = {"niter": 0, "lam": 1000, "p": 0.01}
+    meanflux_opts = {"niter": 0, "lam": 1000, "p": 0.01}
+    variance_opts = {"min_counts": 50, "min_bins": 2, "mean_count": 2}
+
+    result = DaveEngine.get_lightcurve(
+        destination,
+        "",
+        "",
+        [],
+        axis,
+        16,
+        baseline_opts,
+        meanflux_opts,
+        variance_opts,
+    )
+
+    assert len(result) == 23
+    assert [sorted(item.keys()) for item in result] == [["values"]] * 23
+    assert [len(item["values"]) for item in result[:7]] == [64, 64, 64, 1, 1, 0, 0]
+    assert [len(item["values"]) for item in result[7:22]] == [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        8,
+        8,
+        16,
+        16,
+        8,
+        8,
+        8,
+        16,
+        12,
+    ]
+    assert len(result[22]["values"]) == 0
+    np.testing.assert_allclose(
+        result[7]["values"][:5],
+        [39.763644, 103.763644, 167.763644, 231.763644, 295.763644],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(result[8]["values"][:5], [40.0] * 5)
+    np.testing.assert_allclose(
+        result[9]["values"][:5],
+        [13.0, 17.75, 16.5, 14.75, 17.0],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[10]["values"][:5],
+        [3.674235, 4.023369, 2.692582, 1.920286, 1.870829],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[11]["values"][:5],
+        [-3.50562, -6.180609, -13.731418, -15.330337, -18.051],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(result[12]["values"][:5], [0.0] * 5)
+    np.testing.assert_allclose(
+        result[13]["values"][:5],
+        [-4.843114, -14.530877, -15.813101, -14.204143, -11.47427],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(result[15]["values"][:5], [0.0] * 5)
+    np.testing.assert_allclose(
+        result[19]["values"][:5],
+        [71.763644, 199.763644, 327.763644, 455.763644, 583.763644],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(result[20]["values"][:5], [80.0] * 5)
+    np.testing.assert_allclose(
+        result[21]["values"][:5],
+        [-11.101236, -13.682664, -8.519807, -11.101236, -15.440374],
+        rtol=1e-6,
+    )
+
+    DsCache.clear()
+
+
 def test_get_power_density_spectrum_returns_frequency_power_grid():
     DsCache.clear()
     destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")

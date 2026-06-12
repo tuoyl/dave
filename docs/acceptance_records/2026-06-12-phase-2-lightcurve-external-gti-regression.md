@@ -47,4 +47,5 @@ simulation, and low-`n_ave` phase-lag/cross-spectrum warnings.
 ## Known Gaps
 
 - Future slices should add Light curve generation coverage for background
-  subtraction, explicit variance options, and FITS lightcurve inputs.
+  subtraction and FITS lightcurve inputs. Explicit variance options are now
+  covered separately.
