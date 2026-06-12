@@ -388,6 +388,30 @@ EXPECTED_AGN_VARIANCE_PAYLOAD_TOKENS = (
     "currentObj.agnPlot.onDatasetValuesChanged(currentObj.outputPanel.getFilters());",
 )
 
+EXPECTED_AGN_VARIANCE_SELECTOR_TOKENS = (
+    "'<div class=\"variance\">'",
+    "'Long-Term variability parameters:'",
+    "class=\"inputMinPhotons\"",
+    "' + this.variance_opts.min_counts.default + '",
+    "' + this.variance_opts.min_counts.min + '-' + this.variance_opts.min_counts.max + '",
+    "class=\"inputMinBins\"",
+    "' + this.variance_opts.min_bins.default + '",
+    "' + this.variance_opts.min_bins.min + '-' + this.variance_opts.min_bins.max + '",
+    "class=\"inputMeanCount\"",
+    "' + this.variance_opts.mean_count.default + '",
+    "' + this.variance_opts.mean_count.min + '-' + this.variance_opts.mean_count.max + '",
+    "$variance.find(\"input\").on('change', this.onVarianceValuesChanged);",
+)
+
+EXPECTED_AGN_VARIANCE_RESTORE_TOKENS = (
+    "var val = Math.floor(Math.sqrt((projectConfig.totalDuration / projectConfig.binSize) / 10));",
+    "this.toolPanel.$html.find(\".inputMinPhotons\").val(val);",
+    "this.toolPanel.$html.find(\".inputMinBins\").val(val);",
+    "this.toolPanel.$html.find(\".inputMeanCount\").val(val);",
+    "this.updateDefaultsFromProjectConfig(this.projectConfig);",
+    "this.projectConfig.updateFromProjectConfigs([projectConfig]);",
+)
+
 EXPECTED_FILE_SELECTOR_UPLOAD_TOKENS = (
     "var formData = new FormData(currentObj.$html.find('form')[0]);",
     "currentObj.uploadFn(function (response) {",
@@ -994,6 +1018,21 @@ def test_agn_panel_variance_controls_update_request_payload():
 
     for token in EXPECTED_AGN_VARIANCE_PAYLOAD_TOKENS:
         assert_js_contains(method_body, token)
+
+
+def test_agn_panel_variance_selector_preserves_payload_control_inputs():
+    method_body = get_agn_tab_panel_method_body("getVarianceSelector")
+
+    for token in EXPECTED_AGN_VARIANCE_SELECTOR_TOKENS:
+        assert_js_contains(method_body, token)
+
+
+def test_agn_panel_restores_variance_defaults_from_project_duration():
+    update_defaults_body = get_agn_tab_panel_method_body("updateDefaultsFromProjectConfig")
+    constructor_body = get_agn_tab_panel_source()
+
+    for token in EXPECTED_AGN_VARIANCE_RESTORE_TOKENS:
+        assert_js_contains(update_defaults_body + constructor_body, token)
 
 
 def test_file_selector_preserves_upload_and_local_file_payload_paths():
