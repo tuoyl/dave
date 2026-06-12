@@ -131,6 +131,53 @@ function testMakeAjaxCallFallsBackToSuccessHandlerForErrors() {
 }
 
 
+function testMakeAjaxCallLogsRequestPayload() {
+  var harness = loadServiceHarness();
+  var payload = {filename: 'obs.evt', dt: 1};
+  function success() {}
+
+  harness.service.make_ajax_call('get_lightcurve', payload, success);
+
+  assert.strictEqual(
+    harness.logs[harness.logs.length - 1],
+    'get_lightcurve ,data: ' + JSON.stringify(payload)
+  );
+}
+
+
+function testMakeAjaxCallLogsXValuesPayloadSummary() {
+  var harness = loadServiceHarness();
+  var payload = {
+    x_values: [1, 2, 3],
+    models: [{type: 'Const'}],
+    estimated: true,
+  };
+  function success() {}
+
+  harness.service.make_ajax_call('get_plot_data_from_models', payload, success);
+
+  assert.strictEqual(
+    harness.logs[harness.logs.length - 1],
+    'get_plot_data_from_models ,data: ' + JSON.stringify({
+      x_values: 3,
+      models: payload.models,
+      estimated: true,
+    })
+  );
+}
+
+
+function testMakeAjaxCallDoesNotLogNullPayload() {
+  var harness = loadServiceHarness();
+  var initialLogCount = harness.logs.length;
+  function success() {}
+
+  harness.service.make_ajax_call('clear_cache', null, success);
+
+  assert.strictEqual(harness.logs.length, initialLogCount);
+}
+
+
 function testMakeAjaxCallForwardsSynchronousAjaxExceptionToErrorFn() {
   var ajaxError = new Error('ajax failed before request');
   var seenError = null;
@@ -358,6 +405,9 @@ function testSubscribeForwardsEventData() {
 testMakeAjaxCallInvokesAjaxWithJsonAndSuccessHandler();
 testServiceNormalizesTrailingSlashInBaseUrl();
 testMakeAjaxCallFallsBackToSuccessHandlerForErrors();
+testMakeAjaxCallLogsRequestPayload();
+testMakeAjaxCallLogsXValuesPayloadSummary();
+testMakeAjaxCallDoesNotLogNullPayload();
 testMakeAjaxCallForwardsSynchronousAjaxExceptionToErrorFn();
 testUploadFormDataWiresCallbacksAndProgress();
 testDatasetSchemaWrapperForwardsParamsOnSuccessAndErrorFnOnFailure();

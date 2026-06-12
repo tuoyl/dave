@@ -9,6 +9,21 @@ function build_service_url(base_url, endpoint) {
 }
 
 
+function format_service_log_payload(data) {
+  if (isNull(data)){
+    return data;
+  }
+  if (isNull(data.x_values)){
+    return data;
+  }
+  return {
+    x_values: data.x_values.length,
+    models: data.models,
+    estimated: data.estimated,
+  };
+}
+
+
 function Service (base_url) {
 
   var thisService = this;
@@ -70,11 +85,7 @@ function Service (base_url) {
 
   this.make_ajax_call = function (callName, data, fn, errorFn) {
     if (!isNull(data)){
-      if (isNull(data.x_values)){
-        log(callName + " ,data: " + JSON.stringify(data));
-      } else {
-        log(callName + " ,data: " + JSON.stringify({ x_values: data.x_values.length, models: data.models, estimated: data.estimated }));
-      }
+      log(callName + " ,data: " + JSON.stringify(format_service_log_payload(data)));
     }
     try {
       return $.ajax({
