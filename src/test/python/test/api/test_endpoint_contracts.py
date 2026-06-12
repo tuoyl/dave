@@ -1249,6 +1249,7 @@ def test_success_response_contracts_belong_to_declared_endpoints():
             assert contract["required_top_level"]
         if "contains" in contract:
             assert contract["contains"]
+            assert all(isinstance(item, str) and item.strip() for item in contract["contains"])
         if contract["kind"] == "fit-result":
             assert contract["series"] == ("parameters", "statistics")
             assert set(contract.get("integer_parameter_fields", ())).issubset(

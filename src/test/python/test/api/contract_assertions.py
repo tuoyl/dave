@@ -338,6 +338,7 @@ def assert_success_response_contract(endpoint, payload):
     elif kind == "plain-text":
         text = _as_text(payload)
         assert isinstance(text, str), "%s response must be text" % endpoint
+        assert text.strip(), "%s response text must not be blank" % endpoint
         for needle in contract["contains"]:
             assert needle in text, "%s response is missing %s" % (endpoint, needle)
     elif kind == "hdu-column-schema":

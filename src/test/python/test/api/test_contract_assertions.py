@@ -816,6 +816,11 @@ def test_cache_key_string_contract_rejects_blank_cache_keys():
         assert_success_response_contract("append_file_to_dataset", "   ")
 
 
+def test_plain_text_contract_rejects_blank_text():
+    with pytest.raises(AssertionError, match="response text must not be blank"):
+        assert_success_response_contract("set_config", "   ")
+
+
 def test_sse_stream_contract_rejects_incomplete_initial_comment_event():
     payload = ": connected-but-not-a-complete-event\n\n"
 
