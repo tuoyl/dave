@@ -196,6 +196,26 @@ function testBuildConnectionRetryLogMessage() {
 }
 
 
+function testBuildConnectionFailureAction() {
+  assert.deepStrictEqual(Runtime.buildConnectionFailureAction(25, null), {
+    retry: true,
+    errorMessage: null,
+  });
+  assert.deepStrictEqual(Runtime.buildConnectionFailureAction(2, 3), {
+    retry: true,
+    errorMessage: null,
+  });
+  assert.deepStrictEqual(Runtime.buildConnectionFailureAction(3, 3), {
+    retry: false,
+    errorMessage: 'Error connecting to Python Server after 3 attempts|',
+  });
+  assert.deepStrictEqual(Runtime.buildConnectionFailureAction(4, 3), {
+    retry: false,
+    errorMessage: 'Error connecting to Python Server after 4 attempts|',
+  });
+}
+
+
 function testBuildStopAction() {
   assert.strictEqual(Runtime.buildStopAction(false, false), 'ignore');
   assert.strictEqual(Runtime.buildStopAction(false, true), 'ignore');
@@ -374,6 +394,7 @@ testShouldCheckPortBeforeLaunch();
 testClassifyPortCheckResult();
 testShouldAttemptServerConnection();
 testBuildConnectionRetryLogMessage();
+testBuildConnectionFailureAction();
 testBuildStopAction();
 testSplitProcessOutputMessages();
 testParseProcessOutput();

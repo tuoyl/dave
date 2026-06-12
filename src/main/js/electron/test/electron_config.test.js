@@ -67,6 +67,7 @@ function testNormalizeConfig() {
   assert.strictEqual(config.splash_path, '/../../resources/templates/splash_page.html');
   assert.strictEqual(config.connectionRetryIntervalMs, ElectronConfig.DEFAULT_CONNECTION_RETRY_INTERVAL_MS);
   assert.strictEqual(config.httpTimeoutMs, ElectronConfig.DEFAULT_HTTP_TIMEOUT_MS);
+  assert.strictEqual(config.maxConnectionRetries, ElectronConfig.DEFAULT_MAX_CONNECTION_RETRIES);
 }
 
 
@@ -111,6 +112,28 @@ function testNormalizeConfigUsesExplicitHttpTimeout() {
   }, '/opt/dave/electron');
 
   assert.strictEqual(config.httpTimeoutMs, 2500);
+}
+
+
+function testNormalizeConfigUsesExplicitMaxConnectionRetries() {
+  var config = ElectronConfig.normalizeConfig({
+    environment: {
+      enabled: 'false',
+      path: '',
+    },
+    python: {
+      enabled: 'true',
+      command: '/opt/conda/envs/dave/bin/python',
+      path: '../../python/server.py',
+      url: 'http://localhost:5000',
+    },
+    logDebugMode: 'true',
+    logsPath: '/tmp/flaskserver.log',
+    splash_path: '/../../resources/templates/splash_page.html',
+    maxConnectionRetries: '4',
+  }, '/opt/dave/electron');
+
+  assert.strictEqual(config.maxConnectionRetries, 4);
 }
 
 
@@ -180,6 +203,7 @@ function testApplyEnvironmentOverrides() {
     DAVE_ELECTRON_LOG_PATH: '/tmp/dave-custom.log',
     DAVE_ELECTRON_RETRY_INTERVAL_MS: '1250',
     DAVE_ELECTRON_HTTP_TIMEOUT_MS: '2500',
+    DAVE_ELECTRON_MAX_CONNECTION_RETRIES: '4',
   }, baseDir);
 
   assert.strictEqual(updated.envEnabled, false);
@@ -192,10 +216,12 @@ function testApplyEnvironmentOverrides() {
   assert.strictEqual(updated.logsPath, '/tmp/dave-custom.log');
   assert.strictEqual(updated.connectionRetryIntervalMs, 1250);
   assert.strictEqual(updated.httpTimeoutMs, 2500);
+  assert.strictEqual(updated.maxConnectionRetries, 4);
   assert.strictEqual(config.envEnabled, true);
   assert.strictEqual(config.pythonCommand, '/opt/conda/envs/dave/bin/python');
   assert.strictEqual(config.connectionRetryIntervalMs, ElectronConfig.DEFAULT_CONNECTION_RETRY_INTERVAL_MS);
   assert.strictEqual(config.httpTimeoutMs, ElectronConfig.DEFAULT_HTTP_TIMEOUT_MS);
+  assert.strictEqual(config.maxConnectionRetries, ElectronConfig.DEFAULT_MAX_CONNECTION_RETRIES);
 }
 
 
@@ -292,6 +318,7 @@ function testLoadConfigFromCurrentFile() {
   assert.strictEqual(config.logDebugMode, true);
   assert.strictEqual(config.logsPath, '/tmp/flaskserver.log');
   assert.strictEqual(config.httpTimeoutMs, ElectronConfig.DEFAULT_HTTP_TIMEOUT_MS);
+  assert.strictEqual(config.maxConnectionRetries, ElectronConfig.DEFAULT_MAX_CONNECTION_RETRIES);
 }
 
 
@@ -339,12 +366,25 @@ function testLoadConfigReturnsErrorForInvalidHttpTimeoutOverride() {
 }
 
 
+function testLoadConfigReturnsErrorForInvalidMaxConnectionRetriesOverride() {
+  var baseDir = path.resolve(__dirname, '..');
+  var config = ElectronConfig.loadConfig(path.join(baseDir, 'config.js'), baseDir, {
+    DAVE_ELECTRON_MAX_CONNECTION_RETRIES: '0',
+  });
+
+  assert(config.error instanceof Error);
+  assert.ok(String(config.error).indexOf('Invalid positive integer') !== -1);
+  assert.strictEqual(config.splash_path, ElectronConfig.DEFAULT_SPLASH_PATH);
+}
+
+
 testBooleanConversion();
 testPositiveIntegerParsing();
 testRequiredStringValidation();
 testNormalizeConfig();
 testNormalizeConfigUsesExplicitConnectionRetryInterval();
 testNormalizeConfigUsesExplicitHttpTimeout();
+testNormalizeConfigUsesExplicitMaxConnectionRetries();
 testNormalizeConfigPreservesEmptyPaths();
 testGetConfigPath();
 testApplyEnvironmentOverrides();
@@ -359,5 +399,6 @@ testLoadConfigReturnsErrorForMissingFile();
 testLoadConfigReturnsErrorForInvalidPythonUrlOverride();
 testLoadConfigReturnsErrorForInvalidRetryIntervalOverride();
 testLoadConfigReturnsErrorForInvalidHttpTimeoutOverride();
+testLoadConfigReturnsErrorForInvalidMaxConnectionRetriesOverride();
 
 console.log('electron_config tests passed');

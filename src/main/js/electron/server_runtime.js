@@ -171,6 +171,20 @@ function buildConnectionRetryLogMessage(retries, retryIntervalMs) {
 }
 
 
+function buildConnectionFailureAction(failedAttempts, maxConnectionRetries) {
+  if (maxConnectionRetries == null || failedAttempts < maxConnectionRetries) {
+    return {
+      retry: true,
+      errorMessage: null,
+    };
+  }
+  return {
+    retry: false,
+    errorMessage: "Error connecting to Python Server after " + failedAttempts + " attempts|",
+  };
+}
+
+
 function buildStopAction(hasMainWindow, hasServerProcess) {
   if (!hasMainWindow) {
     return "ignore";
@@ -313,6 +327,7 @@ module.exports = {
   ALLOWED_RENDERER_FUNCTIONS: ALLOWED_RENDERER_FUNCTIONS,
   buildRendererFunctionCall: buildRendererFunctionCall,
   buildConnectionRetryLogMessage: buildConnectionRetryLogMessage,
+  buildConnectionFailureAction: buildConnectionFailureAction,
   buildLogTailPlan: buildLogTailPlan,
   buildLocalFileUrl: buildLocalFileUrl,
   buildServerUrl: buildServerUrl,

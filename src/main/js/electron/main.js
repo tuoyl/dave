@@ -15,6 +15,7 @@ var ServerRuntime = require('./server_runtime');
 let mainWindow;
 var retryInterval = ElectronConfig.DEFAULT_CONNECTION_RETRY_INTERVAL_MS;
 var httpTimeoutMs = ElectronConfig.DEFAULT_HTTP_TIMEOUT_MS;
+var maxConnectionRetries = ElectronConfig.DEFAULT_MAX_CONNECTION_RETRIES;
 var retries = 0;
 var connected = false;
 var subpy = null;
@@ -38,6 +39,7 @@ app.on('ready', function() {
     logDebugMode = mainConfig.logDebugMode;
     retryInterval = mainConfig.connectionRetryIntervalMs;
     httpTimeoutMs = mainConfig.httpTimeoutMs;
+    maxConnectionRetries = mainConfig.maxConnectionRetries;
     PYTHON_URL = mainConfig.pythonUrl;
     LOGS_PATH = ServerRuntime.expandHomePath(mainConfig.logsPath, require('os').homedir());
 
@@ -188,6 +190,12 @@ function connectToServer (){
 
         console.log('Connection error: ' + err);
         retries ++;
+        var failureAction = ServerRuntime.buildConnectionFailureAction(retries, maxConnectionRetries);
+        if (!failureAction.retry) {
+          serverConnectionAllowed = false;
+          sendErrorToWindow(failureAction.errorMessage);
+          return;
+        }
         setTimeout (function(){
                                 console.log('...');
                                 connectToServer();
