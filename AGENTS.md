@@ -71,5 +71,9 @@ prefer the aggregate Phase 4 harness:
 DAVE_PYTHON_COMMAND=/path/to/dave-python npm --prefix src/main/js/electron run smoke-phase4
 ```
 
+Use `DAVE_PHASE4_SMOKE_TIMEOUT_MS=<milliseconds>` to override the default
+`120000` ms per-check smoke timeout on slow CI hosts or when diagnosing a hung
+Electron smoke process.
+
 If the current environment cannot run tests, report the exact failure and follow
 the bootstrap plan in `docs/testing_acceptance_harness.md`.

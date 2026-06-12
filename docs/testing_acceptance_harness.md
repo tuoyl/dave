@@ -235,6 +235,13 @@ environment.
 `smoke-phase4` runs the Electron runtime check and every current Phase 4 smoke
 runner in sequence. It requires `DAVE_PYTHON_COMMAND` or `PYTHON` to point at
 the DAVE development Python because it includes `smoke-python-server`.
+Each child smoke check has a default timeout of `120000` milliseconds. Override
+it with `DAVE_PHASE4_SMOKE_TIMEOUT_MS` when a CI host is slower or when
+diagnosing a hung Electron process:
+
+```bash
+DAVE_PHASE4_SMOKE_TIMEOUT_MS=180000 DAVE_PYTHON_COMMAND=/path/to/dave-python npm --prefix src/main/js/electron run smoke-phase4
+```
 
 The frontend contract test also verifies that first-party renderer code no
 longer imports Electron APIs directly, and that the BrowserWindow is configured
@@ -375,6 +382,7 @@ node --version
 npm --prefix src/main/js/electron --version
 npm --prefix src/main/js/electron run check-node-runtime
 DAVE_PYTHON_COMMAND=/path/to/dave-python npm --prefix src/main/js/electron run smoke-phase4
+DAVE_PHASE4_SMOKE_TIMEOUT_MS=180000 DAVE_PYTHON_COMMAND=/path/to/dave-python npm --prefix src/main/js/electron run smoke-phase4
 ```
 
 If a command is not expected to pass yet, document:

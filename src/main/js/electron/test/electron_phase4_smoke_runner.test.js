@@ -5,6 +5,9 @@ var path = require('path');
 var Package = require('../package.json');
 var SmokeRunner = require('./electron_phase4_smoke_runner');
 
+var DOCS_ROOT = path.join(__dirname, '..', '..', '..', '..', '..', 'docs');
+var AGENTS_MD = path.join(__dirname, '..', '..', '..', '..', '..', 'AGENTS.md');
+
 
 function makeWriter() {
   return {
@@ -140,6 +143,21 @@ function testPackageTestSyntaxChecksElectronMainEntrypoint() {
     Package.scripts.test.indexOf('node --check main.js') !== -1,
     'npm test must syntax-check the Electron main process entrypoint'
   );
+}
+
+
+function testSmokeTimeoutOverrideIsDocumented() {
+  var testingHarness = fs.readFileSync(
+    path.join(DOCS_ROOT, 'testing_acceptance_harness.md'),
+    'utf8'
+  );
+  var agents = fs.readFileSync(AGENTS_MD, 'utf8');
+  var defaultTimeout = String(SmokeRunner.DEFAULT_SMOKE_TIMEOUT_MS);
+
+  assert.ok(testingHarness.indexOf('DAVE_PHASE4_SMOKE_TIMEOUT_MS') !== -1);
+  assert.ok(testingHarness.indexOf(defaultTimeout) !== -1);
+  assert.ok(agents.indexOf('DAVE_PHASE4_SMOKE_TIMEOUT_MS') !== -1);
+  assert.ok(agents.indexOf(defaultTimeout) !== -1);
 }
 
 
@@ -366,6 +384,7 @@ testDefaultChecksHaveUniqueNames();
 testDefaultCheckScriptsExist();
 testDefaultChecksMatchPackageSmokeScripts();
 testPackageTestSyntaxChecksElectronMainEntrypoint();
+testSmokeTimeoutOverrideIsDocumented();
 testRunSmokeChecksFailsFastWithoutPythonWhenNeeded();
 testRunSmokeChecksAllowsNonPythonSubsetWithoutPython();
 testRunSmokeChecksUsesIsolatedEnvPerCheck();
