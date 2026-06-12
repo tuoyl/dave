@@ -281,8 +281,9 @@ Electron reports the configuration error through the splash UI before trying to
 spawn the environment launcher.
 
 `smoke-frontend-plot` starts a hidden Electron renderer, loads the legacy
-`config.js`, `plotter.js`, and `plot.js` scripts with controlled jQuery and
-Plotly globals, and verifies representative Plotly configuration generation in
+plotting scripts with controlled jQuery and Plotly globals, and verifies
+representative Plotly configuration generation for the base `Plot`, selected
+`PlotWithSettings` descendants, and lightweight specialized plot subclasses in
 a real BrowserWindow renderer without starting the Python backend.
 
 `smoke-connection-retry-limit` starts the real Electron app entry point with a

@@ -17,6 +17,10 @@ var scriptRoot = path.join(__dirname, '..', '..', '..', 'resources', 'static', '
 var configSource = fs.readFileSync(path.join(scriptRoot, 'config.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
 var plotterSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'plotter.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
 var plotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'plot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
+var plotWithSettingsSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'plotWithSettings.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
+var lcPlotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'lcPlot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
+var pdsPlotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'pdsPlot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
+var freqRangePlotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'freqRangePlot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
 var profilePlotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'profilePlot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
 var confidencePlotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'confidencePlot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
 var pulseSearchPlotSource = fs.readFileSync(path.join(scriptRoot, 'plots', 'pulseSearchPlot.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
@@ -49,7 +53,7 @@ function rendererHarnessScript() {
     '  function JQueryElement(markup) {',
     '    this.markup = markup || "";',
     '    this.classes = {};',
-    '    this.children = [];',
+    '    this.childNodes = [];',
     '    this.visible = true;',
     '  }',
     '  JQueryElement.prototype.find = function() { return new JQueryElement(""); };',
@@ -57,11 +61,16 @@ function rendererHarnessScript() {
     '  JQueryElement.prototype.click = function(callback) { this.clickCallback = callback; return this; };',
     '  JQueryElement.prototype.remove = function() { this.removed = true; return this; };',
     '  JQueryElement.prototype.html = function(value) { this.htmlValue = value; return this; };',
-    '  JQueryElement.prototype.append = function(value) { this.children.push(value); return this; };',
+    '  JQueryElement.prototype.append = function(value) { this.childNodes.push(value); return this; };',
+    '  JQueryElement.prototype.prepend = function(value) { this.childNodes.unshift(value); return this; };',
     '  JQueryElement.prototype.show = function() { this.visible = true; return this; };',
     '  JQueryElement.prototype.hide = function() { this.visible = false; return this; };',
     '  JQueryElement.prototype.toggleClass = function(className) { this.classes[className] = !this.classes[className]; return this; };',
     '  JQueryElement.prototype.hasClass = function(className) { return Boolean(this.classes[className]); };',
+    '  JQueryElement.prototype.addClass = function(className) { this.classes[className] = true; return this; };',
+    '  JQueryElement.prototype.css = function(value) { this.cssValue = value; return this; };',
+    '  JQueryElement.prototype.height = function() { return 100; };',
+    '  JQueryElement.prototype.children = function() { return new JQueryElement(""); };',
     '  JQueryElement.prototype.parent = function() { return new JQueryElement(""); };',
     '  JQueryElement.prototype.dialog = function() { return this; };',
     '  JQueryElement.prototype.switchClass = function(fromClass, toClass) { delete this.classes[fromClass]; this.classes[toClass] = true; return this; };',
@@ -205,6 +214,41 @@ function rendererAssertionsScript() {
     '    assert(pulseConfig.data.length === 2, "pulse search candidate trace drifted");',
     '    assert(pulsePlot.candidateFreqs[0].freq === 2.5, "pulse search candidate frequency drifted");',
     '    assert(pulseConfig.data[1].line.color === CONFIG.PLOT_CONFIG.CANDIDATE_FREQ_COLOR, "pulse search candidate color drifted");',
+    '    var lcPlot = new LcPlot("lc", makeSubclassConfig("2d"), null, null, null, null, "", false);',
+    '    lcPlot.setLegendText = function(text) { this.legendText = text; };',
+    '    var lcConfig = lcPlot.getPlotlyConfig([',
+    '      {values: [0, 1, 8]},',
+    '      {values: [10, 11, 12]},',
+    '      {values: [1, 1, 1]},',
+    '      {values: [2]},',
+    '      {values: [3]},',
+    '      {values: [9, 9, 9]},',
+    '      {values: [10, 10, 10]}',
+    '    ]);',
+    '    assert(lcConfig.data.length === 3, "lightcurve baseline or mean-flux trace count drifted");',
+    '    assert(lcConfig.layout.shapes.length === 1, "lightcurve GTI shape drifted");',
+    '    assert(lcConfig.data[1].line.color === CONFIG.PLOT_CONFIG.BASELINE_COLOR, "lightcurve baseline color drifted");',
+    '    assert(lcConfig.data[2].line.color === CONFIG.PLOT_CONFIG.MEANFLUX_COLOR, "lightcurve mean-flux color drifted");',
+    '    var pdsConfigObject = makeSubclassConfig("2d");',
+    '    var pdsPlot = new PDSPlot("pds", pdsConfigObject, null, null, null, null, "", false);',
+    '    pdsPlot.plotConfig.norm = "frac";',
+    '    pdsPlot.plotConfig.plotType = "X*Y";',
+    '    var pdsConfig = pdsPlot.getPlotlyConfig([',
+    '      {values: [1, 2, 3]},',
+    '      {values: [4, 5, 6], error_values: [0.4, 0.5, 0.6]}',
+    '    ]);',
+    '    assert(pdsConfig.data[0].error_y.array[1] === 0.5, "PDS y-error drifted");',
+    '    assert(pdsConfig.layout.yaxis.title === "$(rms/mean)^{2}$", "PDS X*Y frac label drifted");',
+    '    var freqConfigObject = makeSubclassConfig("2d");',
+    '    var freqPlot = new FreqRangePlot("freq", freqConfigObject, null, null, null, null, "", false);',
+    '    freqPlot.data = [{values: [1, 2, 3]}, {values: [4, 5, 6]}];',
+    '    freqPlot.plotConfig.selected_freq_range = [1.5, 2.5];',
+    '    var freqConfig = freqPlot.getPlotlyConfig([',
+    '      {values: [1, 2, 3]},',
+    '      {values: [4, 5, 6], error_values: [0.4, 0.5, 0.6]}',
+    '    ]);',
+    '    assert(freqConfig.layout.shapes.length === 2, "frequency-range exclusion shape drifted");',
+    '    assert(freqConfig.layout.shapes[0].x1 === 1.5, "frequency-range lower exclusion drifted");',
     '    window.daveElectron.send("frontend-plot-smoke-ok");',
     '  } catch (ex) {',
     '    console.error(ex && ex.stack ? ex.stack : String(ex));',
@@ -249,6 +293,10 @@ function createSmokeWindow() {
       '<script>' + configSource + '</script>' +
       '<script>' + plotterSource + '</script>' +
       '<script>' + plotSource + '</script>' +
+      '<script>' + plotWithSettingsSource + '</script>' +
+      '<script>' + lcPlotSource + '</script>' +
+      '<script>' + pdsPlotSource + '</script>' +
+      '<script>' + freqRangePlotSource + '</script>' +
       '<script>' + profilePlotSource + '</script>' +
       '<script>' + confidencePlotSource + '</script>' +
       '<script>' + pulseSearchPlotSource + '</script>' +
