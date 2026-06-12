@@ -36,6 +36,13 @@ def write_decimated_event_background(source_path, path, step=4):
     return str(path)
 
 
+def write_truncated_lightcurve_file(source_path, path, rows):
+    with fits.open(source_path) as hdulist:
+        hdulist["RATE"].data = hdulist["RATE"].data[:rows]
+        hdulist.writeto(str(path))
+    return str(path)
+
+
 def assert_result_sections_allclose(actual, expected):
     assert len(actual) == len(expected)
     assert [sorted(item.keys()) for item in actual] == [
@@ -3544,5 +3551,54 @@ def test_get_joined_lightcurves_returns_matching_rate_series():
     )
     np.testing.assert_allclose(result[1]["values"][:5], result[0]["values"][:5])
     np.testing.assert_allclose(result[1]["error_values"][:5], result[0]["error_values"][:5])
+
+    DsCache.clear()
+
+
+def test_get_joined_lightcurves_warns_for_unequal_durations(tmp_path):
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "Test_Input_2.lc")
+    short_destination = write_truncated_lightcurve_file(
+        destination,
+        tmp_path / "short.lc",
+        rows=512,
+    )
+    axis = [
+        {"table": "RATE", "column": "TIME"},
+        {"table": "RATE", "column": "RATE"},
+    ]
+
+    result = DaveEngine.get_joined_lightcurves(
+        destination,
+        short_destination,
+        "",
+        "",
+        [],
+        axis,
+        16,
+    )
+
+    assert result == {"error": "@WARN@Lightcurves have different durations."}
+
+    DsCache.clear()
+
+
+def test_get_divided_lightcurve_ds_returns_empty_key_for_unequal_durations(tmp_path):
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "Test_Input_2.lc")
+    short_destination = write_truncated_lightcurve_file(
+        destination,
+        tmp_path / "short.lc",
+        rows=512,
+    )
+
+    result = DaveEngine.get_divided_lightcurve_ds(
+        destination,
+        short_destination,
+        "",
+        "",
+    )
+
+    assert result == ""
 
     DsCache.clear()

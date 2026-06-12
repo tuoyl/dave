@@ -50,5 +50,5 @@ low-`n_ave` warnings.
 
 ## Known Gaps
 
-- Future slices should add Joined/divided lightcurve coverage for unequal
-  lightcurve durations.
+- Unequal lightcurve durations are covered by
+  `2026-06-12-phase-2-joined-divided-unequal-duration-regression.md`.

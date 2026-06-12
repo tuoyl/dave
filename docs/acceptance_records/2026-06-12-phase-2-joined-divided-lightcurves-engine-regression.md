@@ -65,5 +65,6 @@ cross-spectrum low-`n_ave`/sqrt, and phase-lag low-`n_ave` warnings.
 
 - The direct engine regressions cover the current color-ratio and identical
   lightcurve fixture paths. Four-color ratio joins, user filters, and
-  background subtraction are now covered separately. Future slices should add
-  coverage for unequal lightcurve durations.
+  background subtraction are now covered separately. Unequal-duration sentinels
+  are covered by
+  `2026-06-12-phase-2-joined-divided-unequal-duration-regression.md`.
