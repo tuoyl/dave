@@ -916,6 +916,52 @@ def test_get_phaseogram_applies_external_gti_dataset():
     DsCache.clear()
 
 
+def test_get_phaseogram_preserves_legacy_background_noop_behavior():
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    bck_destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+
+    without_background = DaveEngine.get_phaseogram(
+        destination,
+        "",
+        "",
+        [],
+        axis,
+        16,
+        0.01,
+        16,
+        8,
+        0,
+        0,
+    )
+    with_background = DaveEngine.get_phaseogram(
+        destination,
+        bck_destination,
+        "",
+        [],
+        axis,
+        16,
+        0.01,
+        16,
+        8,
+        0,
+        0,
+    )
+
+    assert len(with_background) == len(without_background)
+    assert [sorted(item.keys()) for item in with_background] == [
+        sorted(item.keys()) for item in without_background
+    ]
+    for actual, expected in zip(with_background, without_background):
+        np.testing.assert_allclose(actual["values"], expected["values"], rtol=1e-6)
+
+    DsCache.clear()
+
+
 def test_get_lightcurve_returns_time_rate_and_baseline_grid():
     DsCache.clear()
     destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
