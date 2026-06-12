@@ -426,6 +426,34 @@ def string_list_field_schema_cases():
             yield endpoint, field, expected_schema
 
 
+SUPPORTED_INVALID_SCHEMA_FIXTURES = {
+    "axis_list",
+    "axis_pair",
+    "filter_list",
+    "lightcurve_stat_options",
+    "lightcurve_variance_options",
+    "lomb_scargle_norm",
+    "model_list",
+    "non_empty_model_list",
+    "non_empty_numeric_list",
+    "non_empty_string",
+    "numeric_list",
+    "numeric_pair",
+    "numeric_triple",
+    "pds_norm",
+    "pds_type",
+    "plot_config_list",
+    "plot_style",
+    "prior_list",
+    "pulse_search_mode",
+    "rms_norm",
+    "sampling_params",
+    "server_config",
+    "strictly_increasing_numeric_list",
+    "string_list",
+}
+
+
 def invalid_schema_value(field, expected_schema):
     if expected_schema == "axis_pair":
         return [{"table": "EVENTS", "column": "TIME"}], field, expected_schema
@@ -1793,6 +1821,22 @@ def test_json_field_schemas_belong_to_json_contracts():
         for fields in fields_by_schema.values():
             assert set(fields).issubset(declared_json_fields(endpoint))
             assert set(fields).issubset(typed_fields)
+
+
+def test_json_field_schema_negative_fixtures_cover_declared_schemas():
+    declared_schemas = set()
+    for fields_by_schema in JSON_FIELD_SCHEMAS.values():
+        declared_schemas.update(fields_by_schema)
+
+    assert declared_schemas.issubset(SUPPORTED_INVALID_SCHEMA_FIXTURES)
+    for schema_name in sorted(declared_schemas):
+        invalid_value, expected_field, expected_type = invalid_schema_value("field", schema_name)
+
+        assert invalid_value is not None
+        assert isinstance(expected_field, str)
+        assert expected_field.strip()
+        assert isinstance(expected_type, str)
+        assert expected_type.strip()
 
 
 def test_json_cross_field_schemas_belong_to_json_contracts():
