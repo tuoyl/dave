@@ -654,6 +654,71 @@ def test_get_phaseogram_returns_phase_time_profile_grid():
     DsCache.clear()
 
 
+def test_get_phaseogram_respects_alternate_phase_time_binning():
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+
+    result = DaveEngine.get_phaseogram(
+        destination,
+        "",
+        "",
+        [],
+        axis,
+        16,
+        0.01,
+        12,
+        6,
+        0,
+        0,
+    )
+
+    assert len(result) == 6
+    assert [sorted(item.keys()) for item in result] == [["values"]] * 6
+    assert len(result[0]["values"]) == 6
+    assert [len(row) for row in result[0]["values"]] == [24] * 6
+    assert len(result[1]["values"]) == 25
+    assert len(result[2]["values"]) == 7
+    assert len(result[3]["values"]) == 24
+    assert len(result[4]["values"]) == 6
+    assert len(result[5]["values"]) == 2
+    np.testing.assert_allclose(
+        result[0]["values"][0][:8],
+        [18.0, 16.0, 21.0, 19.0, 14.0, 12.0, 9.0, 13.0],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["values"][:6],
+        [0.0, 0.083333, 0.166667, 0.25, 0.333333, 0.416667],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[2]["values"][:4],
+        [0.0, 170.558589, 341.117177, 511.675766],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[3]["values"][:8],
+        [0.041667, 0.125, 0.208333, 0.291667, 0.375, 0.458333, 0.541667, 0.625],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[4]["values"],
+        [326.0, 346.0, 338.0, 302.0, 362.0, 324.0],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[5]["values"],
+        [314.760869, 352.266569],
+        rtol=1e-6,
+    )
+
+    DsCache.clear()
+
+
 def test_get_lightcurve_returns_time_rate_and_baseline_grid():
     DsCache.clear()
     destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")

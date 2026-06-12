@@ -55,6 +55,7 @@ and phase-lag low-`n_ave` warnings.
 
 ## Known Gaps
 
-- The direct engine regression covers the current fixture phaseogram path.
-  Future slices should add engine coverage for alternate phase/time binning,
-  frequency derivatives, binary parameters, GTIs, and background inputs.
+- Alternate phase/time binning is now covered by
+  `2026-06-12-phase-2-phaseogram-alternate-binning-regression.md`.
+- Future slices should still add Phaseogram engine coverage for frequency
+  derivatives, binary parameters, GTIs, and background inputs.
