@@ -38,6 +38,10 @@ var DEFAULT_CHECKS = [
     script: 'electron_spawn_error_smoke.test.js',
   },
   {
+    name: 'smoke-startup-path-error',
+    script: 'electron_startup_path_error_smoke.test.js',
+  },
+  {
     name: 'smoke-python-server',
     script: 'electron_python_server_smoke.test.js',
     usesPythonCommand: true,

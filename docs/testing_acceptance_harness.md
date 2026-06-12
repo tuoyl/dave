@@ -202,6 +202,7 @@ npm --prefix src/main/js/electron run smoke-frontend-service
 npm --prefix src/main/js/electron run smoke-log-directory-conflict
 npm --prefix src/main/js/electron run smoke-port-conflict
 npm --prefix src/main/js/electron run smoke-spawn-error
+npm --prefix src/main/js/electron run smoke-startup-path-error
 DAVE_PYTHON_COMMAND=/path/to/dave-python npm --prefix src/main/js/electron run smoke-python-server
 ```
 
@@ -265,6 +266,11 @@ splash-triggered readiness probe and the subsequent main-window server load.
 configuration file. It verifies that Electron still loads the splash page,
 reports the configuration error through the splash UI error path, and does not
 try to launch the Python server.
+
+`smoke-startup-path-error` starts the real Electron app entry point with a
+temporary Python startup configuration whose `python.path` points at a missing
+file. It verifies that Electron reports the configuration error through the
+splash UI before trying to spawn Python.
 
 `smoke-connection-retry-limit` starts the real Electron app entry point with a
 temporary configuration that connects to a closed local port and sets a finite
