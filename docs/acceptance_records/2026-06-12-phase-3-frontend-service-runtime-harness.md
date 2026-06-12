@@ -11,8 +11,12 @@
   - fallback from missing `errorFn` to the success callback;
   - synchronous `$.ajax` exception forwarding as `{ "error": e }` with `null`
     return;
+  - upload form success, error, payload, and upload progress callback wiring;
   - `get_dataset_schema` success `params` forwarding and failure callback;
+  - `get_dataset_header` success and failure callback reuse;
   - `append_file_to_dataset` success `params` forwarding and failure callback;
+  - `apply_rmf_file_to_dataset` payload construction plus success and failure
+    callback reuse;
   - server-sent event message forwarding through `subscribe_to_server_messages`.
 - Did not change frontend runtime behavior.
 

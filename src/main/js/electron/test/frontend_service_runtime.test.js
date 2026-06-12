@@ -13,6 +13,7 @@ function loadServiceHarness(options) {
   var getCalls = [];
   var eventSources = [];
   var logs = [];
+  var uploadProgressListeners = [];
   var source = fs.readFileSync(servicePath, 'utf8') + '\nthis.Service = Service;';
 
   function get(url, data) {
@@ -45,7 +46,13 @@ function loadServiceHarness(options) {
         xhr: function() {
           return {
             upload: {
-              addEventListener: function() {},
+              addEventListener: function(eventName, callback, useCapture) {
+                uploadProgressListeners.push({
+                  eventName: eventName,
+                  callback: callback,
+                  useCapture: useCapture,
+                });
+              },
             },
           };
         },
@@ -72,6 +79,7 @@ function loadServiceHarness(options) {
     getCalls: getCalls,
     logs: logs,
     service: new context.Service('http://dave.test'),
+    uploadProgressListeners: uploadProgressListeners,
   };
 }
 
@@ -127,6 +135,33 @@ function testMakeAjaxCallForwardsSynchronousAjaxExceptionToErrorFn() {
 }
 
 
+function testUploadFormDataWiresCallbacksAndProgress() {
+  var harness = loadServiceHarness();
+  var formData = {fixture: 'form-data'};
+  function success() {}
+  function progress() {}
+  function error() {}
+
+  harness.service.upload_form_data(success, progress, error, formData);
+
+  assert.strictEqual(harness.ajaxCalls.length, 1);
+  assert.strictEqual(harness.ajaxCalls[0].url, 'http://dave.test/upload');
+  assert.strictEqual(harness.ajaxCalls[0].type, 'POST');
+  assert.strictEqual(harness.ajaxCalls[0].success, success);
+  assert.strictEqual(harness.ajaxCalls[0].error, error);
+  assert.strictEqual(harness.ajaxCalls[0].data, formData);
+  assert.strictEqual(harness.ajaxCalls[0].cache, false);
+  assert.strictEqual(harness.ajaxCalls[0].contentType, false);
+  assert.strictEqual(harness.ajaxCalls[0].processData, false);
+
+  harness.ajaxCalls[0].xhr();
+  assert.strictEqual(harness.uploadProgressListeners.length, 1);
+  assert.strictEqual(harness.uploadProgressListeners[0].eventName, 'progress');
+  assert.strictEqual(harness.uploadProgressListeners[0].callback, progress);
+  assert.strictEqual(harness.uploadProgressListeners[0].useCapture, false);
+}
+
+
 function testDatasetSchemaWrapperForwardsParamsOnSuccessAndErrorFnOnFailure() {
   var harness = loadServiceHarness();
   var seenResponse = null;
@@ -147,6 +182,20 @@ function testDatasetSchemaWrapperForwardsParamsOnSuccessAndErrorFnOnFailure() {
   harness.getCalls[0].doneCallback({columns: ['TIME']});
   assert.deepStrictEqual(seenResponse, {columns: ['TIME']});
   assert.strictEqual(seenParams, params);
+}
+
+
+function testDatasetHeaderWrapperUsesSameCallbackForSuccessAndFailure() {
+  var harness = loadServiceHarness();
+  function callback() {}
+
+  harness.service.get_dataset_header('obs.evt', callback);
+
+  assert.strictEqual(harness.getCalls.length, 1);
+  assert.strictEqual(harness.getCalls[0].url, 'http://dave.test/get_dataset_header');
+  assert.strictEqual(harness.getCalls[0].data.filename, 'obs.evt');
+  assert.strictEqual(harness.getCalls[0].doneCallback, callback);
+  assert.strictEqual(harness.getCalls[0].failCallback, callback);
 }
 
 
@@ -176,6 +225,22 @@ function testAppendFileWrapperForwardsParamsOnSuccessAndErrorFnOnFailure() {
 }
 
 
+function testApplyRmfWrapperUsesSameCallbackForSuccessAndFailure() {
+  var harness = loadServiceHarness();
+  function callback() {}
+
+  harness.service.apply_rmf_file_to_dataset('obs.evt', 'cal.rmf', 'PI', callback);
+
+  assert.strictEqual(harness.getCalls.length, 1);
+  assert.strictEqual(harness.getCalls[0].url, 'http://dave.test/apply_rmf_file_to_dataset');
+  assert.strictEqual(harness.getCalls[0].data.filename, 'obs.evt');
+  assert.strictEqual(harness.getCalls[0].data.rmf_filename, 'cal.rmf');
+  assert.strictEqual(harness.getCalls[0].data.column, 'PI');
+  assert.strictEqual(harness.getCalls[0].doneCallback, callback);
+  assert.strictEqual(harness.getCalls[0].failCallback, callback);
+}
+
+
 function testSubscribeForwardsEventData() {
   var harness = loadServiceHarness();
   var seenMessage = null;
@@ -195,8 +260,11 @@ function testSubscribeForwardsEventData() {
 testMakeAjaxCallInvokesAjaxWithJsonAndSuccessHandler();
 testMakeAjaxCallFallsBackToSuccessHandlerForErrors();
 testMakeAjaxCallForwardsSynchronousAjaxExceptionToErrorFn();
+testUploadFormDataWiresCallbacksAndProgress();
 testDatasetSchemaWrapperForwardsParamsOnSuccessAndErrorFnOnFailure();
+testDatasetHeaderWrapperUsesSameCallbackForSuccessAndFailure();
 testAppendFileWrapperForwardsParamsOnSuccessAndErrorFnOnFailure();
+testApplyRmfWrapperUsesSameCallbackForSuccessAndFailure();
 testSubscribeForwardsEventData();
 
 console.log('frontend_service_runtime tests passed');
