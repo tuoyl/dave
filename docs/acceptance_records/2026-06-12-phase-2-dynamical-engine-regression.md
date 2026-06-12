@@ -61,5 +61,7 @@ and phase-lag low-`n_ave` warnings.
 - The direct engine regression covers the current fixture frequency-grid path.
 - Explicit frequency-range filtering is now covered by
   `2026-06-12-phase-2-dynamical-frequency-range-regression.md`.
-- Future slices should still add Dynamical spectrum coverage for alternate
-  segment sizes, GTI inputs, and background inputs.
+- Alternate segment-size handling is now covered by
+  `2026-06-12-phase-2-dynamical-segment-size-regression.md`.
+- Future slices should still add Dynamical spectrum coverage for GTI inputs and
+  background inputs.
