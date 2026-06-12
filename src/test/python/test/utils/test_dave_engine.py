@@ -145,3 +145,51 @@ def test_apply_rmf_file_to_dataset_maps_channels_to_event_energy(tmp_path):
     )
 
     DsCache.clear()
+
+
+def test_get_bootstrap_results_returns_finite_parameter_and_power_errors():
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+
+    result = DaveEngine.get_bootstrap_results(
+        destination,
+        "",
+        "",
+        [],
+        axis,
+        16,
+        1,
+        128,
+        "frac",
+        "Avg",
+        0,
+        [{"type": "Const", "amplitude": 1.0}],
+        1,
+        0,
+        1,
+        1,
+    )
+
+    assert len(result) == 3
+    param_errors = result[0]["values"]
+    power_means = result[1]["values"]
+    power_errors = result[2]["values"]
+
+    assert len(param_errors) == 1
+    assert param_errors[0]["index"] == 0
+    assert param_errors[0]["name"] == "amplitude"
+    assert len(param_errors[0]["err"]) == 1
+    assert np.isfinite(param_errors[0]["err"][0])
+    assert param_errors[0]["err"][0] >= 0
+
+    assert power_means.shape == power_errors.shape
+    assert power_means.shape == (3,)
+    np.testing.assert_allclose(power_means, np.zeros(3), atol=0.0)
+    assert np.all(np.isfinite(power_errors))
+    assert np.all(power_errors >= 0)
+
+    DsCache.clear()
