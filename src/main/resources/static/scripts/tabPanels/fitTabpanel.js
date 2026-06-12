@@ -84,6 +84,7 @@ function FitTabPanel (id, classSelector, navItemClass, service, navBarList, pane
     paramsData.mean = 0;
     paramsData.red_noise = 1;
     paramsData.seed = -1;
+    var bootstrapMaxIterations = 100000;
 
     var $bootstrapDialog = $('<div id="dialog_' + currentObj.id +  '" title="Bootstrap Settings:">' +
                               '<form>' +
@@ -113,7 +114,10 @@ function FitTabPanel (id, classSelector, navItemClass, service, navBarList, pane
         var params = ["n_iter", "mean", "red_noise", "seed"];
         for (p in params){
           var paramName = params[p];
-          var value = getInputFloatValue($bootstrapDialog.find(".input_" + paramName), paramsData[paramName]);
+          var $input = $bootstrapDialog.find(".input_" + paramName);
+          var value = (paramName == "n_iter") ?
+            getInputIntValueCropped($input, paramsData[paramName], 1, bootstrapMaxIterations) :
+            getInputFloatValue($input, paramsData[paramName]);
           if (paramsData[paramName] != value){
             if (isInt(paramsData[paramName])) {
               paramsData[paramName] = Math.floor(value);

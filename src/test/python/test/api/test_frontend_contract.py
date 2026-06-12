@@ -226,6 +226,7 @@ EXPECTED_FIT_PAYLOAD_METHOD_CONTRACTS = {
         "paramsData.mean = 0;",
         "paramsData.red_noise = 1;",
         "paramsData.seed = -1;",
+        "var bootstrapMaxIterations = 100000;",
         "currentObj.service.request_bootstrap_results( paramsData, function( jsdata )",
     ),
     "launchBayesianParEst": (
@@ -1055,6 +1056,16 @@ def test_fit_panel_payload_methods_extend_plot_config_before_service_calls():
 
         for token in tokens:
             assert_js_contains(method_body, token)
+
+
+def test_fit_panel_bootstrap_iteration_input_is_cropped_to_positive_integer():
+    method_body = get_fit_tab_panel_method_body("applyBootstrap")
+
+    assert_js_contains(method_body, '(paramName == "n_iter") ?')
+    assert_js_contains(
+        method_body,
+        "getInputIntValueCropped($input, paramsData[paramName], 1, bootstrapMaxIterations)",
+    )
 
 
 def test_fit_panel_response_handlers_route_estimations_statistics_and_errors():
