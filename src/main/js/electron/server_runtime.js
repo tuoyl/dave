@@ -14,7 +14,7 @@ var ALLOWED_RENDERER_FUNCTIONS = [
 
 
 function getPythonServerPort(pythonUrl) {
-  var match = /^(https?):\/\/[^/:]+(?::([0-9]+))?/.exec(pythonUrl || "");
+  var match = /^(https?):\/\/[^/:?#]+(?::([0-9]+))?(?:[/?#]|$)/.exec(pythonUrl || "");
   if (match == null) {
     throw new Error("Invalid Python server URL: " + pythonUrl);
   }

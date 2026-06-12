@@ -1,4 +1,5 @@
 var path = require('path');
+var ServerRuntime = require('./server_runtime');
 
 var DEFAULT_SPLASH_PATH = '/../../resources/templates/splash_page.html';
 
@@ -116,12 +117,20 @@ function applyEnvironmentOverrides(config, env, baseDir) {
 }
 
 
+function validateConfig(config) {
+  ServerRuntime.getPythonServerPort(config.pythonUrl);
+  return config;
+}
+
+
 function loadConfig(configPath, baseDir, env) {
   try {
-    return applyEnvironmentOverrides(
-      normalizeConfig(loadRawConfig(configPath), baseDir),
-      env || process.env,
-      baseDir
+    return validateConfig(
+      applyEnvironmentOverrides(
+        normalizeConfig(loadRawConfig(configPath), baseDir),
+        env || process.env,
+        baseDir
+      )
     );
   } catch (ex) {
     return buildErrorConfig(ex);
@@ -137,4 +146,5 @@ module.exports = {
   loadConfig: loadConfig,
   normalizeConfig: normalizeConfig,
   toBoolean: toBoolean,
+  validateConfig: validateConfig,
 };

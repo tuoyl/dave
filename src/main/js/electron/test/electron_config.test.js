@@ -134,6 +134,15 @@ function testBuildErrorConfigUsesDefaultSplashPath() {
 }
 
 
+function testValidateConfigRejectsInvalidPythonUrl() {
+  assert.throws(function () {
+    ElectronConfig.validateConfig({
+      pythonUrl: 'http://localhost:not-a-port',
+    });
+  }, /Invalid Python server URL/);
+}
+
+
 function testLoadConfigFromCurrentFile() {
   var baseDir = path.resolve(__dirname, '..');
   var config = ElectronConfig.loadConfig(path.join(baseDir, 'config.js'), baseDir, {});
@@ -155,13 +164,27 @@ function testLoadConfigReturnsErrorForMissingFile() {
 }
 
 
+function testLoadConfigReturnsErrorForInvalidPythonUrlOverride() {
+  var baseDir = path.resolve(__dirname, '..');
+  var config = ElectronConfig.loadConfig(path.join(baseDir, 'config.js'), baseDir, {
+    DAVE_ELECTRON_PYTHON_URL: 'http://localhost:not-a-port',
+  });
+
+  assert(config.error instanceof Error);
+  assert.ok(String(config.error).indexOf('Invalid Python server URL') !== -1);
+  assert.strictEqual(config.splash_path, ElectronConfig.DEFAULT_SPLASH_PATH);
+}
+
+
 testBooleanConversion();
 testNormalizeConfig();
 testGetConfigPath();
 testApplyEnvironmentOverrides();
 testLegacyPythonCommandOverride();
 testBuildErrorConfigUsesDefaultSplashPath();
+testValidateConfigRejectsInvalidPythonUrl();
 testLoadConfigFromCurrentFile();
 testLoadConfigReturnsErrorForMissingFile();
+testLoadConfigReturnsErrorForInvalidPythonUrlOverride();
 
 console.log('electron_config tests passed');

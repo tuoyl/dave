@@ -4,10 +4,14 @@ var Runtime = require('../server_runtime');
 
 function testGetPythonServerPort() {
   assert.strictEqual(Runtime.getPythonServerPort('http://localhost:5000'), '5000');
+  assert.strictEqual(Runtime.getPythonServerPort('http://localhost:5000/index.html'), '5000');
   assert.strictEqual(Runtime.getPythonServerPort('http://127.0.0.1'), '80');
   assert.strictEqual(Runtime.getPythonServerPort('https://example.org'), '443');
   assert.throws(function () {
     Runtime.getPythonServerPort('localhost:5000');
+  }, /Invalid Python server URL/);
+  assert.throws(function () {
+    Runtime.getPythonServerPort('http://localhost:abc');
   }, /Invalid Python server URL/);
 }
 
