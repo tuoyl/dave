@@ -638,10 +638,29 @@ def test_energy_channel_map_contract_rejects_non_finite_values():
         assert_success_response_contract("apply_rmf_file_to_dataset", payload)
 
 
+def test_energy_channel_map_contract_rejects_empty_maps():
+    with pytest.raises(AssertionError, match="energy map must not be empty"):
+        assert_success_response_contract("apply_rmf_file_to_dataset", [])
+
+
+def test_energy_channel_map_contract_rejects_non_numeric_values():
+    payload = [0.1, "not-numeric"]
+
+    with pytest.raises(AssertionError, match="energy map values must be numeric"):
+        assert_success_response_contract("apply_rmf_file_to_dataset", payload)
+
+
 def test_energy_channel_map_contract_rejects_boolean_values():
     payload = [0.1, True]
 
-    with pytest.raises(AssertionError, match="energy map values must be finite"):
+    with pytest.raises(AssertionError, match="energy map values must be numeric"):
+        assert_success_response_contract("apply_rmf_file_to_dataset", payload)
+
+
+def test_energy_channel_map_contract_rejects_decreasing_values():
+    payload = [0.1, 0.3, 0.2]
+
+    with pytest.raises(AssertionError, match="energy map values must be non-decreasing"):
         assert_success_response_contract("apply_rmf_file_to_dataset", payload)
 
 

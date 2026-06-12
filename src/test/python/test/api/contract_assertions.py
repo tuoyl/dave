@@ -405,10 +405,15 @@ def assert_success_response_contract(endpoint, payload):
                 )
     elif kind == "energy-channel-map":
         assert isinstance(payload, list), "%s response must be an energy map list" % endpoint
-        assert payload
-        assert all(isinstance(item, Number) for item in payload)
+        assert payload, "%s response energy map must not be empty" % endpoint
+        assert all(isinstance(item, Number) and not isinstance(item, bool) for item in payload), (
+            "%s response energy map values must be numeric" % endpoint
+        )
         assert all(_is_finite_number(item) for item in payload), (
             "%s response energy map values must be finite" % endpoint
+        )
+        assert all(payload[index] <= payload[index + 1] for index in range(len(payload) - 1)), (
+            "%s response energy map values must be non-decreasing" % endpoint
         )
     elif kind == "bulk-analysis-result":
         assert isinstance(payload, dict), "%s response must be an object" % endpoint
