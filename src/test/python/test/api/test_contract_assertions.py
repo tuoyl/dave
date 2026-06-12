@@ -816,6 +816,13 @@ def test_cache_key_string_contract_rejects_blank_cache_keys():
         assert_success_response_contract("append_file_to_dataset", "   ")
 
 
+def test_sse_stream_contract_rejects_incomplete_initial_comment_event():
+    payload = ": connected-but-not-a-complete-event\n\n"
+
+    with pytest.raises(AssertionError, match="initial SSE comment event"):
+        assert_success_response_contract("subscribe", payload)
+
+
 def test_energy_channel_map_contract_rejects_non_finite_values():
     payload = [0.1, float("inf")]
 

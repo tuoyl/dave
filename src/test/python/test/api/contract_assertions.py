@@ -460,6 +460,9 @@ def assert_success_response_contract(endpoint, payload):
     elif kind == "sse-stream":
         text = _as_text(payload)
         assert isinstance(text, str), "%s response must be text" % endpoint
-        assert text.startswith(contract["initial_comment"])
+        expected_initial_event = "%s\n\n" % contract["initial_comment"]
+        assert text.startswith(expected_initial_event), (
+            "%s response must start with initial SSE comment event" % endpoint
+        )
     else:
         raise AssertionError("Unsupported contract kind: %s" % kind)
