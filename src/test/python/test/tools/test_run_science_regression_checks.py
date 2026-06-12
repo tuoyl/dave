@@ -208,6 +208,10 @@ def test_science_regression_check_phases_are_documented():
 
     assert "python tools/run_science_regression_checks.py --list" in testing_harness
     assert "python tools/run_science_regression_checks.py --list-workflows" in testing_harness
+    assert (
+        "/path/to/dave-python tools/run_science_regression_checks.py "
+        "--python /path/to/dave-python"
+    ) in testing_harness
     for check in SCIENCE_REGRESSION_CHECKS:
         assert "`%s`" % check.name in testing_harness
 

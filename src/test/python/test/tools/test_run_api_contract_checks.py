@@ -116,6 +116,10 @@ def test_api_contract_check_phases_are_documented():
         testing_harness = testing_harness_file.read()
 
     assert "python tools/run_api_contract_checks.py --list" in testing_harness
+    assert (
+        "/path/to/dave-python tools/run_api_contract_checks.py "
+        "--python /path/to/dave-python"
+    ) in testing_harness
     for check in API_CONTRACT_CHECKS:
         assert "`%s`" % check.name in testing_harness
 

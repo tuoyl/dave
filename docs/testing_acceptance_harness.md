@@ -83,6 +83,13 @@ Target commands after Phase 1:
 python tools/run_api_contract_checks.py
 ```
 
+When the shell's default `python` is not the maintained DAVE development
+environment, run the same aggregate checks with an explicit modern interpreter:
+
+```bash
+/path/to/dave-python tools/run_api_contract_checks.py --python /path/to/dave-python
+```
+
 List the current aggregate phases without running them:
 
 ```bash
@@ -129,6 +136,13 @@ Current aggregate command:
 
 ```bash
 python tools/run_science_regression_checks.py
+```
+
+When the shell's default `python` is not the maintained DAVE development
+environment, run the same aggregate checks with an explicit modern interpreter:
+
+```bash
+/path/to/dave-python tools/run_science_regression_checks.py --python /path/to/dave-python
 ```
 
 List the current scientific regression phases without running them:
@@ -480,6 +494,10 @@ npm --prefix src/main/js/electron run check-node-runtime
 DAVE_PYTHON_COMMAND=/path/to/dave-python npm --prefix src/main/js/electron run smoke-phase4
 DAVE_PHASE4_SMOKE_TIMEOUT_MS=180000 DAVE_PYTHON_COMMAND=/path/to/dave-python npm --prefix src/main/js/electron run smoke-phase4
 ```
+
+For Python aggregate runners, prefer the documented `--python` override when
+the host default `python` is legacy or otherwise fails the project pytest
+version gate.
 
 If a command is not expected to pass yet, document:
 
