@@ -719,6 +719,71 @@ def test_get_phaseogram_respects_alternate_phase_time_binning():
     DsCache.clear()
 
 
+def test_get_phaseogram_respects_frequency_derivatives():
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+
+    result = DaveEngine.get_phaseogram(
+        destination,
+        "",
+        "",
+        [],
+        axis,
+        16,
+        0.01,
+        16,
+        8,
+        1e-4,
+        1e-7,
+    )
+
+    assert len(result) == 6
+    assert [sorted(item.keys()) for item in result] == [["values"]] * 6
+    assert len(result[0]["values"]) == 8
+    assert [len(row) for row in result[0]["values"]] == [32] * 8
+    assert len(result[1]["values"]) == 33
+    assert len(result[2]["values"]) == 9
+    assert len(result[3]["values"]) == 32
+    assert len(result[4]["values"]) == 8
+    assert len(result[5]["values"]) == 2
+    np.testing.assert_allclose(
+        result[0]["values"][0][:12],
+        [14.0, 14.0, 7.0, 12.0, 12.0, 9.0, 7.0, 6.0, 6.0, 3.0, 5.0, 5.0],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[0]["values"][3][:12],
+        [6.0, 6.0, 8.0, 6.0, 17.0, 13.0, 10.0, 5.0, 2.0, 4.0, 11.0, 9.0],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["values"][:6],
+        [0.0, 0.0625, 0.125, 0.1875, 0.25, 0.3125],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[2]["values"][:4],
+        [0.0, 127.918941, 255.837883, 383.756824],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[4]["values"],
+        [246.0, 250.0, 270.0, 244.0, 224.0, 250.0, 270.0, 244.0],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[5]["values"],
+        [233.957096, 266.574591],
+        rtol=1e-6,
+    )
+
+    DsCache.clear()
+
+
 def test_get_lightcurve_returns_time_rate_and_baseline_grid():
     DsCache.clear()
     destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")

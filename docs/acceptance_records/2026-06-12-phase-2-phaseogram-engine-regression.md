@@ -57,5 +57,7 @@ and phase-lag low-`n_ave` warnings.
 
 - Alternate phase/time binning is now covered by
   `2026-06-12-phase-2-phaseogram-alternate-binning-regression.md`.
-- Future slices should still add Phaseogram engine coverage for frequency
-  derivatives, binary parameters, GTIs, and background inputs.
+- Frequency derivatives are now covered by
+  `2026-06-12-phase-2-phaseogram-frequency-derivative-regression.md`.
+- Future slices should still add Phaseogram engine coverage for binary
+  parameters, GTIs, and background inputs.
