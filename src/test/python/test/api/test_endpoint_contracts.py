@@ -232,6 +232,7 @@ SUCCESS_RESPONSE_ALLOWED_KEYS_BY_KIND = {
     "series-list": {
         "kind",
         "matrix_dimensions",
+        "matrix_row_dimensions",
         "matrix_row_counts",
         "numeric_matrix_series",
         "numeric_series",
@@ -1635,6 +1636,20 @@ def test_success_response_contracts_belong_to_declared_endpoints():
                     assert set(dimensions) == {"rows", "columns"}
                     assert dimensions["rows"] in contract["series"]
                     assert dimensions["columns"] in contract["series"]
+            if "matrix_row_dimensions" in contract:
+                assert set(contract["matrix_row_dimensions"]).issubset(contract["series"])
+                assert set(contract["matrix_row_dimensions"]).issubset(
+                    contract.get("numeric_matrix_series", ())
+                )
+                for dimensions in contract["matrix_row_dimensions"].values():
+                    assert set(dimensions) == {"columns", "rows", "optional_empty_rows"}
+                    assert dimensions["columns"] in contract["series"]
+                    assert dimensions["rows"]
+                    assert all(
+                        isinstance(row, int) and not isinstance(row, bool) and row >= 0
+                        for row in dimensions["rows"]
+                    )
+                    assert set(dimensions["optional_empty_rows"]).issubset(dimensions["rows"])
             if "numeric_value_object_series" in contract:
                 assert set(contract["numeric_value_object_series"]).issubset(contract["series"])
             if "numeric_value_object_dimensions" in contract:

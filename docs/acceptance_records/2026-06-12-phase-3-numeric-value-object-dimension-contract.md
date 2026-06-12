@@ -49,8 +49,8 @@ conda run -n dave-dev python tools/run_api_contract_checks.py
 
 ## Known Gaps
 
-- This contract covers nested `{"values": [...]}` row dimensions. It does not
-  change non-rectangular matrix-like series such as current cross-spectrum
-  lag/coherence arrays, where an error row may be empty.
+- This contract covers nested `{"values": [...]}` row dimensions.
+  Non-rectangular matrix-like cross-spectrum lag/coherence arrays are covered by
+  `2026-06-12-phase-3-nonrectangular-matrix-row-dimension-contract.md`.
 - Physical bin units and tolerance semantics remain outside the response
   contract layer.

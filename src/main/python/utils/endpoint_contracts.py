@@ -884,6 +884,11 @@ SUCCESS_RESPONSE_CONTRACTS = {
         "strictly_increasing_series": ("frequency",),
         "series_length_relations": (("power", "frequency", 0),),
         "numeric_matrix_series": ("time_lag", "coherence"),
+        "matrix_row_counts": {"time_lag": 2, "coherence": 2},
+        "matrix_row_dimensions": {
+            "time_lag": {"columns": "frequency", "rows": (0, 1), "optional_empty_rows": (1,)},
+            "coherence": {"columns": "frequency", "rows": (0, 1), "optional_empty_rows": (1,)},
+        },
         "string_series": ("warnings",),
     },
     "get_covariance_spectrum": {

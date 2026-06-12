@@ -51,6 +51,7 @@ def _assert_series_payload(endpoint, payload, contract):
     rectangular_numeric_matrix_series = set(contract.get("rectangular_numeric_matrix_series", ()))
     matrix_row_counts = contract.get("matrix_row_counts", {})
     matrix_dimensions = contract.get("matrix_dimensions", {})
+    matrix_row_dimensions = contract.get("matrix_row_dimensions", {})
     numeric_value_object_dimensions = contract.get("numeric_value_object_dimensions", {})
     series_length_relations = contract.get("series_length_relations", ())
     strictly_increasing_series = set(contract.get("strictly_increasing_series", ()))
@@ -58,6 +59,7 @@ def _assert_series_payload(endpoint, payload, contract):
     parameter_error_object_series = set(contract.get("parameter_error_object_series", ()))
     string_series = set(contract.get("string_series", ()))
     series_lengths = {}
+    matrix_row_lengths = {}
     matrix_shapes = {}
     numeric_value_object_row_lengths = {}
 
@@ -99,6 +101,7 @@ def _assert_series_payload(endpoint, payload, contract):
                     ), "%s series %s values must be strictly increasing" % (endpoint, index)
             if series_name in numeric_matrix_series:
                 _assert_numeric_matrix(endpoint, index, item["values"])
+                matrix_row_lengths[series_name] = [len(row) for row in item["values"]]
             if series_name in rectangular_numeric_matrix_series:
                 _assert_rectangular_numeric_matrix(endpoint, index, item["values"])
                 matrix_shapes[series_name] = (len(item["values"]), len(item["values"][0]))
@@ -186,6 +189,21 @@ def _assert_series_payload(endpoint, payload, contract):
             "%s matrix %s column count must match %s length"
             % (endpoint, matrix_series, dimensions["columns"])
         )
+    for matrix_series, dimensions in matrix_row_dimensions.items():
+        expected_columns = series_lengths[dimensions["columns"]]
+        optional_empty_rows = set(dimensions["optional_empty_rows"])
+        row_lengths = matrix_row_lengths[matrix_series]
+        for row_index in dimensions["rows"]:
+            assert row_index < len(row_lengths), (
+                "%s matrix %s row %s must be present" % (endpoint, matrix_series, row_index)
+            )
+            actual_columns = row_lengths[row_index]
+            if row_index in optional_empty_rows and actual_columns == 0:
+                continue
+            assert actual_columns == expected_columns, (
+                "%s matrix %s row %s column count must match %s length"
+                % (endpoint, matrix_series, row_index, dimensions["columns"])
+            )
     for value_object_series, dimensions in numeric_value_object_dimensions.items():
         expected_columns = series_lengths[dimensions["columns"]]
         for row_index, actual_columns in enumerate(numeric_value_object_row_lengths[value_object_series]):

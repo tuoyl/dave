@@ -261,8 +261,8 @@ def test_series_list_contract_rejects_matrix_series_error_values():
     payload = [
         {"values": []},
         {"values": []},
-        {"values": [[1.0]], "error_values": []},
-        {"values": [[1.0]]},
+        {"values": [[1.0], []], "error_values": []},
+        {"values": [[1.0], []]},
         {"values": []},
         {"values": [""]},
     ]
@@ -311,6 +311,49 @@ def test_series_list_contract_rejects_declared_numeric_matrix_row_count_drift():
 
     with pytest.raises(AssertionError, match="values matrix row count changed"):
         assert_success_response_contract("get_phaseogram", payload)
+
+
+def test_series_list_contract_allows_declared_optional_empty_matrix_dimension_row():
+    payload = [
+        {"values": [0.1, 0.2]},
+        {"values": [1.0, 2.0], "error_values": [1.0, 2.0]},
+        {"values": [[0.0, 0.0], []]},
+        {"values": [[1.0, 1.0], []]},
+        {"values": [1024.0]},
+        {"values": []},
+    ]
+
+    assert_success_response_contract("get_cross_spectrum", payload)
+
+
+def test_series_list_contract_rejects_declared_numeric_matrix_row_count_drift_for_cross_spectrum():
+    payload = [
+        {"values": [0.1, 0.2]},
+        {"values": [1.0, 2.0], "error_values": [1.0, 2.0]},
+        {"values": [[0.0, 0.0]]},
+        {"values": [[1.0, 1.0], []]},
+        {"values": [1024.0]},
+        {"values": []},
+    ]
+
+    with pytest.raises(AssertionError, match="values matrix row count changed"):
+        assert_success_response_contract("get_cross_spectrum", payload)
+
+
+def test_series_list_contract_rejects_declared_numeric_matrix_row_dimension_drift():
+    payload = [
+        {"values": [0.1, 0.2]},
+        {"values": [1.0, 2.0], "error_values": [1.0, 2.0]},
+        {"values": [[0.0], []]},
+        {"values": [[1.0, 1.0], []]},
+        {"values": [1024.0]},
+        {"values": []},
+    ]
+
+    with pytest.raises(
+            AssertionError,
+            match="matrix time_lag row 0 column count must match frequency length"):
+        assert_success_response_contract("get_cross_spectrum", payload)
 
 
 def test_series_list_contract_rejects_declared_series_length_relation_drift():
