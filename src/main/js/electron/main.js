@@ -14,6 +14,7 @@ var ServerRuntime = require('./server_runtime');
 
 let mainWindow;
 var retryInterval = ElectronConfig.DEFAULT_CONNECTION_RETRY_INTERVAL_MS;
+var httpTimeoutMs = ElectronConfig.DEFAULT_HTTP_TIMEOUT_MS;
 var retries = 0;
 var connected = false;
 var subpy = null;
@@ -36,6 +37,7 @@ app.on('ready', function() {
 
     logDebugMode = mainConfig.logDebugMode;
     retryInterval = mainConfig.connectionRetryIntervalMs;
+    httpTimeoutMs = mainConfig.httpTimeoutMs;
     PYTHON_URL = mainConfig.pythonUrl;
     LOGS_PATH = ServerRuntime.expandHomePath(mainConfig.logsPath, require('os').homedir());
 
@@ -171,7 +173,7 @@ function connectToServer (){
       log(retryLogMessage);
     }
 
-    HttpClient.getText(PYTHON_URL)
+    HttpClient.getText(PYTHON_URL, {timeoutMs: httpTimeoutMs})
       .then(function(htmlString){
 
         connected = true;
@@ -343,7 +345,7 @@ function sendkillToServer (){
                     delayedQuit();
                   }
                   , retryInterval);
-    });
+    }, {timeoutMs: httpTimeoutMs});
   } catch (ex) {
     killServer();
     delayedQuit();

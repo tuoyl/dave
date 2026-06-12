@@ -181,7 +181,7 @@ Current `npm test` coverage:
 - Electron runtime diagnostics for smoke-test readiness;
 - Electron Node/npm runtime target parsing and upgrade gate diagnostics;
 - Electron config environment overrides for Python command, server URL, logs,
-  connection retry interval, and environment launch settings;
+  connection retry interval, HTTP timeout, and environment launch settings;
 - Electron startup path validation before spawning Python or environment
   scripts;
 - Electron Python server URL validation before startup;

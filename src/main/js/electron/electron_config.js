@@ -1,8 +1,10 @@
 var path = require('path');
+var HttpClient = require('./http_client');
 var ServerRuntime = require('./server_runtime');
 
 var DEFAULT_SPLASH_PATH = '/../../resources/templates/splash_page.html';
 var DEFAULT_CONNECTION_RETRY_INTERVAL_MS = 500;
+var DEFAULT_HTTP_TIMEOUT_MS = HttpClient.DEFAULT_TIMEOUT_MS;
 
 
 function toBoolean(value) {
@@ -69,6 +71,11 @@ function normalizeConfig(rawConfig, baseDir) {
       DEFAULT_CONNECTION_RETRY_INTERVAL_MS,
       'connectionRetryIntervalMs'
     ),
+    httpTimeoutMs: parsePositiveInteger(
+      rawConfig.httpTimeoutMs,
+      DEFAULT_HTTP_TIMEOUT_MS,
+      'httpTimeoutMs'
+    ),
   };
 }
 
@@ -86,6 +93,7 @@ function copyConfig(config) {
     splash_path: config.splash_path,
     logsPath: config.logsPath,
     connectionRetryIntervalMs: config.connectionRetryIntervalMs,
+    httpTimeoutMs: config.httpTimeoutMs,
   };
 }
 
@@ -148,6 +156,13 @@ function applyEnvironmentOverrides(config, env, baseDir) {
       'DAVE_ELECTRON_RETRY_INTERVAL_MS'
     );
   }
+  if (hasValue(source.DAVE_ELECTRON_HTTP_TIMEOUT_MS)) {
+    updated.httpTimeoutMs = parsePositiveInteger(
+      source.DAVE_ELECTRON_HTTP_TIMEOUT_MS,
+      DEFAULT_HTTP_TIMEOUT_MS,
+      'DAVE_ELECTRON_HTTP_TIMEOUT_MS'
+    );
+  }
 
   return updated;
 }
@@ -183,6 +198,7 @@ module.exports = {
   applyEnvironmentOverrides: applyEnvironmentOverrides,
   buildErrorConfig: buildErrorConfig,
   DEFAULT_CONNECTION_RETRY_INTERVAL_MS: DEFAULT_CONNECTION_RETRY_INTERVAL_MS,
+  DEFAULT_HTTP_TIMEOUT_MS: DEFAULT_HTTP_TIMEOUT_MS,
   DEFAULT_SPLASH_PATH: DEFAULT_SPLASH_PATH,
   getConfigPath: getConfigPath,
   loadConfig: loadConfig,
