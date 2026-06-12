@@ -46,7 +46,8 @@ and low-`n_ave` phase-lag/cross-spectrum warnings.
 
 ## Known Gaps
 
-- Future slices should add phase-lag coverage for alternate segment sizes,
-  background inputs, and frequency ranges.
+- Alternate frequency range behavior is now covered separately. Future slices
+  should add phase-lag coverage for alternate segment sizes and background
+  inputs.
 - Multi-interval GTIs still need a separate design decision because single-PDS
   Stingray paths can require one contiguous GTI interval.
