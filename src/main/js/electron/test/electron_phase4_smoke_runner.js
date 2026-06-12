@@ -49,6 +49,7 @@ function copyEnvironment(source) {
 
 function buildSmokeEnv(baseEnv, check) {
   var env = copyEnvironment(baseEnv);
+  delete env.ELECTRON_RUN_AS_NODE;
   if (!check.usesPythonCommand) {
     delete env.DAVE_PYTHON_COMMAND;
     delete env.PYTHON;

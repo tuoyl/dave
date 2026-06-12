@@ -24,23 +24,28 @@ function testHasPythonCommand() {
 
 
 function testBuildSmokeEnvRemovesPythonForNonPythonChecks() {
-  var env = SmokeRunner.buildSmokeEnv({
+  var source = {
     DAVE_PYTHON_COMMAND: '/env/bin/python',
+    ELECTRON_RUN_AS_NODE: '1',
     PYTHON: '/legacy/python',
     KEEP_ME: 'yes',
-  }, {
+  };
+
+  var env = SmokeRunner.buildSmokeEnv(source, {
     name: 'smoke-spawn-error',
   });
 
   assert.deepStrictEqual(env, {
     KEEP_ME: 'yes',
   });
+  assert.strictEqual(source.ELECTRON_RUN_AS_NODE, '1');
 }
 
 
 function testBuildSmokeEnvKeepsPythonForPythonServerCheck() {
   var env = SmokeRunner.buildSmokeEnv({
     DAVE_PYTHON_COMMAND: '/env/bin/python',
+    ELECTRON_RUN_AS_NODE: '1',
     PYTHON: '/legacy/python',
     KEEP_ME: 'yes',
   }, {
@@ -53,6 +58,7 @@ function testBuildSmokeEnvKeepsPythonForPythonServerCheck() {
     PYTHON: '/legacy/python',
     KEEP_ME: 'yes',
   });
+  assert.strictEqual(env.ELECTRON_RUN_AS_NODE, undefined);
 }
 
 
@@ -153,6 +159,7 @@ function testRunSmokeChecksUsesIsolatedEnvPerCheck() {
     ],
     env: {
       DAVE_PYTHON_COMMAND: '/env/bin/python',
+      ELECTRON_RUN_AS_NODE: '1',
       PYTHON: '/legacy/python',
       KEEP_ME: 'yes',
     },
