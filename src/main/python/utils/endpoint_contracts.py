@@ -551,13 +551,13 @@ JSON_FIELD_SCHEMAS = {
         "numeric_pair": ("freq_range", "energy_range"),
     },
     "get_plot_data_from_models": {
-        "model_list": ("models",),
+        "non_empty_model_list": ("models",),
         "non_empty_numeric_list": ("x_values",),
     },
     "get_fit_powerspectrum_result": {
         "axis_pair": ("axis",),
         "filter_list": ("filters",),
-        "model_list": ("models",),
+        "non_empty_model_list": ("models",),
         "pds_norm": ("norm",),
         "pds_type": ("type",),
         "prior_list": ("priors",),
@@ -566,7 +566,7 @@ JSON_FIELD_SCHEMAS = {
     "get_bootstrap_results": {
         "axis_pair": ("axis",),
         "filter_list": ("filters",),
-        "model_list": ("models",),
+        "non_empty_model_list": ("models",),
         "pds_norm": ("norm",),
         "pds_type": ("type",),
     },
@@ -588,7 +588,7 @@ JSON_FIELD_SCHEMAS = {
         "axis_pair": ("axis",),
         "filter_list": ("filters",),
         "lomb_scargle_norm": ("ls_norm",),
-        "model_list": ("models",),
+        "non_empty_model_list": ("models",),
         "numeric_pair": ("freq_range",),
         "prior_list": ("priors",),
         "sampling_params": ("sampling_params",),

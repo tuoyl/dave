@@ -125,6 +125,7 @@ def require_json_field_schemas(payload, field_schemas):
         "lightcurve_stat_options": _validate_lightcurve_stat_options,
         "lightcurve_variance_options": _validate_lightcurve_variance_options,
         "model_list": _validate_model_list,
+        "non_empty_model_list": _validate_non_empty_model_list,
         "non_empty_string": _validate_non_empty_string,
         "non_empty_numeric_list": _validate_non_empty_numeric_list,
         "numeric_list": _validate_numeric_list,
@@ -371,6 +372,12 @@ def _validate_model_list(value, field_name):
                     _raise_invalid_json_field_schema(fixed_param_path, "string")
                 if fixed_param not in model_params:
                     _raise_invalid_json_field_schema(fixed_param_path, "model_param")
+
+
+def _validate_non_empty_model_list(value, field_name):
+    if not value:
+        _raise_invalid_json_field_schema(field_name, "non_empty_model_list")
+    _validate_model_list(value, field_name)
 
 
 def _validate_lightcurve_stat_options(value, field_name):

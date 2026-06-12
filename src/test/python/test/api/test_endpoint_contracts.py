@@ -232,7 +232,13 @@ def filter_field_schema_cases():
 
 def model_field_schema_cases():
     for endpoint, field, expected_schema in json_field_schema_cases():
-        if expected_schema == "model_list":
+        if expected_schema in {"model_list", "non_empty_model_list"}:
+            yield endpoint, field, expected_schema
+
+
+def non_empty_model_field_schema_cases():
+    for endpoint, field, expected_schema in json_field_schema_cases():
+        if expected_schema == "non_empty_model_list":
             yield endpoint, field, expected_schema
 
 
@@ -299,6 +305,8 @@ def invalid_schema_value(field, expected_schema):
         return "unsupported", field, expected_schema
     if expected_schema == "model_list":
         return [None], "%s[0]" % field, "object"
+    if expected_schema == "non_empty_model_list":
+        return [], field, expected_schema
     if expected_schema == "non_empty_string":
         return "", field, expected_schema
     if expected_schema == "non_empty_numeric_list":
@@ -979,6 +987,20 @@ def test_json_contracts_reject_blank_model_types(endpoint, field, expected_schem
     response = client.post("/" + endpoint, json=payload)
 
     assert_invalid_json_schema(response, field_path, "string")
+
+
+@pytest.mark.parametrize(
+    "endpoint, field, expected_schema",
+    list(non_empty_model_field_schema_cases()),
+)
+def test_json_contracts_reject_empty_non_empty_model_lists(endpoint, field, expected_schema):
+    client = get_test_client()
+    payload = JSON_FIELD_TYPE_PAYLOAD_FACTORIES[endpoint]()
+    payload[field] = []
+
+    response = client.post("/" + endpoint, json=payload)
+
+    assert_invalid_json_schema(response, field, expected_schema)
 
 
 @pytest.mark.parametrize("endpoint, field, expected_schema", list(model_field_schema_cases()))
