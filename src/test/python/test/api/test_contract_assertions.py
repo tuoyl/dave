@@ -711,6 +711,16 @@ def test_bulk_analysis_contract_rejects_unexpected_top_level_fields():
         assert_success_response_contract("bulk_analisys", payload)
 
 
+def test_bulk_analysis_contract_rejects_empty_plot_config_results():
+    payload = {
+        "outdir": "/tmp/dave",
+        "plot_configs": [],
+    }
+
+    with pytest.raises(AssertionError, match="plot_configs must not be empty"):
+        assert_success_response_contract("bulk_analisys", payload)
+
+
 def test_bulk_analysis_contract_rejects_unexpected_plot_config_fields():
     payload = {
         "outdir": "/tmp/dave",
@@ -724,6 +734,21 @@ def test_bulk_analysis_contract_rejects_unexpected_plot_config_fields():
     }
 
     with pytest.raises(AssertionError, match="plot config has unexpected fields"):
+        assert_success_response_contract("bulk_analisys", payload)
+
+
+def test_bulk_analysis_contract_rejects_empty_plot_filenames():
+    payload = {
+        "outdir": "/tmp/dave",
+        "plot_configs": [
+            {
+                "plotId": "plot-1",
+                "filenames": [],
+            }
+        ],
+    }
+
+    with pytest.raises(AssertionError, match="plot config filenames must not be empty"):
         assert_success_response_contract("bulk_analisys", payload)
 
 

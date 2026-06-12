@@ -442,6 +442,7 @@ def assert_success_response_contract(endpoint, payload):
         assert isinstance(payload.get("outdir"), str)
         assert payload["outdir"].strip(), "%s response outdir must not be blank" % endpoint
         assert isinstance(payload.get("plot_configs"), list)
+        assert payload["plot_configs"], "%s response plot_configs must not be empty" % endpoint
         for item in payload["plot_configs"]:
             assert isinstance(item, dict)
             assert set(item) == {"plotId", "filenames"}, (
@@ -451,6 +452,7 @@ def assert_success_response_contract(endpoint, payload):
             assert isinstance(item.get("plotId"), str)
             assert item["plotId"].strip(), "%s response plotId must not be blank" % endpoint
             assert isinstance(item.get("filenames"), list)
+            assert item["filenames"], "%s response plot config filenames must not be empty" % endpoint
             assert all(isinstance(filename, str) for filename in item["filenames"])
             assert all(filename.strip() for filename in item["filenames"]), (
                 "%s response plot config filenames must not be blank" % endpoint
