@@ -84,10 +84,11 @@ configure_server_logging(logsdir, scriptdir)
 UPLOADS_TARGET = os.path.join(APP_ROOT, 'uploadeddataset')
 
 
-def make_flask_app():
+def make_flask_app(scripts_directory=None):
+    scripts_directory = scripts_directory or scriptdir
     return Flask("dave_srv",
-            template_folder=scriptdir + "/../resources/templates",
-            static_folder=scriptdir + "/../resources/static")
+            template_folder=scripts_directory + "/../resources/templates",
+            static_folder=scripts_directory + "/../resources/static")
 
 
 def configure_app(flask_app, testing=False, config=None):
@@ -103,8 +104,12 @@ def configure_app(flask_app, testing=False, config=None):
 app = configure_app(make_flask_app())
 
 
-def create_app(testing=False, config=None):
-    isolated_app = configure_app(make_flask_app(), testing=testing, config=config)
+def create_app(testing=False, config=None, scripts_directory=None):
+    isolated_app = configure_app(
+        make_flask_app(scripts_directory=scripts_directory),
+        testing=testing,
+        config=config,
+    )
     for rule in app.url_map.iter_rules():
         if rule.endpoint == "static":
             continue

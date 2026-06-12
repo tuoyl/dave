@@ -105,6 +105,29 @@ def test_create_app_returns_flask_app():
     assert app.name == "dave_srv"
 
 
+def test_make_flask_app_uses_configured_script_directory():
+    app = server.make_flask_app(scripts_directory="/tmp/dave-script")
+
+    assert app.template_folder == "/tmp/dave-script/../resources/templates"
+    assert app.static_folder == "/tmp/dave-script/../resources/static"
+
+
+def test_create_app_accepts_configured_script_directory():
+    app = create_app(testing=True, scripts_directory="/tmp/dave-script")
+    client = app.test_client()
+
+    assert app.template_folder == "/tmp/dave-script/../resources/templates"
+    assert app.static_folder == "/tmp/dave-script/../resources/static"
+    response = client.get("/get_dataset_schema")
+
+    assert_request_validation_error(
+        response,
+        "missing_query_parameter",
+        "Missing query parameter(s): filename",
+        expected_fields=["filename"],
+    )
+
+
 def test_create_app_returns_isolated_flask_instances():
     first_app = create_app(testing=True, config={"DAVE_TEST_MARKER": "first"})
     second_app = create_app(testing=False, config={"DAVE_TEST_MARKER": "second"})
