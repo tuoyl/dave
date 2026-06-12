@@ -543,6 +543,53 @@ def test_get_lomb_scargle_results_respects_psd_normalization():
     DsCache.clear()
 
 
+def test_get_lomb_scargle_results_respects_frequency_range():
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+
+    result = DaveEngine.get_lomb_scargle_results(
+        destination,
+        "",
+        "",
+        [],
+        axis,
+        16,
+        [0.005, 0.012],
+        1,
+        "standard",
+        1,
+    )
+
+    assert len(result) == 4
+    assert [sorted(item.keys()) for item in result] == [
+        ["values"],
+        ["error_values", "values"],
+        ["values"],
+        ["values"],
+    ]
+    assert len(result[0]["values"]) == 8
+    assert len(result[1]["values"]) == 8
+    assert len(result[1]["error_values"]) == 0
+    np.testing.assert_allclose(
+        result[0]["values"],
+        [0.005, 0.005992, 0.006984, 0.007976, 0.008968, 0.00996, 0.010952, 0.011944],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["values"],
+        [0.010648, 0.055265, 0.013159, 0.037015, 0.006702, 0.02625, 0.042991, 0.02753],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(result[2]["values"], [1024.0])
+    assert result[3]["values"] == [""]
+
+    DsCache.clear()
+
+
 def test_get_pulse_search_returns_frequency_statistic_grid():
     DsCache.clear()
     destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")

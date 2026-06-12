@@ -45,5 +45,7 @@ cross-spectrum, and phase-lag low-`n_ave` warnings.
 
 ## Known Gaps
 
-- Future slices should still add Lomb-Scargle coverage for alternate frequency
-  ranges, binning, GTI inputs, and background inputs.
+- Explicit frequency ranges are now covered by
+  `2026-06-12-phase-2-lomb-scargle-frequency-range-regression.md`.
+- Future slices should still add Lomb-Scargle coverage for binning, GTI inputs,
+  and background inputs.
