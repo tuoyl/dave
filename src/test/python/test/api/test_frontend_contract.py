@@ -6,6 +6,7 @@ import re
 
 from utils.endpoint_contracts import (
     declared_contract_endpoints,
+    ENDPOINT_HTTP_METHODS,
     FORM_REQUIRED_FIELDS,
     FRONTEND_SERVICE_METHOD_CONTRACTS,
     JSON_REQUIRED_FIELDS,
@@ -1493,6 +1494,8 @@ def test_frontend_service_transports_match_flask_route_methods():
             continue
 
         assert endpoint in route_methods, method
+        assert endpoint in ENDPOINT_HTTP_METHODS, method
+        assert expected_method in ENDPOINT_HTTP_METHODS[endpoint], method
         assert expected_method in route_methods[endpoint], method
 
 
@@ -1610,6 +1613,16 @@ def test_declared_contract_endpoints_are_registered_flask_routes():
     flask_routes = get_flask_routes()
 
     assert not sorted(declared_endpoints - flask_routes)
+
+
+def test_declared_endpoint_http_methods_match_flask_routes():
+    declared_endpoints = declared_contract_endpoints()
+    route_methods = get_flask_route_methods()
+
+    assert set(ENDPOINT_HTTP_METHODS) == declared_endpoints
+    for endpoint, expected_methods in ENDPOINT_HTTP_METHODS.items():
+        assert endpoint in route_methods
+        assert set(expected_methods).issubset(route_methods[endpoint])
 
 
 def test_contract_groups_do_not_overlap():

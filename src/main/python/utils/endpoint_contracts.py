@@ -623,6 +623,39 @@ NO_REQUEST_PAYLOAD_KINDS = {
 
 NO_REQUEST_FIELD_ENDPOINTS = set(NO_REQUEST_PAYLOAD_KINDS)
 
+ENDPOINT_HTTP_METHODS = {
+    "upload": ("GET", "POST"),
+    "set_config": ("POST",),
+    "clear_cache": ("POST",),
+    "get_dataset_schema": ("GET",),
+    "get_dataset_header": ("GET",),
+    "append_file_to_dataset": ("POST",),
+    "apply_rmf_file_to_dataset": ("GET",),
+    "get_plot_data": ("POST",),
+    "get_lightcurve": ("POST",),
+    "get_joined_lightcurves": ("POST",),
+    "get_divided_lightcurves_from_colors": ("POST",),
+    "get_divided_lightcurve_ds": ("POST",),
+    "get_power_density_spectrum": ("POST",),
+    "get_dynamical_spectrum": ("POST",),
+    "get_cross_spectrum": ("POST",),
+    "get_covariance_spectrum": ("POST",),
+    "get_phase_lag_spectrum": ("POST",),
+    "get_rms_spectrum": ("POST",),
+    "get_rms_vs_countrate": ("POST",),
+    "get_plot_data_from_models": ("POST",),
+    "get_fit_powerspectrum_result": ("POST",),
+    "get_bootstrap_results": ("POST",),
+    "get_intermediate_files": ("POST",),
+    "bulk_analisys": ("POST",),
+    "get_lomb_scargle_results": ("POST",),
+    "get_fit_lomb_scargle_result": ("POST",),
+    "get_pulse_search": ("POST",),
+    "get_phaseogram": ("POST",),
+    "publish": ("POST",),
+    "subscribe": ("GET",),
+}
+
 
 REQUEST_VALIDATION_ERROR_CONTRACTS = {
     "expected_json_body": {

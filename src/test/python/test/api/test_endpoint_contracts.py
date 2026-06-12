@@ -39,6 +39,7 @@ from test.api.contract_assertions import (
 )
 from utils.endpoint_contracts import (
     declared_contract_endpoints,
+    ENDPOINT_HTTP_METHODS,
     ENDPOINT_ERROR_CONTRACTS,
     ENGINE_ERROR_CONTRACTS,
     FORM_REQUIRED_FIELDS,
@@ -2140,6 +2141,14 @@ def test_json_cross_field_schemas_belong_to_json_contracts():
 
 def test_no_request_field_endpoints_are_derived_from_payload_kinds():
     assert NO_REQUEST_FIELD_ENDPOINTS == set(NO_REQUEST_PAYLOAD_KINDS)
+
+
+def test_endpoint_http_methods_cover_declared_contract_endpoints():
+    assert set(ENDPOINT_HTTP_METHODS) == declared_contract_endpoints()
+    for endpoint, methods in ENDPOINT_HTTP_METHODS.items():
+        assert methods, endpoint
+        for method in methods:
+            assert method in {"GET", "POST"}, endpoint
 
 
 def test_success_response_contracts_belong_to_declared_endpoints():
