@@ -46,7 +46,7 @@ and low-`n_ave` phase-lag/cross-spectrum warnings.
 
 ## Known Gaps
 
-- Future slices should add phase-lag coverage for alternate segment sizes.
+- Alternate segment-size behavior is now covered separately.
 - Current background no-op behavior is now covered separately; implementing
   real background-aware phase-lag semantics remains a future science-design
   slice.

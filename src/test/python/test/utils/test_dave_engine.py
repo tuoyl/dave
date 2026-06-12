@@ -938,6 +938,59 @@ def test_get_phase_lag_spectrum_respects_frequency_range(tmp_path):
     DsCache.clear()
 
 
+def test_get_phase_lag_spectrum_respects_segment_size(tmp_path):
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    rmf_destination = write_minimal_rmf_file(tmp_path / "minimal.rmf")
+    DaveEngine.apply_rmf_file_to_dataset(destination, rmf_destination, "PHA")
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+
+    result = DaveEngine.get_phase_lag_spectrum(
+        destination,
+        "",
+        "",
+        [],
+        axis,
+        16,
+        1,
+        64,
+        "leahy",
+        "Avg",
+        0,
+        [0.001, 0.02],
+        [0, 1024],
+        4,
+    )
+
+    assert len(result) == 5
+    assert [sorted(item.keys()) for item in result] == [
+        ["values"],
+        ["error_values", "values"],
+        ["values"],
+        ["values"],
+        ["values"],
+    ]
+    np.testing.assert_allclose(result[0]["values"], [128.0, 384.0, 640.0, 896.0])
+    np.testing.assert_allclose(
+        result[1]["values"],
+        [-3.020591, -0.466205, 4.851877, -4.683798],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["error_values"],
+        [16.083733, 4.267707, 4.444882, 9.049596],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(result[2]["values"], [1023.351532], rtol=1e-6)
+    assert len(result[3]["values"]) == 0
+    np.testing.assert_allclose(result[4]["values"], [0.001, 0.02])
+
+    DsCache.clear()
+
+
 def test_get_phase_lag_spectrum_preserves_legacy_background_noop_behavior(tmp_path):
     DsCache.clear()
     destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")

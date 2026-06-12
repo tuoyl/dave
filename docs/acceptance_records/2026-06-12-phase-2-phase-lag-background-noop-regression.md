@@ -49,4 +49,4 @@ and low-`n_ave` phase-lag/cross-spectrum warnings.
   design slice should decide whether phase-lag should apply event weighting,
   lightcurve subtraction, BACKSCAL scaling, or another background-aware
   convention.
-- Future slices should add phase-lag coverage for alternate segment sizes.
+- Alternate segment-size behavior is now covered separately.
