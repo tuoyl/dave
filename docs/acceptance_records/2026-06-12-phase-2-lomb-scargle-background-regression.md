@@ -49,5 +49,6 @@ cross-spectrum, and phase-lag low-`n_ave` warnings.
 
 ## Known Gaps
 
-- Future slices can still add Lomb-Scargle coverage for background fixtures
-  with non-identical source/background rates and BACKSCAL scaling.
+- Non-identical source/background rates are covered by
+  `2026-06-12-phase-2-lomb-scargle-decimated-background-regression.md`.
+  BACKSCAL-specific scaling remains future coverage.

@@ -1590,6 +1590,63 @@ def test_get_lomb_scargle_results_applies_background_subtraction():
     DsCache.clear()
 
 
+def test_get_lomb_scargle_results_applies_decimated_background_subtraction(tmp_path):
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    bck_destination = write_decimated_event_background(
+        destination,
+        tmp_path / "background.evt",
+        step=4,
+    )
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+
+    result = DaveEngine.get_lomb_scargle_results(
+        destination,
+        bck_destination,
+        "",
+        [],
+        axis,
+        16,
+        [0.001, 0.02],
+        1,
+        "standard",
+        1,
+    )
+
+    assert len(result) == 4
+    assert [sorted(item.keys()) for item in result] == [
+        ["values"],
+        ["error_values", "values"],
+        ["values"],
+        ["values"],
+    ]
+    assert len(result[0]["values"]) == 20
+    assert len(result[1]["values"]) == 20
+    assert len(result[1]["error_values"]) == 0
+    np.testing.assert_allclose(
+        result[0]["values"][:5],
+        [0.001, 0.001992, 0.002984, 0.003976, 0.004968],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["values"][:10],
+        [0.011966, 0.084501, 0.024232, 0.00608, 0.001513, 0.110457, 0.01732, 0.036309, 0.044332, 0.037769],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["values"][-5:],
+        [0.023671, 0.017398, 0.009613, 0.005444, 0.003609],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(result[2]["values"], [1024.0])
+    assert result[3]["values"] == [""]
+
+    DsCache.clear()
+
+
 def test_get_pulse_search_returns_frequency_statistic_grid():
     DsCache.clear()
     destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
