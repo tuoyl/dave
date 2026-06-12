@@ -1286,6 +1286,18 @@ def test_success_response_series_shape_groups_are_disjoint():
             seen.update(group)
 
 
+def test_success_response_series_list_entries_are_shape_classified():
+    for endpoint, contract in SUCCESS_RESPONSE_CONTRACTS.items():
+        if contract["kind"] != "series-list":
+            continue
+
+        classified_series = set()
+        for group in series_shape_groups(contract):
+            classified_series.update(group)
+
+        assert set(contract["series"]) == classified_series, endpoint
+
+
 def test_success_response_contract_kinds_are_supported_by_assertions():
     contract_kinds = {contract["kind"] for contract in SUCCESS_RESPONSE_CONTRACTS.values()}
 
