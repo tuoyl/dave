@@ -1485,6 +1485,13 @@ def test_error_contract_codes_are_unique_across_groups():
     assert len(all_error_codes) == len(set(all_error_codes))
 
 
+def test_error_contract_codes_are_nonblank_strings():
+    for contracts in error_contract_groups():
+        for code in contracts:
+            assert isinstance(code, str)
+            assert code.strip()
+
+
 def test_error_contracts_only_declare_status_and_location():
     for contracts in error_contract_groups():
         for code, contract in contracts.items():

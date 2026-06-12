@@ -1,0 +1,38 @@
+# Phase 3 Error Contract Code Metadata
+
+Date: 2026-06-12
+
+## Scope
+
+- Added endpoint contract metadata coverage for declared error response codes.
+- Required every request-validation, endpoint, and engine error code to be a
+  nonblank string.
+
+## Commands
+
+```bash
+conda run -n dave-dev python -m pytest src/test/python/test/api/test_endpoint_contracts.py -q
+conda run -n dave-dev python tools/run_api_contract_checks.py
+git diff --check
+```
+
+## Results
+
+- Endpoint contract tests passed: 731 tests.
+- The full Phase 3 API contract aggregate passed.
+- Aggregate phase results were 12 runner tests, 93 contract assertion tests,
+  731 endpoint contract tests, 53 frontend contract tests, and 47 API route
+  contract tests.
+- Whitespace validation passed.
+
+## Scientific Coverage
+
+- No scientific behavior changed.
+- This strengthens Phase 3 error-response metadata so future contract edits
+  cannot introduce blank or non-string error codes.
+
+## Known Gaps
+
+- Warnings are existing environment/library warnings from optional `numba`,
+  HENDRICS NetCDF fallback, Stingray time sorting, and HENDRICS FITS lightcurve
+  handling.
