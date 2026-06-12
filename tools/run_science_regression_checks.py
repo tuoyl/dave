@@ -80,7 +80,7 @@ SCIENCE_WORKFLOW_COVERAGE: Tuple[WorkflowCoverage, ...] = (
             "src/test/python/test/utils/test_dave_engine.py",
             "src/test/python/test/utils/test_stingray_compat.py",
         ),
-        "Engine smoke coverage plus Lightcurve adapter invariants.",
+        "Engine time/rate/baseline numeric checks plus Lightcurve adapter invariants.",
     ),
     WorkflowCoverage(
         "Joined/divided light curves",

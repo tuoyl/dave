@@ -602,3 +602,61 @@ def test_get_phaseogram_returns_phase_time_profile_grid():
     )
 
     DsCache.clear()
+
+
+def test_get_lightcurve_returns_time_rate_and_baseline_grid():
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+    baseline_opts = {"niter": 10, "lam": 1000, "p": 0.01}
+    meanflux_opts = {"niter": 10, "lam": 1000, "p": 0.01}
+
+    result = DaveEngine.get_lightcurve(
+        destination,
+        "",
+        "",
+        [],
+        axis,
+        16,
+        baseline_opts,
+        meanflux_opts,
+        None,
+    )
+
+    assert len(result) == 23
+    assert [sorted(item.keys()) for item in result] == [["values"]] * 23
+    assert [len(item["values"]) for item in result[:7]] == [64, 64, 64, 1, 1, 64, 64]
+    assert [len(item["values"]) for item in result[7:]] == [0] * 16
+    np.testing.assert_allclose(
+        result[0]["values"][:5],
+        [7.763644, 23.763644, 39.763644, 55.763644, 71.763644],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["values"][:5],
+        [1.125, 0.9375, 0.625, 0.5625, 0.75],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[2]["values"][:5],
+        [0.297622, 0.274629, 0.230489, 0.220427, 0.249221],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(result[3]["values"], [-0.236356], rtol=1e-6)
+    np.testing.assert_allclose(result[4]["values"], [1024.763644], rtol=1e-6)
+    np.testing.assert_allclose(
+        result[5]["values"][:5],
+        [0.602021, 0.610338, 0.61866, 0.626996, 0.635354],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[6]["values"][:5],
+        [0.873659, 0.881976, 0.890298, 0.898634, 0.906992],
+        rtol=1e-6,
+    )
+    assert len(result[22]["values"]) == 0
+
+    DsCache.clear()
