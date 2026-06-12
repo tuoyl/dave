@@ -494,3 +494,46 @@ def test_get_lomb_scargle_results_returns_frequency_power_grid():
     assert result[3]["values"] == [""]
 
     DsCache.clear()
+
+
+def test_get_pulse_search_returns_frequency_statistic_grid():
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+
+    result = DaveEngine.get_pulse_search(
+        destination,
+        "",
+        "",
+        [],
+        axis,
+        16,
+        [0.001, 0.02],
+        "z_n_search",
+        1,
+        2,
+        16,
+        5000,
+    )
+
+    assert len(result) == 4
+    assert [sorted(item.keys()) for item in result] == [["values"]] * 4
+    assert len(result[0]["values"]) == 20
+    assert len(result[1]["values"]) == 20
+    np.testing.assert_allclose(
+        result[0]["values"][:5],
+        [0.001, 0.001977, 0.002954, 0.003932, 0.004909],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["values"][:5],
+        [2.751628, 2.080633, 2.802835, 1.970652, 1.71717],
+        rtol=1e-6,
+    )
+    assert len(result[2]["values"]) == 0
+    assert len(result[3]["values"]) == 0
+
+    DsCache.clear()

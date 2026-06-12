@@ -178,10 +178,11 @@ SCIENCE_WORKFLOW_COVERAGE: Tuple[WorkflowCoverage, ...] = (
     WorkflowCoverage(
         "Pulse search",
         (
+            "src/test/python/test/utils/test_dave_engine.py",
             "src/test/python/test/utils/test_stingray_compat.py",
             "src/test/python/test/api/test_server.py",
         ),
-        "Adapter statistic checks and API route contracts.",
+        "Engine frequency-statistic numeric checks, adapter statistic checks, and API route contracts.",
     ),
     WorkflowCoverage(
         "Phaseogram",
