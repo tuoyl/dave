@@ -56,8 +56,9 @@ time sorting, HENDRICS FITS lightcurve, and low-segment RMS warnings.
 ## Known Gaps
 
 - RMS spectrum external single-interval GTI behavior is now covered separately.
+- RMS spectrum alternate frequency range behavior is now covered separately.
   Future slices should still add broader RMS spectrum coverage for alternate
-  frequency ranges and energy ranges.
+  energy ranges.
 - Current background no-op behavior is now covered by
   `2026-06-12-phase-2-rms-background-noop-regression.md`; implementing real
   background-aware RMS semantics remains a future science-design slice.

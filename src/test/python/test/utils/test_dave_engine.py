@@ -356,6 +356,63 @@ def test_get_rms_spectrum_uses_external_single_gti(tmp_path):
     DsCache.clear()
 
 
+def test_get_rms_spectrum_respects_frequency_range(tmp_path):
+    DsCache.clear()
+    destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
+    rmf_destination = write_minimal_rmf_file(tmp_path / "minimal.rmf")
+    DaveEngine.apply_rmf_file_to_dataset(destination, rmf_destination, "PHA")
+    axis = [
+        {"table": "EVENTS", "column": "TIME"},
+        {"table": "EVENTS", "column": "PHA"},
+    ]
+
+    result = DaveEngine.get_rms_spectrum(
+        destination,
+        "",
+        "",
+        [],
+        axis,
+        16,
+        1,
+        128,
+        "frac",
+        "Avg",
+        0,
+        [0.02, 0.04],
+        [0, 1024],
+        4,
+        0,
+    )
+
+    assert len(result) == 6
+    assert [sorted(item.keys()) for item in result] == [
+        ["values"],
+        ["error_values", "values"],
+        ["values"],
+        ["values"],
+        ["values"],
+        ["values"],
+    ]
+    np.testing.assert_allclose(result[0]["values"], [128.0, 384.0, 640.0, 896.0])
+    np.testing.assert_allclose(
+        result[1]["values"],
+        [0.256159, 0.306741, 0.267405, 0.236801],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(
+        result[1]["error_values"],
+        [0.04841, 0.057969, 0.050535, 0.044751],
+        rtol=1e-6,
+    )
+    np.testing.assert_allclose(result[2]["values"], [1023.351532], rtol=1e-6)
+    assert len(result[3]["values"]) == 0
+    np.testing.assert_allclose(result[4]["values"], [0.02, 0.04])
+    assert np.isfinite(result[5]["values"])
+    assert result[5]["values"] > 0
+
+    DsCache.clear()
+
+
 def test_get_rms_spectrum_preserves_legacy_background_noop_behavior(tmp_path):
     DsCache.clear()
     destination = FileUtils.get_destination(TEST_RESOURCES, "test.evt")
