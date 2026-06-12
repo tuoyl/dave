@@ -167,6 +167,34 @@ def test_series_list_contract_rejects_non_finite_declared_numeric_matrix_values(
         assert_success_response_contract("get_cross_spectrum", payload)
 
 
+def test_series_list_contract_rejects_empty_declared_numeric_matrix_rows():
+    payload = [
+        {"values": [[1.0], []]},
+        {"values": []},
+        {"values": []},
+        {"values": []},
+        {"values": []},
+        {"values": []},
+    ]
+
+    with pytest.raises(AssertionError, match="values matrix rows must not be empty"):
+        assert_success_response_contract("get_phaseogram", payload)
+
+
+def test_series_list_contract_rejects_ragged_declared_numeric_matrix_values():
+    payload = [
+        {"values": [[1.0], [2.0, 3.0]]},
+        {"values": []},
+        {"values": []},
+        {"values": []},
+        {"values": []},
+        {"values": []},
+    ]
+
+    with pytest.raises(AssertionError, match="values matrix must be rectangular"):
+        assert_success_response_contract("get_phaseogram", payload)
+
+
 def test_series_list_contract_rejects_non_numeric_declared_numeric_value_objects():
     payload = [
         {"values": []},

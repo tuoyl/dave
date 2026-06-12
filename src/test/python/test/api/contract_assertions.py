@@ -46,6 +46,7 @@ def _assert_series_payload(endpoint, payload, contract):
     scalar_series = set(contract.get("scalar_series", ()))
     numeric_series = set(contract.get("numeric_series", ()))
     numeric_matrix_series = set(contract.get("numeric_matrix_series", ()))
+    rectangular_numeric_matrix_series = set(contract.get("rectangular_numeric_matrix_series", ()))
     numeric_value_object_series = set(contract.get("numeric_value_object_series", ()))
     parameter_error_object_series = set(contract.get("parameter_error_object_series", ()))
     string_series = set(contract.get("string_series", ()))
@@ -79,16 +80,9 @@ def _assert_series_payload(endpoint, payload, contract):
                     "%s series %s values must be finite" % (endpoint, index)
                 )
             if series_name in numeric_matrix_series:
-                assert all(
-                    isinstance(row, list)
-                    and all(isinstance(value, Number) for value in row)
-                    for row in item["values"]
-                ), "%s series %s values must be a numeric matrix" % (endpoint, index)
-                assert all(
-                    isinstance(row, list)
-                    and all(_is_finite_number(value) for value in row)
-                    for row in item["values"]
-                ), "%s series %s values must be a finite numeric matrix" % (endpoint, index)
+                _assert_numeric_matrix(endpoint, index, item["values"])
+            if series_name in rectangular_numeric_matrix_series:
+                _assert_rectangular_numeric_matrix(endpoint, index, item["values"])
             if series_name in numeric_value_object_series:
                 assert all(
                     isinstance(row, dict)
@@ -203,6 +197,30 @@ def _assert_required_top_level_map(endpoint, payload, contract):
     for key in contract["required_top_level"]:
         assert key in payload, "%s response is missing %s" % (endpoint, key)
         assert isinstance(payload[key], dict), "%s.%s must be an object" % (endpoint, key)
+
+
+def _assert_numeric_matrix(endpoint, series_index, values):
+    assert all(
+        isinstance(row, list)
+        and all(isinstance(value, Number) for value in row)
+        for row in values
+    ), "%s series %s values must be a numeric matrix" % (endpoint, series_index)
+    assert all(
+        isinstance(row, list)
+        and all(_is_finite_number(value) for value in row)
+        for row in values
+    ), "%s series %s values must be a finite numeric matrix" % (endpoint, series_index)
+
+
+def _assert_rectangular_numeric_matrix(endpoint, series_index, values):
+    assert values, "%s series %s values matrix must not be empty" % (endpoint, series_index)
+    assert all(row for row in values), (
+        "%s series %s values matrix rows must not be empty" % (endpoint, series_index)
+    )
+    row_length = len(values[0])
+    assert all(len(row) == row_length for row in values), (
+        "%s series %s values matrix must be rectangular" % (endpoint, series_index)
+    )
 
 
 def _as_text(payload):
