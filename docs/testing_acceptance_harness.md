@@ -262,6 +262,9 @@ Current `npm test` coverage:
 - frontend bin selector runtime contracts for bin-size default calculation,
   linear/log slider conversion, project-config updates, aliasing warnings,
   range/title updates, step changes, and enablement state.
+- frontend bulk-analysis runtime contracts for bulk text-file parsing,
+  intermediate-file requests, visible plot selection, bulk request payloads,
+  generated lightcurve plot config, previous-result cleanup, and error paths.
 - frontend history manager and info-panel runtime contracts for cloned action
   history, undo/reset behavior, FITS header display, show/hide controls, and
   show-all header inspection.
