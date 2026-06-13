@@ -259,6 +259,9 @@ Current `npm test` coverage:
   creation;
 - built-in HTTP client success, non-2xx, callback, and timeout behavior;
 - port availability and port-conflict detection.
+- frontend bin selector runtime contracts for bin-size default calculation,
+  linear/log slider conversion, project-config updates, aliasing warnings,
+  range/title updates, step changes, and enablement state.
 - frontend history manager and info-panel runtime contracts for cloned action
   history, undo/reset behavior, FITS header display, show/hide controls, and
   show-all header inspection.
