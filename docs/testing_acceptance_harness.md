@@ -262,6 +262,9 @@ Current `npm test` coverage:
 - frontend history manager and info-panel runtime contracts for cloned action
   history, undo/reset behavior, FITS header display, show/hide controls, and
   show-all header inspection.
+- frontend model selector runtime contracts for fitting model creation, loaded
+  model restoration, fixed parameters, fitted estimates, apply-all behavior,
+  model save/load, LaTeX export, callback wiring, and history undo/reset.
 - frontend schema/project configuration runtime contracts for FITS schema
   classification, timing defaults, energy-range text extraction, file state,
   RMF channel lookup, plot-id bookkeeping, and serializable workspace config.
